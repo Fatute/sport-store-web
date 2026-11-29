@@ -1,0 +1,301 @@
+/* NEWSPORTS — Admin Revenue Analytics Page (07 · Admin · Thống kê doanh thu) */
+
+.rev-charts-section {
+  width: 1440px;
+  height: 310px;
+  padding: 0 64px;
+  display: flex;
+  gap: 24px;
+}
+
+.rev-chart-card {
+  width: 826px;
+  height: 294px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rev-card-title {
+  position: absolute;
+  left: 19px;
+  top: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rev-card-subtitle {
+  position: absolute;
+  left: 19px;
+  top: 46px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.rev-chart-unit-note {
+  position: absolute;
+  left: 695px;
+  top: 22px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.rev-grid-label {
+  position: absolute;
+  left: 26px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.rev-grid-line {
+  position: absolute;
+  left: 62px;
+  width: 737px;
+  height: 1px;
+  background-color: var(--border-color);
+}
+
+.rev-grid--0  { top: 239px; }
+.rev-lbl--0   { top: 232px; }
+.rev-grid--10 { top: 187px; }
+.rev-lbl--10  { top: 180px; }
+.rev-grid--20 { top: 135px; }
+.rev-lbl--20  { top: 128px; }
+.rev-grid--30 { top: 83px; }
+.rev-lbl--30  { top: 76px; }
+
+.rev-bar {
+  position: absolute;
+  width: 54px;
+  border-radius: 4px;
+  transition: opacity 0.15s ease;
+}
+
+.rev-bar:hover {
+  opacity: 0.9;
+}
+
+.rev-bar--primary {
+  background-color: var(--brand-primary);
+}
+
+.rev-bar--accent {
+  background-color: var(--brand-accent);
+}
+
+.rev-bar-val {
+  position: absolute;
+  width: 54px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rev-bar-label {
+  position: absolute;
+  top: 254px;
+  width: 54px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* Category Breakdown Card (462x294) */
+.rev-cat-card {
+  width: 462px;
+  height: 294px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rev-cat-item {
+  position: absolute;
+  left: 19px;
+  width: 422px;
+}
+
+.rev-cat-item--1 { top: 79px; }
+.rev-cat-item--2 { top: 140px; }
+.rev-cat-item--3 { top: 201px; }
+
+.rev-cat-item__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rev-cat-item__track {
+  margin-top: 10px;
+  width: 422px;
+  height: 6px;
+  background-color: var(--bg-soft);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rev-cat-item__fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.rev-cat-item__meta {
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* Best-selling Table Section (290px) */
+.rev-table-section {
+  width: 1440px;
+  height: 290px;
+  padding: 0 64px;
+}
+
+.rev-table-card {
+  width: 1312px;
+  height: 278px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.rev-table-head-bar {
+  height: 69px;
+  position: relative;
+}
+
+.rev-table-sub {
+  position: absolute;
+  left: 19px;
+  top: 45px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.rev-sort-select {
+  position: absolute;
+  left: 1069px;
+  top: 13px;
+  width: 222px;
+  height: 35px;
+  padding: 0 14px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.rev-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rev-table thead tr {
+  height: 32px;
+  background-color: var(--bg-soft);
+}
+
+.rev-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0;
+}
+
+.rev-table tbody tr {
+  height: 37px;
+}
+
+.rev-table tbody tr + tr td {
+  border-top: 1px solid var(--border-color);
+}
+
+.rev-table td {
+  padding: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.rev-col-rank  { width: 77px; padding-left: 19px !important; }
+.rev-col-name  { width: 492px; font-size: 12px !important; font-weight: 600; color: var(--text-primary) !important; }
+.rev-col-price { width: 162px; }
+.rev-col-sold  { width: 118px; font-weight: 600; color: var(--text-primary) !important; }
+.rev-col-rev   { width: 210px; font-weight: 600; color: var(--text-primary) !important; }
+.rev-col-share { width: 160px; }
+.rev-col-stock { width: 93px; color: var(--text-primary) !important; }
+
+.rev-table-foot {
+  padding: 9px 19px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.rev-table-foot__left {
+  font-weight: 500;
+}
+
+/* Insights Callout (100px) */
+.rev-insights-section {
+  width: 1440px;
+  height: 100px;
+  padding: 0 64px;
+}
+
+.rev-insights-box {
+  width: 1312px;
+  height: 76px;
+  background-color: var(--bg-soft);
+  border-radius: 9px;
+  position: relative;
+}
+
+.rev-insight-title-left {
+  position: absolute;
+  left: 20px;
+  top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rev-insight-sub-left {
+  position: absolute;
+  left: 20px;
+  top: 44px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rev-insight-title-right {
+  position: absolute;
+  left: 716px;
+  top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rev-insight-sub-right {
+  position: absolute;
+  left: 716px;
+  top: 44px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}

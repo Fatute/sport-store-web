@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cá nhân hóa sở thích — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pages/preferences.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="login.html" class="header-login">Đăng nhập</a>
+        <a href="cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="pref-header-section" aria-labelledby="pref-title">
+        <p class="pref-eyebrow">TÀI KHOẢN ĐÃ SẴN SÀNG</p>
+        <h1 id="pref-title" class="pref-title">Bạn thích vận động như thế nào?</h1>
+        <p class="pref-subtitle">Chọn sở thích để NEWSPORTS ưu tiên những sản phẩm phù hợp với bạn.</p>
+        <div class="pref-stepper" aria-label="Tiến trình thiết lập">
+          <span class="pref-stepper__done">01  Tạo tài khoản  ✓</span>
+          <span>—</span>
+          <span class="pref-stepper__active">02  Sở thích</span>
+          <span>—   03  Khám phá</span>
+        </div>
+      </section>
+
+      <section class="pref-sports-section" aria-labelledby="pref-sports-heading">
+        <h2 id="pref-sports-heading" class="pref-section__title">01. Bộ môn yêu thích</h2>
+        <p class="pref-sports-hint">Có thể chọn nhiều bộ môn</p>
+
+        <div class="pref-sports-grid">
+          <button type="button" class="pref-sport-card is-selected" data-sport="running" aria-pressed="true">
+            <span class="pref-sport-card__name">Chạy bộ</span>
+            <span class="pref-sport-card__desc">Giày chạy, trang phục chạy</span>
+            <span class="pref-check-box">✓</span>
+          </button>
+
+          <button type="button" class="pref-sport-card is-selected" data-sport="training" aria-pressed="true">
+            <span class="pref-sport-card__name">Tập luyện</span>
+            <span class="pref-sport-card__desc">Đồ tập gym, trang phục thoáng khí</span>
+            <span class="pref-check-box">✓</span>
+          </button>
+
+          <button type="button" class="pref-sport-card" data-sport="basketball" aria-pressed="false">
+            <span class="pref-sport-card__name">Bóng rổ</span>
+            <span class="pref-sport-card__desc">Bóng, giày và trang phục bóng rổ</span>
+            <span class="pref-check-box"></span>
+          </button>
+
+          <button type="button" class="pref-sport-card" data-sport="football" aria-pressed="false">
+            <span class="pref-sport-card__name">Bóng đá</span>
+            <span class="pref-sport-card__desc">Giày sân cỏ, bóng và phụ kiện</span>
+            <span class="pref-check-box"></span>
+          </button>
+
+          <button type="button" class="pref-sport-card" data-sport="badminton" aria-pressed="false">
+            <span class="pref-sport-card__name">Cầu lông</span>
+            <span class="pref-sport-card__desc">Vợt, cầu và trang phục sân đấu</span>
+            <span class="pref-check-box"></span>
+          </button>
+
+          <button type="button" class="pref-sport-card" data-sport="cycling" aria-pressed="false">
+            <span class="pref-sport-card__name">Đạp xe</span>
+            <span class="pref-sport-card__desc">Trang phục và phụ kiện đạp xe</span>
+            <span class="pref-check-box"></span>
+          </button>
+        </div>
+
+        <aside class="pref-preview-card" aria-label="Xem trước gợi ý">
+          <h3 class="pref-preview-card__title">Gợi ý dành cho bạn</h3>
+          <p id="pref-preview-sub" class="pref-preview-card__sub">Dựa trên Chạy bộ và Tập luyện</p>
+          <div id="pref-preview-list" class="pref-preview-list"></div>
+          <p class="pref-preview-card__note">Gợi ý được ưu tiên theo sở thích đã chọn.</p>
+        </aside>
+      </section>
+
+      <section class="pref-cats-section" aria-labelledby="pref-cats-heading">
+        <h2 id="pref-cats-heading" class="pref-section__title">02. Bạn quan tâm đến sản phẩm nào?</h2>
+        <p class="pref-cats-subtitle">Chọn nhiều nhóm sản phẩm để gợi ý sát nhu cầu hơn.</p>
+
+        <div class="pref-cats-row">
+          <button type="button" class="pref-cat-chip is-selected" data-cat="shoes" aria-pressed="true">
+            <span class="pref-check-box">✓</span>
+            <span class="pref-cat-chip__label">Giày thể thao</span>
+          </button>
+          <button type="button" class="pref-cat-chip is-selected" data-cat="apparel" aria-pressed="true">
+            <span class="pref-check-box">✓</span>
+            <span class="pref-cat-chip__label">Quần áo</span>
+          </button>
+          <button type="button" class="pref-cat-chip" data-cat="equipment" aria-pressed="false">
+            <span class="pref-check-box"></span>
+            <span class="pref-cat-chip__label">Dụng cụ</span>
+          </button>
+          <button type="button" class="pref-cat-chip" data-cat="accessories" aria-pressed="false">
+            <span class="pref-check-box"></span>
+            <span class="pref-cat-chip__label">Phụ kiện</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="pref-actions-section" aria-label="Lưu sở thích">
+        <div class="pref-actions-divider"></div>
+        <p id="pref-summary-title" class="pref-summary-title">Đã chọn 2 bộ môn và 2 nhóm sản phẩm</p>
+        <p class="pref-summary-note1">Bạn có thể đổi lựa chọn bất cứ lúc nào trong Tài khoản &gt; Sở thích.</p>
+        <p class="pref-summary-note2">Chọn ít nhất 1 bộ môn hoặc bỏ qua để khám phá tất cả.</p>
+        <a href="home.html" class="pref-skip-link">Bỏ qua lúc này</a>
+        <button id="pref-save-btn" type="button" class="btn-primary pref-save-btn">Lưu sở thích &amp; khám phá  →</button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/preferences.js"></script>
+</body>
+</html>

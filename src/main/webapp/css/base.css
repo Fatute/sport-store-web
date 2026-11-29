@@ -1,0 +1,548 @@
+/* NEWSPORTS — Shared Design Tokens, Typography & Common Components */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap');
+
+:root {
+  --bg-page: #fafaf5;
+  --bg-card: #ffffff;
+  --bg-soft: #ecf0e7;
+  --bg-soft-alt: #f4f7ee;
+  --bg-form: #f8f9f5;
+  --bg-warm: #f1e9dd;
+
+  --brand-primary: #173f35;
+  --brand-primary-hover: #102e27;
+  --brand-accent: #d7f44b;
+  --brand-accent-hover: #cbe93b;
+  --brand-muted: #d5e0d6;
+
+  --text-primary: #173f35;
+  --text-secondary: #64736c;
+  --text-white: #ffffff;
+
+  --border-color: #d9dfd8;
+
+  --status-ok-bg: #ecf0e7;
+  --status-ok-text: #173f35;
+  --status-low-bg: #fff0d9;
+  --status-low-text: #8b5a19;
+  --status-out-bg: #fbe9e5;
+  --status-out-text: #a43932;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --container-width: 1440px;
+  --page-gutter: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+/* Page Shell */
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-page);
+}
+
+.page-main {
+  width: var(--container-width);
+  margin: 0 auto;
+  flex: 1 0 auto;
+}
+
+/* Shared Header (100px = 28px promo + 72px nav) */
+.site-header {
+  width: 100%;
+  background-color: var(--bg-page);
+}
+
+.promo-bar {
+  width: 100%;
+  height: 28px;
+  background-color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-bar__text {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-white);
+  letter-spacing: 0.01em;
+}
+
+.nav-bar {
+  width: var(--container-width);
+  height: 72px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.brand-logo {
+  position: absolute;
+  left: 64px;
+  top: 14px;
+  font-size: 30px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+.nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  position: absolute;
+  top: 26px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  opacity: 0.78;
+}
+
+.nav-link--home { left: 320px; }
+.nav-link--men { left: 439px; }
+.nav-link--women { left: 504px; }
+.nav-link--accessories { left: 561px; }
+.nav-link--deals { left: 673px; }
+
+.header-search {
+  position: absolute;
+  left: 831px;
+  top: 14px;
+  width: 262px;
+  height: 44px;
+  background-color: var(--bg-soft);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  gap: 11px;
+}
+
+.header-search__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.header-search__input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.header-search__input::placeholder {
+  color: var(--text-secondary);
+}
+
+.header-login {
+  position: absolute;
+  left: 1122px;
+  top: 26px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.header-login:hover {
+  opacity: 0.78;
+}
+
+.header-cart {
+  position: absolute;
+  left: 1260px;
+  top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-primary);
+}
+
+.header-cart:hover {
+  opacity: 0.78;
+}
+
+.header-cart__icon-wrap {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.header-cart__icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.header-cart__badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  display: none;
+}
+
+.header-cart__badge.is-visible {
+  display: inline-block;
+}
+
+.header-cart__label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Shared Footer (72px) */
+.site-footer {
+  width: var(--container-width);
+  height: 72px;
+  margin: 0 auto;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.site-footer__support {
+  position: absolute;
+  left: 1150px;
+  top: 25px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Sneaker Multi-layer Illustration (exact Figma aspect 10:7) */
+.sneaker-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sneaker-art__group {
+  position: absolute;
+  inset: 24.73% 8.17% 22.38% 7.92%;
+}
+
+.sneaker-art__layer {
+  position: absolute;
+}
+
+.sneaker-art__layer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  max-width: none;
+}
+
+.sneaker-art__heel-tab      { inset: 24.73% 82.83% 62.14% 10.1%; }
+.sneaker-art__upper         { inset: 28.9% 9% 31.19% 10.17%; }
+.sneaker-art__heel-panel    { inset: 36.67% 69.67% 33.1% 10.17%; }
+.sneaker-art__tongue        { inset: 33.03% 48.83% 49.76% 32.67%; }
+.sneaker-art__midfoot-panel { inset: 40.48% 42.17% 33.33% 26.5%; }
+.sneaker-art__laces         { top: 38.57%; right: 50%; bottom: 50.48%; left: 36.33%; }
+.sneaker-art__laces-inner   { position: absolute; inset: -8.7% -4.88%; }
+.sneaker-art__toe-panel     { inset: 51.43% 9% 36.67% 67%; }
+.sneaker-art__outsole       { inset: 59.29% 8.33% 22.38% 7.92%; }
+.sneaker-art__midsole       { inset: 56.23% 8.17% 27.38% 7.98%; }
+.sneaker-art__midsole-inner { position: absolute; inset: -2.18% -0.3%; }
+
+/* Product Card */
+.product-card {
+  width: 310px;
+  height: 264px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.product-card:hover {
+  border-color: #b8c4bc;
+  box-shadow: 0 4px 14px rgba(23, 63, 53, 0.06);
+}
+
+.product-card__media {
+  position: relative;
+  width: 310px;
+  height: 168px;
+  margin: -1px 0 0 -1px;
+  background-color: var(--bg-soft);
+  overflow: hidden;
+  display: block;
+}
+
+.product-card__media--warm {
+  background-color: var(--bg-warm);
+}
+
+.product-card__badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  height: 24px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.product-card__badge--best {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 10px;
+}
+
+.product-card__badge--for-you {
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  font-size: 9px;
+  padding: 0 9px;
+}
+
+.product-card__img-shirt {
+  position: absolute;
+  left: 53.67px;
+  top: 8px;
+  width: 202.667px;
+  height: 152px;
+  display: block;
+}
+
+.product-card__img-ball {
+  position: absolute;
+  left: 63.8px;
+  top: 8px;
+  width: 182.4px;
+  height: 152px;
+  display: block;
+}
+
+.product-card__img-bag {
+  position: absolute;
+  left: 53.67px;
+  top: 8px;
+  width: 202.667px;
+  height: 152px;
+  display: block;
+}
+
+.product-card__img-sneaker {
+  position: absolute;
+  left: 46.43px;
+  top: 8px;
+  width: 217.143px;
+  height: 152px;
+}
+
+.product-card__title {
+  position: absolute;
+  left: 13px;
+  top: 179px;
+  width: 282px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-card__meta {
+  position: absolute;
+  left: 13px;
+  top: 203px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.product-card__price {
+  position: absolute;
+  left: 13px;
+  top: 230px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.product-card__add {
+  position: absolute;
+  left: 259px;
+  top: 224px;
+  width: 36px;
+  height: 28px;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--bg-soft);
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.product-card__add:hover {
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.product-card__out-of-stock {
+  position: absolute;
+  left: 204px;
+  top: 233px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Shared Buttons & Inputs */
+.btn-primary {
+  border: none;
+  border-radius: 7px;
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-primary-hover);
+}
+
+.btn-secondary {
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-soft);
+}
+
+/* Toast notification */
+.ns-toast {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 9999;
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(16, 46, 39, 0.22);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ns-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}

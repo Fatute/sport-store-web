@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý kho — Quản trị NEWSPORTS</title>
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/pages/admin-common.css" />
+  <link rel="stylesheet" href="../../css/pages/admin-inventory.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="../home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="../home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="../home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="../home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="../home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="../home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="../login.html" class="header-login">Đăng nhập</a>
+        <a href="../cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <!-- Admin Sub-nav -->
+      <div class="admin-subnav">
+        <p class="admin-subnav__eyebrow">QUẢN TRỊ</p>
+        <a href="inventory.html" class="admin-subnav__tab admin-subnav__tab--inventory is-active">Quản lý kho</a>
+        <a href="revenue.html" class="admin-subnav__tab admin-subnav__tab--revenue">Thống kê doanh thu</a>
+        <p class="admin-subnav__account">Tài khoản: Admin</p>
+        <div class="admin-subnav__divider"></div>
+      </div>
+
+      <!-- Page Header -->
+      <section class="admin-head" aria-labelledby="inv-title">
+        <h1 id="inv-title" class="admin-head__title">Quản lý kho</h1>
+        <p class="admin-head__subtitle">Theo dõi tồn kho và quản lý nhập, xuất · Dữ liệu minh họa</p>
+        <div class="admin-head__controls">
+          <select class="admin-ctrl-select admin-ctrl-select--range" aria-label="Khoảng thời gian">
+            <option>01/11 – 18/11/2026</option>
+            <option>01/10 – 31/10/2026</option>
+          </select>
+          <select class="admin-ctrl-select admin-ctrl-select--warehouse" aria-label="Chọn kho">
+            <option>Kho chính</option>
+            <option>Kho TP.HCM</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="admin-kpi-section" aria-label="Chỉ số kho">
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card admin-kpi-card--primary">
+            <p class="admin-kpi-card__label">Tổng số lượng tồn</p>
+            <p id="kpi-total-stock" class="admin-kpi-card__value">252</p>
+            <p class="admin-kpi-card__note">5 biến thể trong kho chính</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Nhập trong kỳ</p>
+            <p id="kpi-total-in" class="admin-kpi-card__value">150</p>
+            <p class="admin-kpi-card__note">01/11 – 18/11/2026</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Xuất bán trong kỳ</p>
+            <p id="kpi-total-out" class="admin-kpi-card__value">198</p>
+            <p class="admin-kpi-card__note">Đồng bộ với báo cáo doanh thu</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Cần bổ sung hàng</p>
+            <p id="kpi-need-restock" class="admin-kpi-card__value">2 biến thể</p>
+            <p id="kpi-need-note" class="admin-kpi-card__note">1 sắp hết hàng · 1 hết hàng</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory Table -->
+      <section class="inv-table-section" aria-label="Danh sách tồn kho">
+        <div class="inv-table-card">
+          <div class="inv-table-toolbar">
+            <h2 class="inv-table-toolbar__title">Tồn kho theo sản phẩm</h2>
+            <input id="inv-search-input" type="search" class="inv-search-input" placeholder="Tìm tên sản phẩm, mã SKU..." aria-label="Tìm tên sản phẩm, mã SKU" />
+            <select id="inv-status-select" class="inv-status-select" aria-label="Lọc trạng thái">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="ok">Còn hàng</option>
+              <option value="low">Sắp hết</option>
+              <option value="out">Hết hàng</option>
+            </select>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th class="inv-col-sku">Mã SKU</th>
+                <th class="inv-col-name">Sản phẩm / Biến thể</th>
+                <th class="inv-col-open">Đầu kỳ</th>
+                <th class="inv-col-in">Nhập</th>
+                <th class="inv-col-out">Xuất</th>
+                <th class="inv-col-close">Tồn cuối</th>
+                <th class="inv-col-thresh">Ngưỡng</th>
+                <th class="inv-col-status">Trạng thái</th>
+                <th class="inv-col-action"></th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+
+          <p class="inv-table-foot">5 biến thể · Đơn vị: sản phẩm · Tồn cuối = Đầu kỳ + Nhập − Xuất</p>
+        </div>
+      </section>
+
+      <!-- Import/Export Slip & Recent Transactions -->
+      <section class="inv-bottom-section" aria-label="Phiếu nhập xuất và lịch sử giao dịch">
+        <div class="inv-slip-card">
+          <h2 class="inv-card-title">Tạo phiếu nhập / xuất</h2>
+          <button id="inv-mode-in" type="button" class="inv-mode-btn inv-mode-btn--in is-active">↓  Nhập kho</button>
+          <button id="inv-mode-out" type="button" class="inv-mode-btn inv-mode-btn--out">↑  Xuất kho</button>
+          <span class="inv-slip-draft">Phiếu nháp</span>
+
+          <label for="inv-slip-sku" class="inv-form-label inv-lbl-sku">Sản phẩm / SKU</label>
+          <select id="inv-slip-sku" class="inv-form-control inv-ctrl-sku"></select>
+
+          <label for="inv-slip-qty" class="inv-form-label inv-lbl-qty">Số lượng</label>
+          <input id="inv-slip-qty" type="number" min="1" value="20" class="inv-form-control inv-ctrl-qty" />
+
+          <label for="inv-slip-unit" class="inv-form-label inv-lbl-unit">Đơn vị</label>
+          <input id="inv-slip-unit" type="text" value="Đôi" readonly class="inv-form-control inv-ctrl-unit" />
+
+          <label for="inv-slip-date" class="inv-form-label inv-lbl-date">Ngày giao dịch</label>
+          <input id="inv-slip-date" type="text" value="18/11/2026" class="inv-form-control inv-ctrl-date" />
+
+          <label for="inv-slip-reason" class="inv-form-label inv-lbl-reason">Lý do / Ghi chú</label>
+          <select id="inv-slip-reason" class="inv-form-control inv-ctrl-reason">
+            <option>Nhập hàng từ nhà cung cấp</option>
+            <option>Nhập hoàn trả từ khách</option>
+            <option>Điều chỉnh kiểm kê (+)</option>
+          </select>
+
+          <div id="inv-slip-preview" class="inv-preview-bar">Tồn hiện tại: 80   →   Sau nhập: 100</div>
+          <p class="inv-slip-status-note">Chưa ghi sổ · Tồn kho chưa thay đổi</p>
+          <button id="inv-slip-submit" type="button" class="btn-primary inv-slip-submit">Xác nhận nhập kho</button>
+        </div>
+
+        <div class="inv-tx-card">
+          <h2 class="inv-card-title">Giao dịch gần đây</h2>
+          <a href="#" class="inv-tx-all-link" onclick="event.preventDefault(); document.querySelector('[data-tx-filter=all]').click();">Xem tất cả  ↗</a>
+
+          <div class="inv-tx-tabs">
+            <button type="button" class="inv-tx-tab is-active" data-tx-filter="all">Tất cả</button>
+            <button type="button" class="inv-tx-tab" data-tx-filter="in">Nhập kho</button>
+            <button type="button" class="inv-tx-tab" data-tx-filter="out">Xuất kho</button>
+          </div>
+
+          <div id="inv-tx-list" class="inv-tx-list"></div>
+
+          <p class="inv-tx-foot">Mọi giao dịch được lưu mã phiếu để đối soát.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/admin/inventory.js"></script>
+</body>
+</html>
