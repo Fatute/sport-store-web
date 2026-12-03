@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giỏ hàng của bạn — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pages/cart.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="login.html" class="header-login">Đăng nhập</a>
+        <a href="cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="cart-header-section" aria-labelledby="cart-title">
+        <p class="cart-breadcrumb"><a href="home.html">Trang chủ</a>   /   Giỏ hàng</p>
+        <h1 id="cart-title" class="cart-title">Giỏ hàng của bạn</h1>
+        <p id="cart-subtitle" class="cart-subtitle">4 loại sản phẩm · 2 sản phẩm đã chọn</p>
+        <div class="cart-stepper" aria-label="Tiến trình thanh toán">
+          <span class="cart-stepper__active">01  GIỎ HÀNG</span>
+          <span class="cart-stepper__next">—   02  THANH TOÁN   —   03  HOÀN TẤT</span>
+        </div>
+      </section>
+
+      <section class="cart-main-section" aria-label="Danh sách sản phẩm và tóm tắt đơn hàng">
+        <div class="cart-left-col">
+          <div class="cart-table-card">
+            <div class="cart-table-head">
+              <button id="cart-check-all" type="button" class="cart-check-all-btn is-partial" aria-label="Chọn tất cả sản phẩm">−</button>
+              <span id="cart-check-all-label" class="cart-head-label cart-head-label--all">Chọn tất cả</span>
+              <span class="cart-head-label cart-head-label--product">Sản phẩm</span>
+              <span class="cart-head-label cart-head-label--unit">Đơn giá</span>
+              <span class="cart-head-label cart-head-label--qty">Số lượng</span>
+              <span class="cart-head-label cart-head-label--total">Thành tiền</span>
+            </div>
+
+            <div id="cart-rows" class="cart-rows"></div>
+
+            <div class="cart-table-foot">
+              <span id="cart-foot-left" class="cart-table-foot__left">Đã chọn 1/4 dòng · 2 sản phẩm</span>
+              <span class="cart-table-foot__right">Chọn thêm sản phẩm để thanh toán cùng lúc</span>
+            </div>
+          </div>
+
+          <div class="cart-free-ship" role="status">
+            <span class="cart-free-ship__icon">✓</span>
+            <p id="cart-free-ship-text" class="cart-free-ship__text">Đơn hàng của bạn được miễn phí vận chuyển.</p>
+          </div>
+
+          <label for="cart-note-input" class="cart-note-label">Ghi chú cho đơn hàng</label>
+          <input id="cart-note-input" type="text" class="cart-note-input" placeholder="Ví dụ: Giao hàng trong giờ hành chính..." />
+
+          <div class="cart-bottom-bar">
+            <a href="home.html" class="cart-continue-link">←  Tiếp tục mua sắm</a>
+            <p class="cart-guarantee">Đổi trả trong 30 ngày · Chất lượng đảm bảo</p>
+          </div>
+        </div>
+
+        <aside class="cart-summary-card" aria-label="Tóm tắt đơn hàng">
+          <h2 class="cart-summary__title">Tóm tắt đơn hàng</h2>
+          <div class="cart-summary__divider cart-summary__divider--1"></div>
+
+          <div class="cart-summary__row cart-summary__row--subtotal">
+            <span id="cart-subtotal-label" class="cart-summary__label">Tạm tính (2 sản phẩm)</span>
+            <span id="cart-subtotal-val" class="cart-summary__val">2.580.000đ</span>
+          </div>
+          <div class="cart-summary__row cart-summary__row--shipping">
+            <span class="cart-summary__label">Phí vận chuyển</span>
+            <span id="cart-shipping-val" class="cart-summary__val">Miễn phí</span>
+          </div>
+          <div class="cart-summary__row cart-summary__row--discount">
+            <span class="cart-summary__label">Giảm giá</span>
+            <span id="cart-discount-val" class="cart-summary__val">0đ</span>
+          </div>
+
+          <input id="cart-promo-input" type="text" class="cart-promo-input" placeholder="Mã ưu đãi" aria-label="Mã ưu đãi" />
+          <button id="cart-promo-btn" type="button" class="cart-promo-btn">Áp dụng</button>
+
+          <div class="cart-summary__divider cart-summary__divider--2"></div>
+
+          <p class="cart-summary__total-label">Tổng cộng</p>
+          <p id="cart-total-val" class="cart-summary__total-val">2.580.000đ</p>
+          <p class="cart-summary__vat">Đã bao gồm VAT</p>
+
+          <button id="cart-checkout-btn" type="button" class="btn-primary cart-checkout-btn">Tiến hành thanh toán  →</button>
+
+          <p class="cart-summary__note1">Chỉ thanh toán các sản phẩm đã chọn.</p>
+          <p class="cart-summary__note2">Thanh toán an toàn · Thông tin được bảo mật</p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/cart.js"></script>
+</body>
+</html>

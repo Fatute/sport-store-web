@@ -1,0 +1,385 @@
+/* NEWSPORTS — Preferences Page (08 · Cá nhân hóa sở thích) */
+
+.pref-header-section {
+  width: 1440px;
+  height: 160px;
+  position: relative;
+}
+
+.pref-eyebrow {
+  position: absolute;
+  left: 64px;
+  top: 25px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pref-title {
+  position: absolute;
+  left: 64px;
+  top: 58px;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pref-subtitle {
+  position: absolute;
+  left: 64px;
+  top: 116px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.pref-stepper {
+  position: absolute;
+  left: 907px;
+  top: 27px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: pre;
+}
+
+.pref-stepper__done {
+  font-weight: 500;
+}
+
+.pref-stepper__active {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Section 01: Favorite Sports (330px) */
+.pref-sports-section {
+  width: 1440px;
+  height: 330px;
+  position: relative;
+}
+
+.pref-section__title {
+  position: absolute;
+  left: 64px;
+  top: 5px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-sports-hint {
+  position: absolute;
+  left: 690px;
+  top: 13px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pref-sports-grid {
+  position: absolute;
+  left: 64px;
+  top: 53px;
+  display: grid;
+  grid-template-columns: repeat(3, 280px);
+  column-gap: 20px;
+  row-gap: 18px;
+}
+
+.pref-sport-card {
+  width: 280px;
+  height: 103px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  position: relative;
+  text-align: left;
+  padding: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pref-sport-card:hover {
+  border-color: var(--brand-primary);
+}
+
+.pref-sport-card.is-selected {
+  background-color: var(--bg-soft);
+  border: 1.5px solid var(--brand-primary);
+}
+
+.pref-sport-card__name {
+  position: absolute;
+  left: 17px;
+  top: 23px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-sport-card__desc {
+  position: absolute;
+  left: 17px;
+  top: 63px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.pref-check-box {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.pref-sport-card .pref-check-box {
+  right: 19px;
+  top: 15px;
+}
+
+.pref-sport-card.is-selected .pref-check-box,
+.pref-cat-chip.is-selected .pref-check-box {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+/* Right Recommendations Preview */
+.pref-preview-card {
+  position: absolute;
+  left: 1000px;
+  top: 0;
+  width: 376px;
+  height: 309px;
+  background-color: var(--bg-soft);
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.pref-preview-card__title {
+  position: absolute;
+  left: 20px;
+  top: 19px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pref-preview-card__sub {
+  position: absolute;
+  left: 20px;
+  top: 58px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pref-preview-list {
+  position: absolute;
+  left: 20px;
+  top: 99px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.pref-preview-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  height: 72px;
+}
+
+.pref-preview-item__thumb {
+  width: 88px;
+  height: 72px;
+  background-color: var(--bg-card);
+  border-radius: 7px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pref-preview-item__thumb--warm {
+  background-color: var(--bg-warm);
+}
+
+.pref-preview-item__sneaker {
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 80px;
+  height: 56px;
+}
+
+.pref-preview-item__img {
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 80px;
+  height: 60px;
+  object-fit: contain;
+  display: block;
+}
+
+.pref-preview-item__info {
+  padding-top: 1px;
+}
+
+.pref-preview-item__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-preview-item__meta {
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.pref-preview-item__price {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-preview-card__note {
+  position: absolute;
+  left: 20px;
+  top: 284px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* Section 02: Categories (156px) */
+.pref-cats-section {
+  width: 1440px;
+  height: 156px;
+  position: relative;
+}
+
+.pref-cats-subtitle {
+  position: absolute;
+  left: 64px;
+  top: 43px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pref-cats-row {
+  position: absolute;
+  left: 64px;
+  top: 79px;
+  display: flex;
+  gap: 20px;
+}
+
+.pref-cat-chip {
+  width: 202px;
+  height: 48px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  position: relative;
+  text-align: left;
+  padding: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pref-cat-chip:hover {
+  border-color: var(--brand-primary);
+}
+
+.pref-cat-chip.is-selected {
+  background-color: var(--bg-soft);
+  border-color: var(--brand-primary);
+}
+
+.pref-cat-chip .pref-check-box {
+  left: 14px;
+  top: 13px;
+}
+
+.pref-cat-chip__label {
+  position: absolute;
+  left: 45px;
+  top: 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Bottom Save Section (182px) */
+.pref-actions-section {
+  width: 1440px;
+  height: 182px;
+  position: relative;
+}
+
+.pref-actions-divider {
+  position: absolute;
+  left: 64px;
+  top: 0;
+  width: 1312px;
+  height: 1px;
+  background-color: var(--border-color);
+}
+
+.pref-summary-title {
+  position: absolute;
+  left: 64px;
+  top: 23px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-summary-note1 {
+  position: absolute;
+  left: 64px;
+  top: 53px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pref-summary-note2 {
+  position: absolute;
+  left: 64px;
+  top: 83px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.pref-skip-link {
+  position: absolute;
+  left: 64px;
+  top: 120px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.pref-skip-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.pref-save-btn {
+  position: absolute;
+  left: 1040px;
+  top: 102px;
+  width: 336px;
+  height: 52px;
+  border-radius: 7px;
+  font-size: 14px;
+}

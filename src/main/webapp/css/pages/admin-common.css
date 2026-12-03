@@ -1,0 +1,200 @@
+/* NEWSPORTS — Shared Admin Navigation, Header & KPI Cards */
+
+.admin-subnav {
+  width: 1440px;
+  height: 52px;
+  position: relative;
+}
+
+.admin-subnav__divider {
+  position: absolute;
+  left: 64px;
+  top: 51px;
+  width: 1312px;
+  height: 1px;
+  background-color: var(--border-color);
+}
+
+.admin-subnav__eyebrow {
+  position: absolute;
+  left: 64px;
+  top: 19px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.admin-subnav__tab {
+  position: absolute;
+  top: 10px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  transition: background-color 0.15s ease;
+}
+
+.admin-subnav__tab:hover {
+  background-color: var(--bg-soft);
+}
+
+.admin-subnav__tab.is-active {
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.admin-subnav__tab--inventory { left: 176px; width: 150px; }
+.admin-subnav__tab--revenue   { left: 338px; width: 194px; }
+
+.admin-subnav__account {
+  position: absolute;
+  left: 1244px;
+  top: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Admin Page Title Row (88px) */
+.admin-head {
+  width: 1440px;
+  height: 88px;
+  position: relative;
+}
+
+.admin-head__title {
+  position: absolute;
+  left: 64px;
+  top: 9px;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.admin-head__subtitle {
+  position: absolute;
+  left: 64px;
+  top: 56px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.admin-head__controls {
+  position: absolute;
+  right: 64px;
+  top: 22px;
+  display: flex;
+  gap: 12px;
+}
+
+.admin-ctrl-btn,
+.admin-ctrl-select {
+  height: 36px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.admin-ctrl-select--range {
+  width: 226px;
+  text-align: center;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.admin-ctrl-select--warehouse,
+.admin-ctrl-btn--export {
+  width: 141px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.admin-ctrl-btn--export:hover {
+  background-color: var(--bg-soft);
+}
+
+/* KPI Grid (108px) */
+.admin-kpi-section {
+  width: 1440px;
+  height: 108px;
+  padding: 0 64px;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 310px);
+  gap: 24px;
+}
+
+.admin-kpi-card {
+  width: 310px;
+  height: 92px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-kpi-card--primary {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.admin-kpi-card__label {
+  position: absolute;
+  left: 17px;
+  top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.admin-kpi-card--primary .admin-kpi-card__label {
+  left: 18px;
+  top: 11px;
+  color: var(--brand-muted);
+}
+
+.admin-kpi-card__value {
+  position: absolute;
+  left: 17px;
+  top: 31px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.admin-kpi-card--primary .admin-kpi-card__value {
+  left: 18px;
+  top: 32px;
+  color: var(--text-white);
+}
+
+.admin-kpi-card--primary .admin-kpi-card__value--revenue {
+  font-size: 26px;
+}
+
+.admin-kpi-card__note {
+  position: absolute;
+  left: 17px;
+  top: 71px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.admin-kpi-card--primary .admin-kpi-card__note {
+  left: 18px;
+  top: 72px;
+  color: var(--brand-accent);
+}

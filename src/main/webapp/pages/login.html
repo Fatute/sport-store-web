@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pages/auth.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="login.html" class="header-login">Đăng nhập</a>
+        <a href="cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-section--login" aria-labelledby="login-title">
+        <form id="login-form" class="auth-card auth-card--login" novalidate>
+          <h1 id="login-title" class="auth-card__title">Đăng nhập</h1>
+
+          <label for="login-email" class="auth-field__label login-label-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            class="auth-field__input login-input-email"
+            placeholder="ban@example.com"
+            autocomplete="email"
+            required
+          />
+
+          <label for="login-password" class="auth-field__label login-label-pass">Mật khẩu</label>
+          <input
+            id="login-password"
+            type="password"
+            class="auth-field__input login-input-pass"
+            placeholder="Nhập mật khẩu của bạn"
+            autocomplete="current-password"
+            required
+          />
+
+          <label class="login-remember-wrap" for="login-remember">
+            <input id="login-remember" type="checkbox" class="auth-checkbox" />
+            <span>Ghi nhớ đăng nhập</span>
+          </label>
+          <a href="#" id="login-forgot" class="login-forgot">Quên mật khẩu?</a>
+
+          <p id="login-error" class="auth-error login-error" role="alert"></p>
+
+          <button type="submit" class="btn-primary auth-submit login-submit">Đăng nhập  →</button>
+        </form>
+
+        <div class="login-switch">
+          <span class="login-switch__muted">Chưa có tài khoản?</span>
+          <a href="register.html" class="login-switch__link">Đăng ký</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

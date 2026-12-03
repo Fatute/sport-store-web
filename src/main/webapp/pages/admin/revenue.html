@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thống kê doanh thu — Quản trị NEWSPORTS</title>
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/pages/admin-common.css" />
+  <link rel="stylesheet" href="../../css/pages/admin-revenue.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="../home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="../home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="../home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="../home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="../home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="../home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="../login.html" class="header-login">Đăng nhập</a>
+        <a href="../cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <!-- Admin Sub-nav -->
+      <div class="admin-subnav">
+        <p class="admin-subnav__eyebrow">QUẢN TRỊ</p>
+        <a href="inventory.html" class="admin-subnav__tab admin-subnav__tab--inventory">Quản lý kho</a>
+        <a href="revenue.html" class="admin-subnav__tab admin-subnav__tab--revenue is-active">Thống kê doanh thu</a>
+        <p class="admin-subnav__account">Tài khoản: Admin</p>
+        <div class="admin-subnav__divider"></div>
+      </div>
+
+      <!-- Page Header -->
+      <section class="admin-head" aria-labelledby="rev-title">
+        <h1 id="rev-title" class="admin-head__title">Thống kê doanh thu</h1>
+        <p class="admin-head__subtitle">Theo dõi hiệu quả bán hàng · Dữ liệu minh họa</p>
+        <div class="admin-head__controls">
+          <select class="admin-ctrl-select admin-ctrl-select--range" aria-label="Khoảng thời gian">
+            <option>01/11 – 18/11/2026</option>
+            <option>01/10 – 31/10/2026</option>
+          </select>
+          <button id="rev-export-btn" type="button" class="admin-ctrl-btn admin-ctrl-btn--export">Xuất báo cáo  ↓</button>
+        </div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="admin-kpi-section" aria-label="Chỉ số doanh thu">
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card admin-kpi-card--primary">
+            <p class="admin-kpi-card__label">Doanh thu</p>
+            <p class="admin-kpi-card__value admin-kpi-card__value--revenue">128.202.000đ</p>
+            <p class="admin-kpi-card__note">Đơn đã hoàn tất, không có hoàn trả</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Đơn hoàn tất</p>
+            <p class="admin-kpi-card__value">126</p>
+            <p class="admin-kpi-card__note">Trong khoảng thời gian đã chọn</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Sản phẩm đã bán</p>
+            <p class="admin-kpi-card__value">198</p>
+            <p class="admin-kpi-card__note">4 biến thể phát sinh doanh số</p>
+          </div>
+          <div class="admin-kpi-card">
+            <p class="admin-kpi-card__label">Giá trị đơn trung bình</p>
+            <p class="admin-kpi-card__value">1.017.476đ</p>
+            <p class="admin-kpi-card__note">Doanh thu / đơn hoàn tất</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row -->
+      <section class="rev-charts-section" aria-label="Biểu đồ doanh thu">
+        <div class="rev-chart-card">
+          <h2 class="rev-card-title">Doanh thu theo thời gian</h2>
+          <p class="rev-card-subtitle">Đơn vị: triệu đồng</p>
+          <p class="rev-chart-unit-note">Mỗi cột = 3 ngày</p>
+
+          <span class="rev-grid-label rev-lbl--30">30</span>
+          <div class="rev-grid-line rev-grid--30"></div>
+          <span class="rev-grid-label rev-lbl--20">20</span>
+          <div class="rev-grid-line rev-grid--20"></div>
+          <span class="rev-grid-label rev-lbl--10">10</span>
+          <div class="rev-grid-line rev-grid--10"></div>
+          <span class="rev-grid-label rev-lbl--0">0</span>
+          <div class="rev-grid-line rev-grid--0"></div>
+
+          <!-- Bars -->
+          <span class="rev-bar-val" style="left: 103px; top: 142.2px;">14</span>
+          <div class="rev-bar rev-bar--primary" style="left: 103px; top: 166.2px; height: 72.8px;"></div>
+          <span class="rev-bar-label" style="left: 103px;">01–03/11</span>
+
+          <span class="rev-bar-val" style="left: 219px; top: 121.4px;">18</span>
+          <div class="rev-bar rev-bar--primary" style="left: 219px; top: 145.4px; height: 93.6px;"></div>
+          <span class="rev-bar-label" style="left: 219px;">04–06/11</span>
+
+          <span class="rev-bar-val" style="left: 335px; top: 105.8px;">21</span>
+          <div class="rev-bar rev-bar--primary" style="left: 335px; top: 129.8px; height: 109.2px;"></div>
+          <span class="rev-bar-label" style="left: 335px;">07–09/11</span>
+
+          <span class="rev-bar-val" style="left: 451px; top: 90.2px;">24</span>
+          <div class="rev-bar rev-bar--primary" style="left: 451px; top: 114.2px; height: 124.8px;"></div>
+          <span class="rev-bar-label" style="left: 451px;">10–12/11</span>
+
+          <span class="rev-bar-val" style="left: 567px; top: 100.6px;">22</span>
+          <div class="rev-bar rev-bar--primary" style="left: 567px; top: 124.6px; height: 114.4px;"></div>
+          <span class="rev-bar-label" style="left: 567px;">13–15/11</span>
+
+          <span class="rev-bar-val" style="left: 683px; top: 63.15px;">29,202</span>
+          <div class="rev-bar rev-bar--accent" style="left: 683px; top: 87.15px; height: 151.85px;"></div>
+          <span class="rev-bar-label" style="left: 683px;">16–18/11</span>
+        </div>
+
+        <div class="rev-cat-card">
+          <h2 class="rev-card-title">Doanh thu theo danh mục</h2>
+          <p class="rev-card-subtitle">Tỷ trọng trong doanh thu đã hoàn tất</p>
+
+          <div class="rev-cat-item rev-cat-item--1">
+            <div class="rev-cat-item__head">
+              <span>Chạy bộ</span>
+              <span>77.400.000đ</span>
+            </div>
+            <div class="rev-cat-item__track">
+              <div class="rev-cat-item__fill" style="width: 60.4%; background-color: #173f35;"></div>
+            </div>
+            <p class="rev-cat-item__meta">60 sản phẩm · 60,4%</p>
+          </div>
+
+          <div class="rev-cat-item rev-cat-item--2">
+            <div class="rev-cat-item__head">
+              <span>Tập luyện</span>
+              <span>39.786.000đ</span>
+            </div>
+            <div class="rev-cat-item__track">
+              <div class="rev-cat-item__fill" style="width: 31%; background-color: #829a6d;"></div>
+            </div>
+            <p class="rev-cat-item__meta">114 sản phẩm · 31%</p>
+          </div>
+
+          <div class="rev-cat-item rev-cat-item--3">
+            <div class="rev-cat-item__head">
+              <span>Bóng rổ</span>
+              <span>11.016.000đ</span>
+            </div>
+            <div class="rev-cat-item__track">
+              <div class="rev-cat-item__fill" style="width: 8.6%; background-color: #bac5ad;"></div>
+            </div>
+            <p class="rev-cat-item__meta">24 sản phẩm · 8,6%</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top Selling Products Table -->
+      <section class="rev-table-section" aria-label="Sản phẩm bán chạy">
+        <div class="rev-table-card">
+          <div class="rev-table-head-bar">
+            <h2 class="rev-card-title">Sản phẩm bán chạy</h2>
+            <p class="rev-table-sub">01/11 – 18/11/2026 · Chỉ tính đơn đã hoàn tất</p>
+            <select id="rev-sort-select" class="rev-sort-select" aria-label="Sắp xếp">
+              <option value="sold">Xếp theo: Số lượng bán</option>
+              <option value="revenue">Xếp theo: Doanh thu</option>
+              <option value="stock">Xếp theo: Tồn hiện tại</option>
+            </select>
+          </div>
+
+          <table class="rev-table">
+            <thead>
+              <tr>
+                <th class="rev-col-rank">Hạng</th>
+                <th class="rev-col-name">Sản phẩm / Biến thể</th>
+                <th class="rev-col-price">Đơn giá</th>
+                <th class="rev-col-sold">Đã bán</th>
+                <th class="rev-col-rev">Doanh thu</th>
+                <th class="rev-col-share">Tỷ trọng DT</th>
+                <th class="rev-col-stock">Tồn hiện tại</th>
+              </tr>
+            </thead>
+            <tbody id="rev-tbody"></tbody>
+          </table>
+
+          <div class="rev-table-foot">
+            <span class="rev-table-foot__left">Tổng: 198 sản phẩm · 128.202.000đ doanh thu</span>
+            <span>Đồng bộ số lượng xuất bán từ kho chính</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Business Insights Callout -->
+      <section class="rev-insights-section" aria-label="Nhận định kinh doanh">
+        <div class="rev-insights-box">
+          <p class="rev-insight-title-left">Dry-fit xanh rêu bán chạy nhất: 90 sản phẩm.</p>
+          <p class="rev-insight-sub-left">Runner 01 tạo doanh thu cao nhất: 77.400.000đ.</p>
+          <p class="rev-insight-title-right">Cần bổ sung: Dry-fit kem (6) · Túi thể thao (0).</p>
+          <p class="rev-insight-sub-right">Ưu tiên nhập hàng trước khi triển khai khuyến mãi.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/admin/revenue.js"></script>
+</body>
+</html>

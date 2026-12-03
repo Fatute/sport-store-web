@@ -1,0 +1,395 @@
+/* NEWSPORTS — Admin Inventory Page (06 · Admin · Quản lý kho) */
+
+.inv-table-section {
+  width: 1440px;
+  min-height: 314px;
+  padding: 0 64px 14px;
+}
+
+.inv-table-card {
+  width: 1312px;
+  min-height: 300px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.inv-table-toolbar {
+  height: 55px;
+  position: relative;
+}
+
+.inv-table-toolbar__title {
+  position: absolute;
+  left: 19px;
+  top: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-search-input {
+  position: absolute;
+  left: 697px;
+  top: 10px;
+  width: 280px;
+  height: 34px;
+  padding: 0 14px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  outline: none;
+  text-align: center;
+}
+
+.inv-search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.inv-search-input:focus {
+  text-align: left;
+  border-color: var(--brand-primary);
+}
+
+.inv-status-select {
+  position: absolute;
+  left: 989px;
+  top: 10px;
+  width: 302px;
+  height: 34px;
+  padding: 0 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inv-table thead tr {
+  height: 33px;
+  background-color: var(--bg-soft);
+}
+
+.inv-table th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 0;
+}
+
+.inv-table tbody tr {
+  height: 36px;
+}
+
+.inv-table tbody tr + tr td {
+  border-top: 1px solid var(--border-color);
+}
+
+.inv-table td {
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.inv-col-sku     { width: 161px; padding-left: 19px !important; font-size: 11px !important; font-weight: 500; }
+.inv-col-name    { width: 401px; font-weight: 500; color: var(--text-primary) !important; }
+.inv-col-open    { width: 93px; }
+.inv-col-in      { width: 89px; }
+.inv-col-out     { width: 85px; }
+.inv-col-close   { width: 99px; font-weight: 600; color: var(--text-primary) !important; }
+.inv-col-thresh  { width: 111px; }
+.inv-col-status  { width: 199px; }
+.inv-col-action  { width: 74px; }
+
+.inv-status-badge {
+  display: inline-flex;
+  align-items: center;
+  width: 96px;
+  height: 25px;
+  padding-left: 12px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.inv-status-badge--ok  { background-color: var(--status-ok-bg); color: var(--status-ok-text); }
+.inv-status-badge--low { background-color: var(--status-low-bg); color: var(--status-low-text); }
+.inv-status-badge--out { background-color: var(--status-out-bg); color: var(--status-out-text); }
+
+.inv-detail-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.inv-detail-btn:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.inv-table-foot {
+  padding: 12px 19px 10px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* Bottom Section: Slip Form & Recent Transactions (386px) */
+.inv-bottom-section {
+  width: 1440px;
+  height: 386px;
+  padding: 0 64px;
+  display: flex;
+  gap: 24px;
+}
+
+.inv-slip-card {
+  width: 750px;
+  height: 354px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  position: relative;
+}
+
+.inv-card-title {
+  position: absolute;
+  left: 19px;
+  top: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-mode-btn {
+  position: absolute;
+  top: 52px;
+  width: 138px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--bg-soft);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: pre;
+}
+
+.inv-mode-btn.is-active {
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.inv-mode-btn--in  { left: 19px; }
+.inv-mode-btn--out { left: 169px; }
+
+.inv-slip-draft {
+  position: absolute;
+  left: 633px;
+  top: 61px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.inv-form-label {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.inv-form-control {
+  position: absolute;
+  height: 40px;
+  padding: 0 11px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.inv-form-control:focus {
+  border-color: var(--brand-primary);
+}
+
+.inv-lbl-sku    { left: 19px; top: 100px; }
+.inv-ctrl-sku   { left: 19px; top: 123px; width: 430px; }
+.inv-lbl-qty    { left: 469px; top: 100px; }
+.inv-ctrl-qty   { left: 469px; top: 123px; width: 126px; }
+.inv-lbl-unit   { left: 615px; top: 100px; }
+.inv-ctrl-unit  { left: 615px; top: 123px; width: 114px; }
+.inv-lbl-date   { left: 19px; top: 176px; }
+.inv-ctrl-date  { left: 19px; top: 199px; width: 220px; }
+.inv-lbl-reason { left: 259px; top: 176px; }
+.inv-ctrl-reason{ left: 259px; top: 199px; width: 470px; }
+
+.inv-preview-bar {
+  position: absolute;
+  left: 19px;
+  top: 254px;
+  width: 710px;
+  height: 35px;
+  background-color: var(--bg-soft);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: pre;
+}
+
+.inv-slip-status-note {
+  position: absolute;
+  left: 19px;
+  top: 313px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.inv-slip-submit {
+  position: absolute;
+  left: 519px;
+  top: 302px;
+  width: 210px;
+  height: 36px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Recent Transactions Card (538x354) */
+.inv-tx-card {
+  width: 538px;
+  height: 354px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  position: relative;
+}
+
+.inv-tx-all-link {
+  position: absolute;
+  left: 421px;
+  top: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: pre;
+}
+
+.inv-tx-tabs {
+  position: absolute;
+  left: 19px;
+  top: 52px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.inv-tx-tab {
+  height: 28px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.inv-tx-tab.is-active {
+  background-color: var(--bg-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-tx-list {
+  position: absolute;
+  left: 19px;
+  right: 21px;
+  top: 90px;
+  max-height: 222px;
+  overflow-y: auto;
+}
+
+.inv-tx-row {
+  height: 67px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 6px;
+}
+
+.inv-tx-row + .inv-tx-row {
+  border-top: 1px solid var(--border-color);
+}
+
+.inv-tx-row__left {
+  display: flex;
+  gap: 28px;
+}
+
+.inv-tx-row__code {
+  width: 64px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-tx-row__item {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.inv-tx-row__meta {
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.inv-tx-row__right {
+  text-align: right;
+  padding-right: 12px;
+}
+
+.inv-tx-row__delta {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.inv-tx-row__type {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.inv-tx-foot {
+  position: absolute;
+  left: 19px;
+  top: 323px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}

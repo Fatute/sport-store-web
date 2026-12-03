@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoàn tất đơn hàng — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pages/order-complete.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="login.html" class="header-login">Đăng nhập</a>
+        <a href="cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="oc-confirm-section" aria-labelledby="oc-title">
+        <p class="oc-breadcrumb"><a href="home.html">Trang chủ</a>   /   <a href="checkout.html">Thanh toán</a>   /   Hoàn tất</p>
+        <div class="oc-stepper" aria-label="Tiến trình thanh toán">
+          <span class="oc-stepper__done">01  GIỎ HÀNG  ✓</span>
+          <span>—</span>
+          <span class="oc-stepper__done">02  THANH TOÁN  ✓</span>
+          <span class="oc-stepper__active">—   03  HOÀN TẤT</span>
+        </div>
+
+        <div class="oc-check-badge" aria-hidden="true">✓</div>
+        <h1 id="oc-title" class="oc-title">Đặt hàng thành công!</h1>
+        <p class="oc-subtitle">Cảm ơn bạn đã chọn NEWSPORTS. Đơn hàng của bạn đã được tiếp nhận.</p>
+
+        <div class="oc-cta-row">
+          <button id="oc-track-btn" type="button" class="btn-primary oc-btn-track">Theo dõi đơn hàng  →</button>
+          <a href="home.html" class="btn-secondary oc-btn-shop">Tiếp tục mua sắm</a>
+        </div>
+      </section>
+
+      <section class="oc-details-section" aria-label="Chi tiết đơn hàng">
+        <div class="oc-left-col">
+          <div class="oc-card oc-card--items">
+            <div class="oc-items-head">
+              <h2 id="oc-order-code" class="oc-card__title">Đơn hàng #NS261118001</h2>
+              <span id="oc-order-date" class="oc-order-date">18/11/2026</span>
+            </div>
+            <div id="oc-items-list" class="oc-items-list"></div>
+          </div>
+
+          <div class="oc-card oc-card--shipping">
+            <h2 class="oc-card__title oc-ship__title">Thông tin giao hàng</h2>
+            <div class="oc-ship__divider"></div>
+
+            <p class="oc-ship__eyebrow-left">NGƯỜI NHẬN</p>
+            <p id="oc-recipient" class="oc-ship__recipient">Nguyễn Minh Anh  ·  090 ••• 3456</p>
+            <p id="oc-address" class="oc-ship__address">28 Nguyễn Hữu Thọ, phường Tân Hưng,<br />TP. Hồ Chí Minh</p>
+
+            <p class="oc-ship__eyebrow-right">HÌNH THỨC GIAO HÀNG</p>
+            <p class="oc-ship__method">Giao hàng tiêu chuẩn</p>
+            <p class="oc-ship__eta">Dự kiến nhận trong 2–4 ngày làm việc</p>
+            <p id="oc-ship-free" class="oc-ship__free">Miễn phí vận chuyển</p>
+          </div>
+        </div>
+
+        <aside class="oc-payment-card" aria-label="Thông tin thanh toán">
+          <h2 class="oc-payment__title">Thông tin thanh toán</h2>
+          <div class="oc-payment__divider oc-payment__divider--1"></div>
+
+          <div class="oc-payment__row oc-payment__row--1">
+            <span id="oc-subtotal-label" class="oc-payment__label">Tạm tính (2 sản phẩm)</span>
+            <span id="oc-subtotal-val" class="oc-payment__val">2.580.000đ</span>
+          </div>
+          <div class="oc-payment__row oc-payment__row--2">
+            <span class="oc-payment__label">Phí vận chuyển</span>
+            <span id="oc-shipping-val" class="oc-payment__val">Miễn phí</span>
+          </div>
+          <div class="oc-payment__row oc-payment__row--3">
+            <span class="oc-payment__label">Giảm giá</span>
+            <span id="oc-discount-val" class="oc-payment__val">0đ</span>
+          </div>
+
+          <div class="oc-payment__divider oc-payment__divider--2"></div>
+
+          <p class="oc-payment__total-label">Tổng cộng</p>
+          <p id="oc-total-val" class="oc-payment__total-val">2.580.000đ</p>
+          <p class="oc-payment__vat">Đã bao gồm VAT</p>
+
+          <div class="oc-payment__cod-box">
+            <p id="oc-pay-box-title" class="oc-payment__cod-title">Thanh toán khi nhận hàng (COD)</p>
+            <p id="oc-pay-box-desc" class="oc-payment__cod-desc">Chưa thanh toán. Vui lòng chuẩn bị 2.580.000đ<br />để thanh toán cho nhân viên giao hàng.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="oc-steps-section" aria-labelledby="oc-steps-heading">
+        <h2 id="oc-steps-heading" class="oc-steps__heading">Điều gì sẽ diễn ra tiếp theo?</h2>
+
+        <div class="oc-step-badge oc-step-badge--done">✓</div>
+        <p class="oc-step-title oc-step-1">Đã tiếp nhận đơn hàng</p>
+        <p class="oc-step-desc oc-step-1">NEWSPORTS sẽ kiểm tra và xác nhận đơn hàng.</p>
+
+        <div class="oc-step-badge oc-step-badge--2">02</div>
+        <p class="oc-step-title oc-step-2">Chuẩn bị &amp; bàn giao</p>
+        <p class="oc-step-desc oc-step-2">Sản phẩm được đóng gói và gửi đến đơn vị vận chuyển.</p>
+
+        <div class="oc-step-badge oc-step-badge--3">03</div>
+        <p class="oc-step-title oc-step-3">Nhận hàng &amp; thanh toán</p>
+        <p class="oc-step-desc oc-step-3">Nhận đơn trong 2–4 ngày và thanh toán khi giao hàng.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/order-complete.js"></script>
+</body>
+</html>

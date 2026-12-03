@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh toán — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pages/checkout.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="promo-bar">
+        <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 699.000Đ</p>
+      </div>
+      <nav class="nav-bar" aria-label="Điều hướng chính">
+        <a href="home.html" class="brand-logo">NEWSPORTS</a>
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link nav-link--home">Trang chủ</a></li>
+          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+        </ul>
+        <form id="header-search-form" class="header-search" role="search">
+          <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
+          <input id="header-search-input" type="search" class="header-search__input" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" />
+        </form>
+        <a href="login.html" class="header-login">Đăng nhập</a>
+        <a href="cart.html" class="header-cart">
+          <span class="header-cart__icon-wrap">
+            <img src="../images/icon-cart.svg" alt="" class="header-cart__icon" />
+            <span id="header-cart-badge" class="header-cart__badge">0</span>
+          </span>
+          <span class="header-cart__label">Giỏ hàng</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="co-header-section" aria-labelledby="co-title">
+        <p class="co-breadcrumb"><a href="home.html">Trang chủ</a>   /   <a href="cart.html">Giỏ hàng</a>   /   Thanh toán</p>
+        <h1 id="co-title" class="co-title">Hoàn tất đơn hàng của bạn</h1>
+        <p class="co-subtitle">Chỉ một bước nữa để sẵn sàng cho buổi tập tiếp theo.</p>
+        <div class="co-stepper" aria-label="Tiến trình thanh toán">
+          <span class="co-stepper__done">01  GIỎ HÀNG  ✓</span>
+          <span>—</span>
+          <span class="co-stepper__active">02  THANH TOÁN</span>
+          <span>—   03  HOÀN TẤT</span>
+        </div>
+      </section>
+
+      <section class="co-main-section" aria-label="Thông tin giao hàng và tóm tắt đơn hàng">
+        <div class="co-left-col">
+          <!-- 01. Shipping Info -->
+          <div class="co-card co-card--shipping-info">
+            <h2 class="co-card__title">01. Thông tin nhận hàng</h2>
+            <p class="co-login-prompt">Đã có tài khoản?  <a href="login.html">Đăng nhập</a></p>
+
+            <label for="co-name" class="co-label co-label--name">Họ và tên *</label>
+            <input id="co-name" type="text" class="co-input co-input--name" placeholder="Nhập họ và tên người nhận" required />
+
+            <label for="co-phone" class="co-label co-label--phone">Số điện thoại *</label>
+            <input id="co-phone" type="tel" class="co-input co-input--phone" placeholder="Nhập số điện thoại" required />
+
+            <label for="co-email" class="co-label co-label--email">Email</label>
+            <input id="co-email" type="email" class="co-input co-input--email" placeholder="Nhận thông tin đơn hàng qua email" />
+
+            <label for="co-city" class="co-label co-label--city">Tỉnh / Thành phố *</label>
+            <select id="co-city" class="co-select co-select--city is-placeholder" required>
+              <option value="">Chọn tỉnh / thành phố</option>
+            </select>
+            <span class="co-select-arrow co-arrow--city">⌄</span>
+
+            <label for="co-district" class="co-label co-label--district">Quận / Huyện *</label>
+            <select id="co-district" class="co-select co-select--district is-placeholder" required>
+              <option value="">Chọn quận / huyện</option>
+            </select>
+            <span class="co-select-arrow co-arrow--district">⌄</span>
+
+            <label for="co-ward" class="co-label co-label--ward">Phường / Xã *</label>
+            <select id="co-ward" class="co-select co-select--ward is-placeholder" required>
+              <option value="">Chọn phường / xã</option>
+            </select>
+            <span class="co-select-arrow co-arrow--ward">⌄</span>
+
+            <label for="co-address" class="co-label co-label--address">Địa chỉ cụ thể *</label>
+            <input id="co-address" type="text" class="co-input co-input--address" placeholder="Số nhà, tên đường, tòa nhà…" required />
+          </div>
+
+          <!-- 02. Shipping Method -->
+          <div class="co-card co-card--shipping-method">
+            <h2 class="co-card__title">02. Phương thức vận chuyển</h2>
+            <button type="button" class="co-radio-card co-radio-card--ship is-selected" aria-pressed="true">
+              <span class="co-radio-icon-wrap">
+                <img src="../images/radio-selected.svg" alt="" class="co-radio-ring" />
+                <img src="../images/radio-unselected-1.svg" alt="" class="co-radio-dot" />
+              </span>
+              <span class="co-radio-card__title">Giao hàng tiêu chuẩn</span>
+              <span class="co-radio-card__desc">Nhận hàng trong 2–4 ngày làm việc</span>
+              <span id="co-ship-method-price" class="co-radio-card__price">Miễn phí</span>
+            </button>
+          </div>
+
+          <!-- 03. Payment Method -->
+          <div class="co-card co-card--payment">
+            <h2 class="co-card__title">03. Phương thức thanh toán</h2>
+
+            <button type="button" class="co-radio-card co-radio-card--pay1 is-selected" data-payment="COD">
+              <span class="co-radio-icon-wrap">
+                <img src="../images/radio-selected.svg" alt="" class="co-radio-ring" />
+                <img src="../images/radio-unselected-1.svg" alt="" class="co-radio-dot" />
+              </span>
+              <span class="co-radio-card__title">Thanh toán khi nhận hàng (COD)</span>
+              <span class="co-radio-card__desc">Thanh toán bằng tiền mặt khi đơn hàng được giao đến bạn.</span>
+            </button>
+
+            <button type="button" class="co-radio-card co-radio-card--pay2" data-payment="VietQR">
+              <span class="co-radio-icon-wrap">
+                <img src="../images/radio-unselected-2.svg" alt="" class="co-radio-ring" />
+                <img src="../images/radio-unselected-1.svg" alt="" class="co-radio-dot" style="display: none;" />
+              </span>
+              <span class="co-radio-card__title">Chuyển khoản ngân hàng / VietQR</span>
+            </button>
+
+            <button type="button" class="co-radio-card co-radio-card--pay3" data-payment="Card">
+              <span class="co-radio-icon-wrap">
+                <img src="../images/radio-unselected-2.svg" alt="" class="co-radio-ring" />
+                <img src="../images/radio-unselected-1.svg" alt="" class="co-radio-dot" style="display: none;" />
+              </span>
+              <span class="co-radio-card__title">Thẻ ATM nội địa / Thẻ tín dụng</span>
+            </button>
+          </div>
+
+          <a href="cart.html" class="co-back-link">←  Quay lại giỏ hàng</a>
+        </div>
+
+        <!-- Right Order Summary -->
+        <aside class="co-summary-card" aria-label="Đơn hàng của bạn">
+          <div class="co-summary__head">
+            <h2 class="co-summary__title">Đơn hàng của bạn</h2>
+            <span id="co-summary-count" class="co-summary__count">2 sản phẩm</span>
+          </div>
+
+          <div id="co-summary-items" class="co-summary__items"></div>
+
+          <div class="co-promo-block">
+            <p class="co-promo-label">Mã ưu đãi</p>
+            <div class="co-promo-row">
+              <input id="co-promo-input" type="text" class="co-promo-input" placeholder="Nhập mã ưu đãi" aria-label="Nhập mã ưu đãi" />
+              <button id="co-promo-btn" type="button" class="co-promo-btn">Áp dụng</button>
+            </div>
+          </div>
+
+          <div class="co-totals">
+            <div class="co-totals__row">
+              <span id="co-subtotal-label" class="co-totals__label">Tạm tính (2 sản phẩm)</span>
+              <span id="co-subtotal-val" class="co-totals__val">2.580.000đ</span>
+            </div>
+            <div class="co-totals__row">
+              <span class="co-totals__label">Phí vận chuyển</span>
+              <span id="co-shipping-val" class="co-totals__val">Miễn phí</span>
+            </div>
+            <div class="co-totals__row">
+              <span class="co-totals__label">Giảm giá</span>
+              <span id="co-discount-val" class="co-totals__val">0đ</span>
+            </div>
+          </div>
+
+          <div class="co-grand-row">
+            <span class="co-grand-label">Tổng thanh toán</span>
+            <span id="co-grand-val" class="co-grand-val">2.580.000đ</span>
+          </div>
+          <p class="co-vat-note">Đã bao gồm VAT</p>
+
+          <button id="co-submit-btn" type="button" class="btn-primary co-submit-btn">Đặt hàng  →</button>
+
+          <p class="co-terms-note">Bằng việc đặt hàng, bạn đồng ý với Điều khoản mua hàng và Chính sách bảo mật của NEWSPORTS.</p>
+
+          <div class="co-security-box">Thông tin của bạn luôn được bảo mật</div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
+    </footer>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/checkout.js"></script>
+</body>
+</html>
