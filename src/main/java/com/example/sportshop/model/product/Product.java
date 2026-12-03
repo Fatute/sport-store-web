@@ -1,28 +1,46 @@
 package com.example.sportshop.model.product;
 
-import java.io.Serializable;
+import java.util.*;
 
-public class Product implements Serializable {
+public class Product {
     private String productId;
     private String productName;
     private String gender;
-    private double basePrice;
+    private Double basePrice;
     private boolean active;
 
+    private String categoryId;
+    private String brandId;
+    private Category category;
+    private Brand brand;
+    private List<ProductVariant> variants;
+
     public Product() {
-        this.productId = "";
-        this.productName = "";
-        this.gender = "";
-        this.basePrice = 0;
-        this.active = false;
+        productId = "";
+        productName = "";
+        gender = "";
+        basePrice = 0.0;
+        active = false;
+        categoryId = "";
+        brandId = "";
+        category = null;
+        brand = null;
+        variants = new ArrayList<>();
     }
 
-    public Product(String productId, String productName, String gender, double basePrice, boolean active) {
+    public Product(String productId, String productName, String gender, Double basePrice, boolean active) {
+        this();
         this.productId = productId;
         this.productName = productName;
         this.gender = gender;
         this.basePrice = basePrice;
         this.active = active;
+    }
+
+    public Product(String productId, String productName, String gender, Double basePrice, boolean active, String categoryId, String brandId) {
+        this(productId, productName, gender, basePrice, active);
+        this.categoryId = categoryId;
+        this.brandId = brandId;
     }
 
     public String getProductId() {
@@ -49,11 +67,11 @@ public class Product implements Serializable {
         this.gender = gender;
     }
 
-    public double getBasePrice() {
+    public Double getBasePrice() {
         return basePrice;
     }
 
-    public void setBasePrice(double basePrice) {
+    public void setBasePrice(Double basePrice) {
         this.basePrice = basePrice;
     }
 
@@ -63,5 +81,45 @@ public class Product implements Serializable {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public String getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(String categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getBrandId() {
+        return brandId;
+    }
+
+    public void setBrandId(String brandId) {
+        this.brandId = brandId;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public Brand getBrand() {
+        return brand;
+    }
+
+    public void setBrand(Brand brand) {
+        this.brand = brand;
+    }
+
+    public List<ProductVariant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<ProductVariant> variants) {
+        this.variants = (variants != null) ? variants : new ArrayList<>();
     }
 }
