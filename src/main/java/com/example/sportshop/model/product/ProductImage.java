@@ -1,6 +1,8 @@
 package com.example.sportshop.model.product;
 
-public class ProductImage {
+import java.io.Serializable;
+
+public class ProductImage implements Serializable {
     private String imageId;
     private String productId;
     private String variantId;
@@ -8,6 +10,11 @@ public class ProductImage {
     private boolean thumbnail;
 
     public ProductImage() {
+        imageId = "";
+        productId = "";
+        variantId = "";
+        imageUrl = "";
+        thumbnail = false;
     }
 
     public ProductImage(String imageId, String productId, String variantId, String imageUrl, boolean thumbnail) {
