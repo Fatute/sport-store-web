@@ -1,4 +1,4 @@
-package com.example.sportshop.dao;
+package com.example.sportshop.model.cart;
 
 public class CartItem {
     private int variant_id;
