@@ -1,11 +1,16 @@
 package com.example.sportshop.model.product;
 
-public class Brand {
+import java.io.Serializable;
+
+public class Brand implements Serializable {
     private String brandId;
     private String brandName;
     private String logoUrl;
 
     public Brand() {
+        this.brandId = "";
+        this.brandName = "";
+        this.logoUrl = "";
     }
 
     public Brand(String brandId, String brandName, String logoUrl) {
