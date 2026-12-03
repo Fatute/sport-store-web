@@ -13,12 +13,7 @@ buildNumber.properties
 # IntelliJ IDEA
 out/
 *.iml
-.idea/workspace.xml
-.idea/shelf/
-.idea/queries/
-.idea/dataSources/
-.idea/dataSources.local.xml
-.idea/httpRequests/
+.idea/
 
 # OS / Logs
 .DS_Store
