@@ -8,6 +8,8 @@ public class Cart implements Serializable {
     private ArrayList<CartItem> cartItems;
 
     public Cart() {
+        this.cartId = "";
+        this.cartItems = null;
     }
 
     public Cart(String cartId) {

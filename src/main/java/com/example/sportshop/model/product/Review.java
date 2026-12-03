@@ -1,6 +1,8 @@
 package com.example.sportshop.model.product;
 
-public class Review {
+import java.io.Serializable;
+
+public class Review implements Serializable {
     private String reviewId;
     private String userId;
     private String productId;
@@ -8,6 +10,11 @@ public class Review {
     private String comment;
 
     public Review() {
+        this.reviewId = "";
+        this.userId = "";
+        this.productId = "";
+        this.rating = 0;
+        this.comment = "";
     }
 
     public Review(String reviewId, String userId, String productId, int rating, String comment) {

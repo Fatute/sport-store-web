@@ -1,23 +1,25 @@
 package com.example.sportshop.model.cart;
 
 public class CartItem {
-    private int variant_id;
-    int quantity;
+    private String variantId;
+    private int quantity;
 
     public CartItem() {
+        this.variantId = "";
+        this.quantity = 0;
     }
 
-    public CartItem(int variant_id, int quantity) {
-        this.variant_id = variant_id;
+    public CartItem(String variantId, int quantity) {
+        this.variantId = variantId;
         this.quantity = quantity;
     }
 
-    public int getVariant_id() {
-        return variant_id;
+    public String getVariantId() {
+        return variantId;
     }
 
-    public void setVariant_id(int variant_id) {
-        this.variant_id = variant_id;
+    public void setVariantId(String variantId) {
+        this.variantId = variantId;
     }
 
     public int getQuantity() {

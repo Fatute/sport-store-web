@@ -1,12 +1,18 @@
 package com.example.sportshop.model.product;
 
-public class Category {
+import java.io.Serializable;
+
+public class Category implements Serializable {
     private String categoryId;
     private String parentId;
     private String categoryName;
     private String slug;
 
     public Category() {
+        this.categoryId = "";
+        this.parentId = "";
+        this.categoryName = "";
+        this.slug = "";
     }
 
     public Category(String categoryId, String parentId, String categoryName, String slug) {

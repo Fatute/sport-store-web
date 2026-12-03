@@ -1,6 +1,8 @@
 package com.example.sportshop.model.product;
 
-public class Product {
+import java.io.Serializable;
+
+public class Product implements Serializable {
     private String productId;
     private String productName;
     private String gender;
@@ -8,6 +10,11 @@ public class Product {
     private boolean active;
 
     public Product() {
+        this.productId = "";
+        this.productName = "";
+        this.gender = "";
+        this.basePrice = 0;
+        this.active = false;
     }
 
     public Product(String productId, String productName, String gender, double basePrice, boolean active) {
