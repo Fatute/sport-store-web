@@ -1,4 +1,4 @@
-package com.example.sportshop.dao;
+package com.example.sportshop.model.cart;
 
 import java.io.Serializable;
 import java.util.ArrayList;
