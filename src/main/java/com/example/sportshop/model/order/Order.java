@@ -14,7 +14,7 @@ public class Order implements Serializable {
     public Order() {
         this.orderId = "";
         this.addressId = "";
-        this.orderItems = new ArrayList<OrderItem>();
+        this.orderItems = null;
         this.totalAmount = 0;
         this.status = "";
         this.note = "";
