@@ -1,9 +1,9 @@
-package com.example.sportshop.model.coupon;
+package com.example.sportshop.model.order;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Coupon {
+public class Coupon implements Serializable {
     private String couponId;
     private String code;
     private String discountType;

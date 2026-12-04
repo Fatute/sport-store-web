@@ -1,8 +1,9 @@
 package com.example.sportshop.model.product;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class Product {
+public class Product implements Serializable {
     private String productId;
     private String productName;
     private String gender;

@@ -1,6 +1,8 @@
 package com.example.sportshop.model.cart;
 
-public class CartItem {
+import java.io.Serializable;
+
+public class CartItem implements Serializable {
     private String variantId;
     private int quantity;
 

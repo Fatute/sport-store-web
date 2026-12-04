@@ -3,7 +3,7 @@ package com.example.sportshop.model.order;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Order {
+public class Order implements Serializable {
     private String orderId;
     private String addressId;
     private ArrayList<OrderItem> orderItems;

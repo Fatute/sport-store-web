@@ -2,7 +2,7 @@ package com.example.sportshop.model.order;
 
 import java.io.Serializable;
 
-public class OrderItem {
+public class OrderItem implements Serializable {
     private String orderItemId;
     private String variantId;
     private int quantity;
