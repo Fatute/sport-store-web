@@ -19,7 +19,7 @@ public class ProductVariant implements Serializable {
         this.size = "";
         this.color = "";
         this.price = 0;
-        this.productImages = new ArrayList<>();
+        this.productImages = null;
     }
 
     public ProductVariant(String variantId, String productId, String sku, String size, String color, double price) {
