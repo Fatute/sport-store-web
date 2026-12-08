@@ -10,16 +10,18 @@ buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
 
-# IntelliJ IDEA
+# IDE (IntelliJ IDEA & VS Code)
 out/
 *.iml
 .idea/
-
-# Database credentials
-src/main/resources/db.properties
-.env
+.vscode/
 
 # OS / Logs
 .DS_Store
 Thumbs.db
 *.log
+
+# Database & Environment
+src/main/resources/db.properties
+.env
+.env.*
