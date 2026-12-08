@@ -1,6 +1,6 @@
-package com.example.sportshop.model.customer;
+package sportshop.model.customer;
 
-import com.example.sportshop.model.User;
+import sportshop.model.User;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

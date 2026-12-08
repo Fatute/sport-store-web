@@ -1,4 +1,4 @@
-package com.example.sportshop.model.admin;
+package sportshop.model.admin;
 
 import java.io.Serializable;
 

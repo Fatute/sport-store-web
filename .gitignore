@@ -15,6 +15,10 @@ out/
 *.iml
 .idea/
 
+# Database credentials
+src/main/resources/db.properties
+.env
+
 # OS / Logs
 .DS_Store
 Thumbs.db

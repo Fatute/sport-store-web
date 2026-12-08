@@ -1,6 +1,6 @@
-package com.example.sportshop.model.admin;
+package sportshop.model.admin;
 
-import com.example.sportshop.model.User;
+import sportshop.model.User;
 
 public class Admin extends User{
     
