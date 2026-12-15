@@ -33,6 +33,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Source: https://mvnrepository.com/artifact/org.eclipse.persistence/eclipselink -->
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>eclipselink</artifactId>
+            <version>5.0.2</version>
+        </dependency>
+
         <!-- Postgresql -->
         <dependency>
             <groupId>org.postgresql</groupId>
