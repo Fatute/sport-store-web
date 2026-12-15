@@ -1,9 +1,10 @@
-package com.example.sportshop.model.customer;
+package sportshop.model.customer;
 
 import java.io.Serializable;
 
 public class Address implements Serializable {
-    private String addressID;
+    private String customerId;
+    private String addressId;
     private String recipientName;
     private String phone;
     private String streetAddress;
@@ -11,7 +12,7 @@ public class Address implements Serializable {
     private boolean isDefault;
 
     public Address() {
-        addressID = "";
+        addressId = "";
         recipientName = "";
         phone = "";
         streetAddress = "";
@@ -19,8 +20,8 @@ public class Address implements Serializable {
         isDefault = false;
     }
 
-    public Address(String addressID,String recipientName,String phone,String streetAddress,String city,boolean isDefault) {
-        this.addressID=addressID;
+    public Address(String addressId,String recipientName,String phone,String streetAddress,String city,boolean isDefault) {
+        this.addressId=addressId;
         this.recipientName=recipientName;
         this.phone=phone;
         this.streetAddress=streetAddress;
@@ -28,8 +29,8 @@ public class Address implements Serializable {
         this.isDefault=isDefault;
     }
 
-    public String getAddressID() {return addressID;}
-    public void setAddressID(String addressID) {this.addressID=addressID;}
+    public String getAddressId() {return addressId;}
+    public void setAddressId(String addressId) {this.addressId=addressId;}
 
     public String getRecipientName() {return recipientName;}
     public void setRecipientName(String recipientName) {this.recipientName=recipientName;}
@@ -46,4 +47,11 @@ public class Address implements Serializable {
     public boolean isDefault() {return isDefault;}
     public void setDefault(boolean isDefault) {this.isDefault=isDefault;}
 
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
 }

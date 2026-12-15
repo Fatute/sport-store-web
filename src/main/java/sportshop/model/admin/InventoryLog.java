@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 public class InventoryLog implements Serializable{
     
+    private String adminId;
     private String logId;
     private String variantId;
     private String actionType;
@@ -48,4 +49,11 @@ public class InventoryLog implements Serializable{
         this.note = note;
     }
 
+    public String getAdminId() {
+        return adminId;
+    }
+
+    public void setAdminId(String adminId) {
+        this.adminId = adminId;
+    }
 }

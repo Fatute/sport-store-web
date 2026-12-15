@@ -2,11 +2,14 @@ package sportshop.model.order;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Order implements Serializable {
+    private String couponId;
+    private String customerId;
     private String orderId;
     private String addressId;
-    private ArrayList<OrderItem> orderItems;
+    private List<OrderItem> orderItems;
     private double totalAmount;
     private String status;
     private String note;
@@ -14,17 +17,17 @@ public class Order implements Serializable {
     public Order() {
         this.orderId = "";
         this.addressId = "";
-        this.orderItems = null;
+        this.orderItems = new ArrayList<>();
         this.totalAmount = 0;
         this.status = "";
         this.note = "";
     }
 
-    public Order(String orderId, String addressId, ArrayList<OrderItem> orderItems,
+    public Order(String orderId, String addressId, List<OrderItem> orderItems,
                  double totalAmount, String status, String note) {
         this.orderId = orderId;
         this.addressId = addressId;
-        this.orderItems = orderItems;
+        setOrderItems(orderItems);
         this.totalAmount = totalAmount;
         this.status = status;
         this.note = note;
@@ -32,8 +35,8 @@ public class Order implements Serializable {
 
     public String getOrderId() { return this.orderId; }
     public String getAddressId() { return this.addressId; }
-    public ArrayList<OrderItem> getOrderItems() { return this.orderItems; }
-    public double getToTalAmount() { return this.totalAmount; }
+    public List<OrderItem> getOrderItems() { return this.orderItems; }
+    public double getTotalAmount() { return this.totalAmount; }
     public String getStatus() { return this.status; }
     public String getNote() { return this.note; }
 
@@ -49,7 +52,7 @@ public class Order implements Serializable {
         this.orderItems.add(orderItem);
     }
 
-    public void setToTalAmount(double totalAmount) {
+    public void setTotalAmount(double totalAmount) {
         this.totalAmount = totalAmount;
     }
 
@@ -61,4 +64,23 @@ public class Order implements Serializable {
         this.note = note;
     }
 
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getCouponId() {
+        return couponId;
+    }
+
+    public void setCouponId(String couponId) {
+        this.couponId = couponId;
+    }
+
+    public void setOrderItems(List<OrderItem> orderItems) {
+        this.orderItems = orderItems == null ? new ArrayList<>() : orderItems;
+    }
 }
