@@ -1,13 +1,12 @@
 package sportshop.util;
 
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 
-public class DBUtil {
-    private static final EntityManagerFactory emf = Persistence.createEntityManagerFactory("sportshop");
+public final class DBUtil {
+    private static EntityManagerFactory emf = Persistence.createEntityManagerFactory("sportshopPU");
 
-    public static EntityManager getEntityManager() {
-        return emf.createEntityManager();
+    static EntityManagerFactory getEmFactory() {
+        return emf;
     }
 }
