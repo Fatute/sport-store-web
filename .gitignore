@@ -17,6 +17,7 @@ out/
 
 # Database credentials
 src/main/resources/db.properties
+src/main/resources/META-INF/persistence.xml
 .env
 
 # OS / Logs

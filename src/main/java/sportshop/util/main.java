@@ -1,14 +1,26 @@
-import sportshop.util.DBConnection;
-import java.sql.Connection;
+package sportshop.util;
 
-public static void main(String[] args) {
-    try {
-        Connection conn = DBConnection.getConnection();
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Query;
 
-        System.out.println("Database connected!");
+public class main {
+    public static void main(String[] args) {
+        EntityManagerFactory emf = DBUtil.getEmFactory();
 
-        conn.close();
-    } catch (Exception e) {
-        e.printStackTrace();
+        try (EntityManager em = emf.createEntityManager()) {
+            Query query = em.createNativeQuery("SELECT 1");
+            Object result = query.getSingleResult();
+            System.out.println("Database connected! Result: " + result);
+
+        } catch (Exception e) {
+            System.err.println("Kết nối thất bại!");
+            e.printStackTrace();
+        } finally {
+            // Đóng Factory khi kết thúc chương trình
+            if (emf != null && emf.isOpen()) {
+                emf.close();
+            }
+        }
     }
 }
