@@ -1,12 +1,25 @@
 package sportshop.model.product;
 
 import java.io.Serializable;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "Review")
 public class Review implements Serializable {
+    @Id
+    @Column(name = "review_id", nullable = false)
     private String reviewId;
+
+    @Column(name = "user_id", nullable = false)
     private String userId;
+
+    @Column(name = "product_id", nullable = false)
     private String productId;
+
+    @Column(name = "rating",nullable = false)
     private int rating;
+
+    @Column(name = "comment",columnDefinition = "TEXT")
     private String comment;
 
     public Review() {

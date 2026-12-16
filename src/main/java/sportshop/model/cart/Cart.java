@@ -1,12 +1,25 @@
 package sportshop.model.cart;
 
+import sportshop.model.customer.Customer;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "Cart")
 public class Cart implements Serializable {
-    private String customerId;
+    @Id
+    @Column(name = "cart_id", nullable = false)
     private String cartId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private Customer customer;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "cart_items", joinColumns = @JoinColumn(name = "cart_id"))
     private List<CartItem> cartItems;
 
     public Cart() {
@@ -35,12 +48,12 @@ public class Cart implements Serializable {
         return cartItems;
     }
 
-    public String getCustomerId() {
-        return customerId;
+    public Customer getCustomer() {
+        return customer;
     }
 
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
     public void setCartItems(List<CartItem> cartItems) {
