@@ -3,6 +3,7 @@ package sportshop.model.order;
 import java.io.Serializable;
 
 public class OrderItem implements Serializable {
+    private String orderId;
     private String orderItemId;
     private String variantId;
     private int quantity;
@@ -41,5 +42,13 @@ public class OrderItem implements Serializable {
 
     public void setUnitPrice(double unitPrice) {
         this.unitPrice = unitPrice;
+    }
+
+    public String getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(String orderId) {
+        this.orderId = orderId;
     }
 }

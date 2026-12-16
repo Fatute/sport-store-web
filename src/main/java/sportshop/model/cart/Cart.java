@@ -2,14 +2,16 @@ package sportshop.model.cart;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Cart implements Serializable {
+    private String customerId;
     private String cartId;
-    private ArrayList<CartItem> cartItems;
+    private List<CartItem> cartItems;
 
     public Cart() {
         this.cartId = "";
-        this.cartItems = null;
+        this.cartItems = new ArrayList<>();
     }
 
     public Cart(String cartId) {
@@ -29,8 +31,19 @@ public class Cart implements Serializable {
         this.cartId = cartId;
     }
 
-    public ArrayList<CartItem> getCartItems() {
+    public List<CartItem> getCartItems() {
         return cartItems;
     }
 
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public void setCartItems(List<CartItem> cartItems) {
+        this.cartItems = cartItems == null ? new ArrayList<>() : cartItems;
+    }
 }

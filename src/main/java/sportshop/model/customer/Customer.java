@@ -4,32 +4,33 @@ import sportshop.model.User;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Customer extends User {
-    private ArrayList<String> favouriteSport;
-    private ArrayList<String> favouriteBrand;
+    private List<String> favouriteSport;
+    private List<String> favouriteBrand;
     private LocalDate dateOfBirth;
 
     public Customer() {
         super();
-        this.favouriteSport = null;
-        this.favouriteBrand = null;
+        this.favouriteSport = new ArrayList<>();
+        this.favouriteBrand = new ArrayList<>();
         this.dateOfBirth = null;
     }
 
     public Customer(String userId, String email, String passwordHash, String fullName, String phoneNumber,
-                    ArrayList<String> favouriteSport,ArrayList<String> favouriteBrand,LocalDate dateOfBirth) {
+                    List<String> favouriteSport,List<String> favouriteBrand,LocalDate dateOfBirth) {
         super(userId,email,passwordHash,fullName,phoneNumber);
-        this.favouriteSport = favouriteSport;
-        this.favouriteBrand = favouriteBrand;
+        setFavouriteSport(favouriteSport);
+        setFavouriteBrand(favouriteBrand);
         this.dateOfBirth = dateOfBirth;
     }
 
-    public ArrayList<String> getFavouriteSport() {return favouriteSport;}
-    public void setFavouriteSport(ArrayList<String> favouriteSport) {this.favouriteSport=favouriteSport;}
+    public List<String> getFavouriteSport() {return favouriteSport;}
+    public void setFavouriteSport(List<String> favouriteSport) {this.favouriteSport = favouriteSport == null ? new ArrayList<>() : favouriteSport;}
 
-    public ArrayList<String> getFavouriteBrand() {return favouriteBrand;}
-    public void setFavouriteBrand(ArrayList<String> favouriteBrand) {this.favouriteBrand=favouriteBrand;}
+    public List<String> getFavouriteBrand() {return favouriteBrand;}
+    public void setFavouriteBrand(List<String> favouriteBrand) {this.favouriteBrand = favouriteBrand == null ? new ArrayList<>() : favouriteBrand;}
 
     public LocalDate getDateOfBirth() {return dateOfBirth;}
     public void setDateOfBirth(LocalDate dateOfBirth) {this.dateOfBirth=dateOfBirth;}

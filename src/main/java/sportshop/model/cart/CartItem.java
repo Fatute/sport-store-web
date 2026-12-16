@@ -3,6 +3,7 @@ package sportshop.model.cart;
 import java.io.Serializable;
 
 public class CartItem implements Serializable {
+    private String cartId;
     private String variantId;
     private int quantity;
 
@@ -30,5 +31,13 @@ public class CartItem implements Serializable {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public String getCartId() {
+        return cartId;
+    }
+
+    public void setCartId(String cartId) {
+        this.cartId = cartId;
     }
 }
