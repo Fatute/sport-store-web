@@ -1,19 +1,31 @@
 package sportshop.model.product;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.*;
 
+@Entity
 public class Product implements Serializable {
+
+    @Id
+    @Column(name = "product_id")
     private String productId;
     private String productName;
     private String gender;
     private Double basePrice;
     private boolean active;
 
-    private String categoryId;
-    private String brandId;
+    // FK to category
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
     private Category category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "brand_id")
     private Brand brand;
+
+    @OneToMany(mappedBy = "product")
     private List<ProductVariant> variants;
 
     public Product() {
@@ -22,26 +34,17 @@ public class Product implements Serializable {
         gender = "";
         basePrice = 0.0;
         active = false;
-        categoryId = "";
-        brandId = "";
         category = null;
         brand = null;
         variants = new ArrayList<>();
     }
 
     public Product(String productId, String productName, String gender, Double basePrice, boolean active) {
-        this();
         this.productId = productId;
         this.productName = productName;
         this.gender = gender;
         this.basePrice = basePrice;
         this.active = active;
-    }
-
-    public Product(String productId, String productName, String gender, Double basePrice, boolean active, String categoryId, String brandId) {
-        this(productId, productName, gender, basePrice, active);
-        this.categoryId = categoryId;
-        this.brandId = brandId;
     }
 
     public String getProductId() {
@@ -82,22 +85,6 @@ public class Product implements Serializable {
 
     public void setActive(boolean active) {
         this.active = active;
-    }
-
-    public String getCategoryId() {
-        return categoryId;
-    }
-
-    public void setCategoryId(String categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public String getBrandId() {
-        return brandId;
-    }
-
-    public void setBrandId(String brandId) {
-        this.brandId = brandId;
     }
 
     public Category getCategory() {

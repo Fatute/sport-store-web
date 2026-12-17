@@ -1,20 +1,32 @@
 package sportshop.model.product;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.util.*;
 
+@Entity
 public class ProductVariant implements Serializable {
+    @Id
+    @Column(name = "variant_id")
     private String variantId;
-    private String productId;
+
+    //FK đến Product
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id")
+    private Product product;
+
     private String sku;
     private String size;
     private String color;
     private double price;
+
+    //FK ngược đến image
+    @OneToMany(mappedBy = "variant")
     private List<ProductImage> productImages;
 
     public ProductVariant() {
         this.variantId = "";
-        this.productId = "";
         this.sku = "";
         this.size = "";
         this.color = "";
@@ -22,9 +34,8 @@ public class ProductVariant implements Serializable {
         this.productImages = new ArrayList<>();
     }
 
-    public ProductVariant(String variantId, String productId, String sku, String size, String color, double price) {
+    public ProductVariant(String variantId, String sku, String size, String color, double price) {
         this.variantId = variantId;
-        this.productId = productId;
         this.sku = sku;
         this.size = size;
         this.color = color;
@@ -32,9 +43,8 @@ public class ProductVariant implements Serializable {
         this.productImages = new ArrayList<>();
     }
 
-    public ProductVariant(String variantId, String productId, String sku, String size, String color, double price, List<ProductImage> productImages) {
+    public ProductVariant(String variantId, String sku, String size, String color, double price, List<ProductImage> productImages) {
         this.variantId = variantId;
-        this.productId = productId;
         this.sku = sku;
         this.size = size;
         this.color = color;
@@ -48,14 +58,6 @@ public class ProductVariant implements Serializable {
 
     public void setVariantId(String variantId) {
         this.variantId = variantId;
-    }
-
-    public String getProductId() {
-        return productId;
-    }
-
-    public void setProductId(String productId) {
-        this.productId = productId;
     }
 
     public String getSku() {

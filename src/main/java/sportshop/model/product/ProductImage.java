@@ -1,26 +1,34 @@
 package sportshop.model.product;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 
+@Entity
 public class ProductImage implements Serializable {
+    @Id
+    @Column(name = "image_id")
     private String imageId;
     private String productId;
-    private String variantId;
+
+    //FK đến ProductVariants
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "variant_id")
+    private ProductVariant variant;
+
     private String imageUrl;
     private boolean thumbnail;
 
     public ProductImage() {
         imageId = "";
         productId = "";
-        variantId = "";
         imageUrl = "";
         thumbnail = false;
     }
 
-    public ProductImage(String imageId, String productId, String variantId, String imageUrl, boolean thumbnail) {
+    public ProductImage(String imageId, String productId, String imageUrl, boolean thumbnail) {
         this.imageId = imageId;
         this.productId = productId;
-        this.variantId = variantId;
         this.imageUrl = imageUrl;
         this.thumbnail = thumbnail;
     }
@@ -39,14 +47,6 @@ public class ProductImage implements Serializable {
 
     public void setProductId(String productId) {
         this.productId = productId;
-    }
-
-    public String getVariantId() {
-        return variantId;
-    }
-
-    public void setVariantId(String variantId) {
-        this.variantId = variantId;
     }
 
     public String getImageUrl() {

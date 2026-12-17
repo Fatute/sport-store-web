@@ -1,12 +1,23 @@
 package sportshop.model.product;
 
-import java.io.Serializable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
+import java.io.Serializable;
+import java.util.ArrayList;
+
+@Entity
 public class Category implements Serializable {
+    @Id
     private String categoryId;
     private String parentId;
     private String categoryName;
     private String slug;
+
+    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
+    private ArrayList<Product> products;
 
     public Category() {
         this.categoryId = "";
