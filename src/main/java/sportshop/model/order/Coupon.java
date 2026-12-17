@@ -1,5 +1,7 @@
 package sportshop.model.order;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
