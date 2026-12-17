@@ -1,10 +1,14 @@
 package sportshop.model.cart;
 
 import java.io.Serializable;
+import jakarta.persistence.*;
 
+@Embeddable
 public class CartItem implements Serializable {
-    private String cartId;
+    @Column(name = "variant_id", nullable = false)
     private String variantId;
+
+    @Column(name = "quantity", nullable = false)
     private int quantity;
 
     public CartItem() {
@@ -33,11 +37,4 @@ public class CartItem implements Serializable {
         this.quantity = quantity;
     }
 
-    public String getCartId() {
-        return cartId;
-    }
-
-    public void setCartId(String cartId) {
-        this.cartId = cartId;
-    }
 }

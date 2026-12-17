@@ -1,86 +1,124 @@
 package sportshop.model.order;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import sportshop.model.customer.Address;
+import sportshop.model.customer.Customer;
+
+@Entity
+@Table(name = "orders")
 public class Order implements Serializable {
-    private String couponId;
-    private String customerId;
+
+    @Id
+    @Column(name = "order_id")
     private String orderId;
-    private String addressId;
-    private List<OrderItem> orderItems;
-    private double totalAmount;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coupon_id")
+    private Coupon coupon;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private Customer customer;
+
+    @OneToMany(
+            mappedBy = "order",
+            fetch = FetchType.LAZY,
+            cascade = {
+                    CascadeType.PERSIST,
+                    CascadeType.MERGE
+            },
+            orphanRemoval = false
+    )
+    private List<OrderItem> orderItems = new ArrayList<>();
+
+    @Column(name = "total_amount", nullable = false)
+    private BigDecimal totalAmount;
+
+    @Column(name = "status")
     private String status;
+
+    @Column(name = "note")
     private String note;
 
     public Order() {
-        this.orderId = "";
-        this.addressId = "";
-        this.orderItems = new ArrayList<>();
-        this.totalAmount = 0;
-        this.status = "";
-        this.note = "";
+        orderId = "";
+        coupon = null;
+        customer = null;
+        totalAmount = BigDecimal.ZERO;
+        status = "";
+        note = "";
     }
 
-    public Order(String orderId, String addressId, List<OrderItem> orderItems,
-                 double totalAmount, String status, String note) {
+    public Order(String orderId, Coupon coupon,
+                 Customer customer, Address address,
+                 List<OrderItem> orderItems,
+                 BigDecimal totalAmount,
+                 String status, String note) {
+
         this.orderId = orderId;
-        this.addressId = addressId;
-        setOrderItems(orderItems);
+        this.coupon = coupon;
+        this.customer = customer;
+        this.orderItems = orderItems;
         this.totalAmount = totalAmount;
         this.status = status;
         this.note = note;
     }
 
-    public String getOrderId() { return this.orderId; }
-    public String getAddressId() { return this.addressId; }
-    public List<OrderItem> getOrderItems() { return this.orderItems; }
-    public double getTotalAmount() { return this.totalAmount; }
-    public String getStatus() { return this.status; }
-    public String getNote() { return this.note; }
+    public String getOrderId() {
+        return orderId;
+    }
 
     public void setOrderId(String orderId) {
         this.orderId = orderId;
     }
 
-    public void setAddressId(String addressId) {
-        this.addressId = addressId;
+    public Coupon getCoupon() {
+        return coupon;
     }
 
-    public void addOrderItem(OrderItem orderItem) {
-        this.orderItems.add(orderItem);
+    public void setCoupon(Coupon coupon) {
+        this.coupon = coupon;
     }
 
-    public void setTotalAmount(double totalAmount) {
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+
+    public List<OrderItem> getOrderItems() {
+        return orderItems;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public String getStatus() {
+        return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
     }
 
+    public String getNote() {
+        return note;
+    }
+
     public void setNote(String note) {
         this.note = note;
-    }
-
-    public String getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
-    }
-
-    public String getCouponId() {
-        return couponId;
-    }
-
-    public void setCouponId(String couponId) {
-        this.couponId = couponId;
-    }
-
-    public void setOrderItems(List<OrderItem> orderItems) {
-        this.orderItems = orderItems == null ? new ArrayList<>() : orderItems;
     }
 }
