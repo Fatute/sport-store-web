@@ -1,14 +1,31 @@
 package sportshop.model.order;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+@Entity
 public class Payment implements Serializable {
+    @Id
+    @Column(name = "payment_id")
     private String paymentId;
+
+    @Column(name = "order_id")
     private String orderId;
+
+    @Column(name = "payment_method")
     private String paymentMethod;
+
+    @Column(name = "transaction_code")
     private String transactionCode;
+
+    @Column(name = "payment_status")
     private String paymentStatus;
+
+    @Column(name = "pay_at")
     private LocalDateTime paidAt;
 
     public Payment() {
