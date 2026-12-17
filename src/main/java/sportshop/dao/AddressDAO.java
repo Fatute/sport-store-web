@@ -9,51 +9,52 @@ import java.util.List;
 
 public class AddressDAO {
 
-    public Address insert(Address address) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void insert(Address address) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            insert(em, address);
-            tx.commit();
-            return address;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.persist(address);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi thêm Address: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Address insert(EntityManager em, Address address) {
-        if (address != null && Boolean.TRUE.equals(address.getIsDefault()) && address.getCustomer() != null) {
-            clearDefaultForCustomer(em, address.getCustomer().getUserId());
-        }
+    public static void insert(EntityManager em, Address address) {
         em.persist(address);
-        return address;
     }
 
-    public Address update(Address address) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void update(Address address) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            Address updated = update(em, address);
-            tx.commit();
-            return updated;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.merge(address);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi cập nhật Address: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Address update(EntityManager em, Address address) {
-        if (address != null && Boolean.TRUE.equals(address.getIsDefault()) && address.getCustomer() != null) {
-            clearDefaultForCustomer(em, address.getCustomer().getUserId());
-        }
-        return em.merge(address);
+    public static void update(EntityManager em, Address address) {
+        em.merge(address);
     }
 
     /**

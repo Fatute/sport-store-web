@@ -9,45 +9,52 @@ import sportshop.util.DBUtil;
 
 public class UserDAO {
 
-    public User insert(User user) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void insert(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            insert(em, user);
-            tx.commit();
-            return user;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.persist(user);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi thêm User: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public User insert(EntityManager em, User user) {
+    public static void insert(EntityManager em, User user) {
         em.persist(user);
-        return user;
     }
 
-    public User update(User user) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void update(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            User updated = update(em, user);
-            tx.commit();
-            return updated;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.merge(user);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi cập nhật User: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public User update(EntityManager em, User user) {
-        return em.merge(user);
+    public static void update(EntityManager em, User user) {
+        em.merge(user);
     }
 
     /**

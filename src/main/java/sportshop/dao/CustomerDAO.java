@@ -9,45 +9,52 @@ import java.util.List;
 
 public class CustomerDAO {
 
-    public Customer insert(Customer customer) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void insert(Customer customer) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            insert(em, customer);
-            tx.commit();
-            return customer;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.persist(customer);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi thêm Customer: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Customer insert(EntityManager em, Customer customer) {
+    public static void insert(EntityManager em, Customer customer) {
         em.persist(customer);
-        return customer;
     }
 
-    public Customer update(Customer customer) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void update(Customer customer) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            Customer updated = update(em, customer);
-            tx.commit();
-            return updated;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.merge(customer);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi cập nhật Customer: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Customer update(EntityManager em, Customer customer) {
-        return em.merge(customer);
+    public static void update(EntityManager em, Customer customer) {
+        em.merge(customer);
     }
 
     /**

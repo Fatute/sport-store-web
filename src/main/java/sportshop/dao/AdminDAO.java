@@ -9,45 +9,52 @@ import java.util.List;
 
 public class AdminDAO {
 
-    public Admin insert(Admin admin) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void insert(Admin admin) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            insert(em, admin);
-            tx.commit();
-            return admin;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.persist(admin);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi thêm Admin: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Admin insert(EntityManager em, Admin admin) {
+    public static void insert(EntityManager em, Admin admin) {
         em.persist(admin);
-        return admin;
     }
 
-    public Admin update(Admin admin) {
-        EntityManager em = DBUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
+    public static void update(Admin admin) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
         try {
-            tx.begin();
-            Admin updated = update(em, admin);
-            tx.commit();
-            return updated;
-        } catch (RuntimeException e) {
-            if (tx.isActive()) tx.rollback();
-            throw e;
+            trans.begin();
+            em.merge(admin);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            throw new RuntimeException(
+                    "Lỗi khi cập nhật Admin: " + e.getMessage(), e
+            );
         } finally {
             em.close();
         }
     }
 
-    public Admin update(EntityManager em, Admin admin) {
-        return em.merge(admin);
+    public static void update(EntityManager em, Admin admin) {
+        em.merge(admin);
     }
 
     /**
