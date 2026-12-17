@@ -29,10 +29,6 @@ public class AddressDAO {
         }
     }
 
-    public static void insert(EntityManager em, Address address) {
-        em.persist(address);
-    }
-
     public static void update(Address address) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -51,10 +47,6 @@ public class AddressDAO {
         } finally {
             em.close();
         }
-    }
-
-    public static void update(EntityManager em, Address address) {
-        em.merge(address);
     }
 
     /**

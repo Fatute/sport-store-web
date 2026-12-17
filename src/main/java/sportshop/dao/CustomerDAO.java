@@ -29,10 +29,6 @@ public class CustomerDAO {
         }
     }
 
-    public static void insert(EntityManager em, Customer customer) {
-        em.persist(customer);
-    }
-
     public static void update(Customer customer) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -51,10 +47,6 @@ public class CustomerDAO {
         } finally {
             em.close();
         }
-    }
-
-    public static void update(EntityManager em, Customer customer) {
-        em.merge(customer);
     }
 
     /**

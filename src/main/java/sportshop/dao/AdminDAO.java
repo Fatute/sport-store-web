@@ -29,10 +29,6 @@ public class AdminDAO {
         }
     }
 
-    public static void insert(EntityManager em, Admin admin) {
-        em.persist(admin);
-    }
-
     public static void update(Admin admin) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -51,10 +47,6 @@ public class AdminDAO {
         } finally {
             em.close();
         }
-    }
-
-    public static void update(EntityManager em, Admin admin) {
-        em.merge(admin);
     }
 
     /**
