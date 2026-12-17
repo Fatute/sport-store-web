@@ -1,15 +1,32 @@
 package sportshop.model.order;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "coupon")
 public class Coupon implements Serializable {
+    @Id
+    @Column(name = "coupon_id")
     private String couponId;
+
+    @Column(name = "code")
     private String code;
+
+    @Column(name = "discount_type")
     private String discountType;
+
+    @Column(name = "discount_value")
     private Double discountValue;
+
+    @Column(name = "create_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "expire_at")
     private LocalDateTime expiredAt;
+
 
     public Coupon() {
         this.couponId = "";

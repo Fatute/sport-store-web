@@ -1,12 +1,25 @@
 package sportshop.model.order;
 
+import jakarta.persistence.*;
+
 import java.io.Serializable;
 
+@Entity
 public class OrderItem implements Serializable {
-    private String orderId;
+    @Id
     private String orderItemId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order orderId;
+
+    @Column(name = "variant_id")
     private String variantId;
+
+    @Column(name = "quantity")
     private int quantity;
+
+    @Column(name = "unit_price")
     private double unitPrice;
 
     public OrderItem () {
@@ -44,11 +57,7 @@ public class OrderItem implements Serializable {
         this.unitPrice = unitPrice;
     }
 
-    public String getOrderId() {
-        return orderId;
-    }
+    public String getOrderId() { return orderId.getOrderId(); }
 
-    public void setOrderId(String orderId) {
-        this.orderId = orderId;
-    }
+    public void setOrderId(String orderId) { this.orderId.setOrderId(orderId);}
 }
