@@ -1,0 +1,192 @@
+package sportshop.dao.cart;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.TypedQuery;
+
+import sportshop.model.cart.CartItem;
+import sportshop.util.DBUtil;
+import sportshop.model.cart.Cart;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CartDAO {
+    public static void insert(Cart cart) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            em.persist(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi thêm cart: " + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static void update(Cart cart) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            em.merge(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi update cart: " + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static Cart findById(String cartId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            return em.find(Cart.class, cartId);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static Cart findByCustomerId(String CustomerId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            TypedQuery<Cart> query = em.createQuery("SELECT c FROM Cart c WHERE c.customer.userId = :customerId", Cart.class);
+            query.setParameter("customerId",CustomerId);
+            List<Cart> result = query.getResultList();
+            return result.isEmpty() ? null : result.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static void addItem(String cartId, CartItem item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Số lượng thêm vào phải lớn hơn 0.");
+        }
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null) {
+                throw new IllegalArgumentException("Không thể tìm thấy giỏ hàng: " + cartId);
+            }
+
+            if (cart.getCartItems() == null) { cart.setCartItems(new ArrayList<>()); }
+
+            boolean merged = false;
+            for (CartItem sp : cart.getCartItems()) {
+                if (sp.getVariantId() != null && sp.getVariantId().equals(item.getVariantId())) {
+                    sp.setQuantity(sp.getQuantity() + item.getQuantity());
+                    merged = true;
+                    break;
+                }
+            }
+            if (!merged) {
+                cart.getCartItems().add(new CartItem(item.getVariantId(), item.getQuantity()));
+            }
+
+            em.merge(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi thêm sản phẩm vào giỏ hàng: " + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static void updateQuantity(String cartId,CartItem item,int quantity) {
+        if (quantity <= 0) { throw new IllegalArgumentException("Số lượng phải lớn hơn 0"); }
+
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null) {
+                throw new IllegalArgumentException("Không thể tìm thấy giỏ hàng: " + cartId);
+            }
+
+            if (cart.getCartItems() != null && item != null && item.getVariantId() != null) {
+                String itemVariantId = item.getVariantId();
+                for (CartItem sp : cart.getCartItems()) {
+                    if (itemVariantId.equals(sp.getVariantId())) {
+                        sp.setQuantity(quantity);
+                        break;
+                    }
+                }
+            }
+
+            em.merge(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi cập nhật số lượng: " + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static void removeItem(String cartId,CartItem item) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null) {
+                throw new IllegalArgumentException("Không thể tìm thấy giỏ hàng: " + cartId);
+            }
+
+            if (cart.getCartItems() != null && item != null && item.getVariantId() != null) {
+                String itemVariantId = item.getVariantId();
+                cart.getCartItems().removeIf(cartItem -> itemVariantId.equals(cartItem.getVariantId()));
+            }
+
+            em.merge(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi xóa item: " + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static void clearCart(String cartId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null) {
+                throw new IllegalArgumentException("Không thể tìm thấy giỏ hàng: " + cartId);
+            }
+
+            if (cart.getCartItems() != null) { cart.getCartItems().clear(); }
+
+            em.merge(cart);
+            trans.commit();
+        } catch (Exception e) {
+            if (trans.isActive()) { trans.rollback(); }
+            throw new RuntimeException("Lỗi khi xóa giỏ hàng" + e.getMessage(), e);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static List<CartItem> findItems(String cartId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null || cart.getCartItems() == null) { return new ArrayList<>(); }
+            return new ArrayList<>(cart.getCartItems());
+        } finally {
+            em.close();
+        }
+    }
+}
