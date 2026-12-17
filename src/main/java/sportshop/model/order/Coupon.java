@@ -4,29 +4,34 @@ import jakarta.persistence.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
+import jakarta.persistence.*;
 
 @Entity
-@Table(name = "coupon")
+@Table(name = "Coupon")
 public class Coupon implements Serializable {
     @Id
-    @Column(name = "coupon_id")
+    @Column(name = "coupon_id", nullable = false)
     private String couponId;
 
-    @Column(name = "code")
+    @Column(name = "code", nullable = false, unique = true)
     private String code;
 
-    @Column(name = "discount_type")
+    @Column(name = "discount_type", nullable = false)
     private String discountType;
 
-    @Column(name = "discount_value")
+    @Column(name = "discount_value", nullable = false)
     private Double discountValue;
 
-    @Column(name = "create_at")
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @Column(name = "expire_at")
+    @Column(name = "expired_at")
     private LocalDateTime expiredAt;
 
+    @OneToMany(mappedBy = "coupon", fetch = FetchType.LAZY)
+    private List<Order> orders = new ArrayList<>();
 
     public Coupon() {
         this.couponId = "";
@@ -53,6 +58,7 @@ public class Coupon implements Serializable {
     public Double getDiscountValue() { return this.discountValue; }
     public LocalDateTime getCreatedAt() { return this.createdAt; }
     public LocalDateTime getExpiredAt() { return this.expiredAt; }
+    public List<Order> getOrders() { return orders; }
 
     public void setCouponId(String couponId) {
         this.couponId = couponId;
@@ -77,4 +83,6 @@ public class Coupon implements Serializable {
     public void setExpiredAt(LocalDateTime expiredAt) {
         this.expiredAt = expiredAt;
     }
+
+    public void setOrders(List<Order> orders) { this.orders = orders; }
 }
