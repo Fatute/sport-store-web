@@ -1,15 +1,37 @@
 package sportshop.model.admin;
 
-import java.io.Serializable;
+import jakarta.persistence.*;
 
+import java.io.Serializable;
+import java.util.Date;
+
+@Entity
 public class InventoryLog implements Serializable{
-    
-    private String adminId;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "log_id")
     private String logId;
+
+    //Quan he 1 Nhieu log duoc ghi boi 1 admin
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admin_id")
+    private Admin admin;
+
+    //Quan he 2 tro toi variantId la khoa ngoai
+    @Column(name = "variant_id")
     private String variantId;
+    @Column(name = "action_type")
     private String actionType;
+    @Column(name = "quantity_change")
     private int quantityChange;
+    @Column(name = "note")
     private String note;
+
+    //Luu ca ngay va gio (Annotation để báo cho JPA biết kiểu thời gian tương ứng trong SQL)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "created_at")
+    private Date createdAt;
 
     public InventoryLog() {
         this.logId = "";
@@ -49,11 +71,19 @@ public class InventoryLog implements Serializable{
         this.note = note;
     }
 
-    public String getAdminId() {
-        return adminId;
+    public Admin getAdmin() {
+        return admin;
     }
 
-    public void setAdminId(String adminId) {
-        this.adminId = adminId;
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
     }
 }
