@@ -1,4 +1,4 @@
-package sportshop.dao;
+package sportshop.dao.admin;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -11,7 +11,7 @@ public class AdminDAO {
 
     public void insert(Admin admin) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.persist(admin);
@@ -24,7 +24,7 @@ public class AdminDAO {
 
     public void update(Admin admin) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.merge(admin);
@@ -42,7 +42,7 @@ public class AdminDAO {
 //        if (userId == null) return false;
 //
 //        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEntityManager()) {
+//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
 //            tx = em.getTransaction();
 //            tx.begin();
 //
@@ -72,13 +72,13 @@ public class AdminDAO {
 
     public Admin findById(String userId) {
         if (userId == null) return null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(Admin.class, userId);
         }
     }
 
     public List<Admin> findAll() {
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery("SELECT a FROM Admin a", Admin.class).getResultList();
         }
     }

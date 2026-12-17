@@ -1,17 +1,15 @@
-package sportshop.dao;
+package sportshop.dao.customer;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import sportshop.model.User;
-import sportshop.model.admin.Admin;
-import sportshop.model.customer.Customer;
 import sportshop.util.DBUtil;
 
 public class UserDAO {
 
     public void insert(User user) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.persist(user);
@@ -24,7 +22,7 @@ public class UserDAO {
 
     public void update(User user) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.merge(user);
@@ -42,7 +40,7 @@ public class UserDAO {
 //        if (userId == null) return false;
 //
 //        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEntityManager()) {
+//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
 //            tx = em.getTransaction();
 //            tx.begin();
 //
@@ -83,14 +81,14 @@ public class UserDAO {
 
     public User findById(String userId) {
         if (userId == null) return null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(User.class, userId);
         }
     }
 
     public User findByEmail(String email) {
         if (email == null) return null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)", User.class)
                     .setParameter("email", email.trim())
@@ -102,7 +100,7 @@ public class UserDAO {
 
     public boolean existsByEmail(String email) {
         if (email == null) return false;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             Long count = em.createQuery(
                             "SELECT COUNT(u) FROM User u WHERE LOWER(u.email) = LOWER(:email)", Long.class)
                     .setParameter("email", email.trim())
@@ -115,7 +113,7 @@ public class UserDAO {
         if (userId == null || newPasswordHash == null) return false;
 
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
 

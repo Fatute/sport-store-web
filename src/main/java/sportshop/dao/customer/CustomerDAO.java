@@ -1,4 +1,4 @@
-package sportshop.dao;
+package sportshop.dao.customer;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -11,7 +11,7 @@ public class CustomerDAO {
 
     public void insert(Customer customer) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.persist(customer);
@@ -24,7 +24,7 @@ public class CustomerDAO {
 
     public void update(Customer customer) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.merge(customer);
@@ -42,7 +42,7 @@ public class CustomerDAO {
 //        if (userId == null) return false;
 //
 //        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEntityManager()) {
+//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
 //            tx = em.getTransaction();
 //            tx.begin();
 //
@@ -72,20 +72,20 @@ public class CustomerDAO {
 
     public Customer findById(String userId) {
         if (userId == null) return null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(Customer.class, userId);
         }
     }
 
     public List<Customer> findAll() {
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery("SELECT c FROM Customer c", Customer.class).getResultList();
         }
     }
 
     public List<Customer> searchByName(String keyword) {
         String pattern = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT c FROM Customer c WHERE LOWER(c.fullName) LIKE :kw", Customer.class)
                     .setParameter("kw", pattern)

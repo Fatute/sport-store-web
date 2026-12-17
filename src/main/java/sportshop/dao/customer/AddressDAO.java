@@ -1,4 +1,4 @@
-package sportshop.dao;
+package sportshop.dao.customer;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -11,7 +11,7 @@ public class AddressDAO {
 
     public void insert(Address address) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.persist(address);
@@ -24,7 +24,7 @@ public class AddressDAO {
 
     public void update(Address address) {
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
             em.merge(address);
@@ -42,7 +42,7 @@ public class AddressDAO {
 //        if (addressId == null) return false;
 //
 //        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEntityManager()) {
+//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
 //            tx = em.getTransaction();
 //            tx.begin();
 //
@@ -72,13 +72,13 @@ public class AddressDAO {
 
     public Address findById(String addressId) {
         if (addressId == null) return null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(Address.class, addressId);
         }
     }
 
     public List<Address> findByCustomerId(String customerId) {
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT a FROM Address a WHERE a.customer.userId = :customerId ORDER BY a.isDefault DESC",
                             Address.class)
@@ -88,7 +88,7 @@ public class AddressDAO {
     }
 
     public Address findDefaultAddress(String customerId) {
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT a FROM Address a WHERE a.customer.userId = :customerId AND a.isDefault = true",
                             Address.class)
@@ -103,7 +103,7 @@ public class AddressDAO {
         if (customerId == null || addressId == null) return false;
 
         EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEntityManager()) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
 
