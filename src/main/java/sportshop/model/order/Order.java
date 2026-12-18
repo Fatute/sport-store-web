@@ -32,6 +32,9 @@ public class Order implements Serializable {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
+    private Payment payment;
+
     @OneToMany(
             mappedBy = "order",
             fetch = FetchType.LAZY,
@@ -121,6 +124,22 @@ public class Order implements Serializable {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public Payment getPayment() {
+        return payment;
+    }
+
+    public void setPayment(Payment payment) {
+        if (this.payment == payment) return;
+        Payment previous = this.payment;
+        this.payment = payment;
+        if (previous != null && previous.getOrder() == this) {
+            previous.setOrder(null);
+        }
+        if (payment != null && payment.getOrder() != this) {
+            payment.setOrder(this);
+        }
     }
 
     public void addOrderItem(OrderItem item) {
