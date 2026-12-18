@@ -2,6 +2,7 @@ package sportshop.model.product;
 
 import java.io.Serializable;
 import jakarta.persistence.*;
+import sportshop.model.User;
 
 @Entity
 @Table(name = "reviews")
@@ -10,11 +11,15 @@ public class Review implements Serializable {
     @Column(name = "review_id", nullable = false)
     private String reviewId;
 
-    @Column(name = "user_id", nullable = false)
-    private String userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_reviews_user"))
+    private User user;
 
-    @Column(name = "product_id", nullable = false)
-    private String productId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "product_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_reviews_product"))
+    private Product product;
 
     @Column(name = "rating",nullable = false)
     private int rating;
@@ -24,16 +29,14 @@ public class Review implements Serializable {
 
     public Review() {
         this.reviewId = "";
-        this.userId = "";
-        this.productId = "";
         this.rating = 0;
         this.comment = "";
     }
 
-    public Review(String reviewId, String userId, String productId, int rating, String comment) {
+    public Review(String reviewId, User user, Product product, int rating, String comment) {
         this.reviewId = reviewId;
-        this.userId = userId;
-        this.productId = productId;
+        this.user = user;
+        this.product = product;
         this.rating = rating;
         this.comment = comment;
     }
@@ -46,20 +49,20 @@ public class Review implements Serializable {
         this.reviewId = reviewId;
     }
 
-    public String getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(String userId) {
-        this.userId = userId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
-    public String getProductId() {
-        return productId;
+    public Product getProduct() {
+        return product;
     }
 
-    public void setProductId(String productId) {
-        this.productId = productId;
+    public void setProduct(Product product) {
+        this.product = product;
     }
 
     public int getRating() {
