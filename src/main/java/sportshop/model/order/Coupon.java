@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Coupon")
+@Table(name = "coupons")
 public class Coupon implements Serializable {
     @Id
     @Column(name = "coupon_id", nullable = false)

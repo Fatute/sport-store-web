@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "customer")
+@Table(name = "customers")
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Customer extends User {
 

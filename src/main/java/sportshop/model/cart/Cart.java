@@ -8,7 +8,7 @@ import java.util.List;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Cart")
+@Table(name = "carts")
 public class Cart implements Serializable {
     @Id
     @Column(name = "cart_id", nullable = false)
@@ -18,8 +18,8 @@ public class Cart implements Serializable {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private Customer customer;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "cart_items", joinColumns = @JoinColumn(name = "cart_id"))
+    @OneToMany(mappedBy = "cart", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CartItem> cartItems;
 
     public Cart() {
@@ -32,7 +32,8 @@ public class Cart implements Serializable {
         this.cartItems = new ArrayList<>();
     }
 
-    public void addItem (CartItem cartItem) {
+    public void addItem(CartItem cartItem) {
+        cartItem.setCart(this);
         this.cartItems.add(cartItem);
     }
 
@@ -57,6 +58,8 @@ public class Cart implements Serializable {
     }
 
     public void setCartItems(List<CartItem> cartItems) {
-        this.cartItems = cartItems == null ? new ArrayList<>() : cartItems;
+        if (this.cartItems == cartItems) return;
+        this.cartItems.clear();
+        if (cartItems != null) cartItems.forEach(this::addItem);
     }
 }

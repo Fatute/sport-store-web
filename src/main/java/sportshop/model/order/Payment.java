@@ -3,11 +3,13 @@ package sportshop.model.order;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "payments")
 public class Payment implements Serializable {
     @Id
     @Column(name = "payment_id")
@@ -25,7 +27,7 @@ public class Payment implements Serializable {
     @Column(name = "payment_status")
     private String paymentStatus;
 
-    @Column(name = "pay_at")
+    @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
     public Payment() {

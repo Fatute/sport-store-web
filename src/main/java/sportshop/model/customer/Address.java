@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import java.io.Serializable;
 
 @Entity
-@Table(name = "address")
+@Table(name = "addresses")
 public class Address implements Serializable {
 
     @Id

@@ -4,7 +4,7 @@ import java.io.Serializable;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Review")
+@Table(name = "reviews")
 public class Review implements Serializable {
     @Id
     @Column(name = "review_id", nullable = false)

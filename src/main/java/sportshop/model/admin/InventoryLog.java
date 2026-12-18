@@ -6,19 +6,17 @@ import java.io.Serializable;
 import java.util.Date;
 
 @Entity
+@Table(name = "inventory_logs")
 public class InventoryLog implements Serializable{
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "log_id")
     private String logId;
 
-    //Quan he 1 Nhieu log duoc ghi boi 1 admin
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id")
     private Admin admin;
 
-    //Quan he 2 tro toi variantId la khoa ngoai
     @Column(name = "variant_id")
     private String variantId;
     @Column(name = "action_type")
@@ -28,7 +26,6 @@ public class InventoryLog implements Serializable{
     @Column(name = "note")
     private String note;
 
-    //Luu ca ngay va gio (Annotation để báo cho JPA biết kiểu thời gian tương ứng trong SQL)
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "created_at")
     private Date createdAt;

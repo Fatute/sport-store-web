@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "admin")
+@Table(name = "admins")
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Admin extends User {
 

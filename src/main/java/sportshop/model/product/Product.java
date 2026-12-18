@@ -6,14 +6,22 @@ import java.io.Serializable;
 import java.util.*;
 
 @Entity
+@Table(name = "products")
 public class Product implements Serializable {
-
     @Id
     @Column(name = "product_id")
     private String productId;
+
+    @Column(name = "product_name")
     private String productName;
+
+    @Column(name = "gender")
     private String gender;
+
+    @Column(name = "base_price")
     private Double basePrice;
+
+    @Column(name = "active")
     private boolean active;
 
     // FK to category

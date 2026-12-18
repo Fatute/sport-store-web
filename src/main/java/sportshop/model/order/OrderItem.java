@@ -5,21 +5,23 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity
+@Table(name = "order_items")
 public class OrderItem implements Serializable {
     @Id
+    @Column(name = "order_item_id", nullable = false)
     private String orderItemId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private Order orderId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "order_id", nullable = false)
+    private Order order;
 
-    @Column(name = "variant_id")
+    @Column(name = "variant_id", nullable = false)
     private String variantId;
 
-    @Column(name = "quantity")
+    @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    @Column(name = "unit_price")
+    @Column(name = "unit_price", nullable = false)
     private double unitPrice;
 
     public OrderItem () {
@@ -57,7 +59,7 @@ public class OrderItem implements Serializable {
         this.unitPrice = unitPrice;
     }
 
-    public String getOrderId() { return orderId.getOrderId(); }
+    public Order getOrder() { return order; }
 
-    public void setOrderId(String orderId) { this.orderId.setOrderId(orderId);}
+    public void setOrder(Order order) { this.order = order; }
 }

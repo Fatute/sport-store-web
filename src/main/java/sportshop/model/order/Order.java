@@ -3,6 +3,7 @@ package sportshop.model.order;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +25,12 @@ public class Order implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private Customer customer;
+
+    @Column(name = "address_id", length = 50)
+    private String addressId;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @OneToMany(
             mappedBy = "order",
@@ -63,10 +70,20 @@ public class Order implements Serializable {
         this.orderId = orderId;
         this.coupon = coupon;
         this.customer = customer;
-        this.orderItems = orderItems;
+        this.addressId = address == null ? null : address.getAddressId();
+        if (orderItems != null) {
+            orderItems.forEach(this::addOrderItem);
+        }
         this.totalAmount = totalAmount;
         this.status = status;
         this.note = note;
+    }
+
+    @PrePersist
+    private void initializeCreatedAt() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 
     public String getOrderId() {
@@ -93,6 +110,23 @@ public class Order implements Serializable {
         this.customer = customer;
     }
 
+
+    public String getAddressId() {
+        return addressId;
+    }
+
+    public void setAddressId(String addressId) {
+        this.addressId = addressId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void addOrderItem(OrderItem item) {
+        item.setOrder(this);
+        orderItems.add(item);
+    }
 
     public List<OrderItem> getOrderItems() {
         return orderItems;

@@ -6,11 +6,16 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 @Entity
+@Table(name = "brands")
 public class Brand implements Serializable {
     @Id
     @Column(name = "brand_id")
     private String brandId;
+
+    @Column(name = "brand_name")
     private String brandName;
+
+    @Column(name = "logo_url")
     private String logoUrl;
 
     //FK ngược lại cho Product

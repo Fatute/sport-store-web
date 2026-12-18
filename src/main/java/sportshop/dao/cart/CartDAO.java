@@ -7,6 +7,7 @@ import jakarta.persistence.TypedQuery;
 import sportshop.model.cart.CartItem;
 import sportshop.util.DBUtil;
 import sportshop.model.cart.Cart;
+import sportshop.model.product.ProductVariant;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +88,10 @@ public class CartDAO {
                 }
             }
             if (!merged) {
-                cart.getCartItems().add(new CartItem(item.getVariantId(), item.getQuantity()));
+                CartItem line = new CartItem();
+                line.setVariant(em.getReference(ProductVariant.class, item.getVariantId()));
+                line.setQuantity(item.getQuantity());
+                cart.addItem(line);
             }
 
             em.merge(cart);

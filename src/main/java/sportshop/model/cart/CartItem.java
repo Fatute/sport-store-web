@@ -3,30 +3,56 @@ package sportshop.model.cart;
 import java.io.Serializable;
 import jakarta.persistence.*;
 
-@Embeddable
+import sportshop.model.product.ProductVariant;
+
+@Entity
+@Table(name = "cart_items")
 public class CartItem implements Serializable {
-    @Column(name = "variant_id", nullable = false)
-    private String variantId;
+    @EmbeddedId
+    private CartItemId id = new CartItemId();
+
+    @MapsId("cartId")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cart_id", nullable = false)
+    private Cart cart;
+
+    @MapsId("variantId")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "variant_id", nullable = false)
+    private ProductVariant variant;
 
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    public CartItem() {
-        this.variantId = "";
-        this.quantity = 0;
-    }
+    public CartItem() {}
 
     public CartItem(String variantId, int quantity) {
-        this.variantId = variantId;
+        setVariantId(variantId);
         this.quantity = quantity;
     }
 
     public String getVariantId() {
-        return variantId;
+        return id.getVariantId();
     }
 
     public void setVariantId(String variantId) {
-        this.variantId = variantId;
+        ProductVariant reference = new ProductVariant();
+        reference.setVariantId(variantId);
+        setVariant(reference);
+    }
+
+    public CartItemId getId() { return id; }
+    public Cart getCart() { return cart; }
+    public ProductVariant getVariant() { return variant; }
+
+    public void setCart(Cart cart) {
+        this.cart = cart;
+        id = new CartItemId(cart.getCartId(), id.getVariantId());
+    }
+
+    public void setVariant(ProductVariant variant) {
+        this.variant = variant;
+        id = new CartItemId(id.getCartId(), variant.getVariantId());
     }
 
     public int getQuantity() {

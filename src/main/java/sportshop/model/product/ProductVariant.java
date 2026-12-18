@@ -6,22 +6,28 @@ import java.io.Serializable;
 import java.util.*;
 
 @Entity
+@Table(name = "product_variants")
 public class ProductVariant implements Serializable {
     @Id
     @Column(name = "variant_id")
     private String variantId;
 
-    //FK đến Product
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;
 
+    @Column(name = "sku")
     private String sku;
+
+    @Column(name = "size")
     private String size;
+
+    @Column(name = "color")
     private String color;
+
+    @Column(name = "price")
     private double price;
 
-    //FK ngược đến image
     @OneToMany(mappedBy = "variant")
     private List<ProductImage> productImages;
 

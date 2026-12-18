@@ -5,18 +5,23 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity
+@Table(name = "product_images")
 public class ProductImage implements Serializable {
     @Id
     @Column(name = "image_id")
     private String imageId;
+
+    @Column(name = "product_id")
     private String productId;
 
-    //FK đến ProductVariants
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "variant_id")
     private ProductVariant variant;
 
+    @Column(name = "image_url")
     private String imageUrl;
+
+    @Column(name = "thumbnail")
     private boolean thumbnail;
 
     public ProductImage() {
