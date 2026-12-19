@@ -15,11 +15,9 @@ public class CategoryDAO {
             trans.begin();
             em.persist(category);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -32,17 +30,14 @@ public class CategoryDAO {
             trans.begin();
             em.merge(category);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
     }
 
-    // Hàm delete do AI viết - sếp cân nhắc
     public static boolean delete(Category category) {
         if (category == null) {
             return false;
@@ -78,12 +73,9 @@ public class CategoryDAO {
             em.remove(c);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -96,9 +88,6 @@ public class CategoryDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(Category.class, id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -108,9 +97,6 @@ public class CategoryDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.createQuery("SELECT c FROM Category c", Category.class).getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -128,9 +114,6 @@ public class CategoryDAO {
                             "SELECT c FROM Category c WHERE c.parentId = :parentId", Category.class)
                     .setParameter("parentId", parentId)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -147,9 +130,6 @@ public class CategoryDAO {
                     .setParameter("slug", slug)
                     .getResultList();
             return list.isEmpty() ? null : list.get(0);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }

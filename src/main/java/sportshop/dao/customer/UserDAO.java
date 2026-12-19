@@ -1,83 +1,49 @@
 package sportshop.dao.customer;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
+import static sportshop.dao.DaoSupport.*;
 import sportshop.model.User;
 import sportshop.util.DBUtil;
 
 public class UserDAO {
 
-    public void insert(User user) {
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-            em.persist(user);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw new RuntimeException("Lỗi khi thêm User: " + e.getMessage(), e);
-        }
+    private void save(User user, boolean insert) {
+        if (user.getEmail() == null || user.getEmail().isBlank())
+            throw new IllegalArgumentException("Missing email");
+        user.setEmail(user.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
+        write(em -> {
+            Long duplicates = em.createQuery("SELECT COUNT(u) FROM User u WHERE LOWER(TRIM(u.email)) = :email "
+                    + "AND u.userId <> :id", Long.class)
+                    .setParameter("email", user.getEmail()).setParameter("id", user.getUserId()).getSingleResult();
+            if (duplicates > 0) throw new IllegalArgumentException("Email already registered");
+            if (insert) em.persist(user);
+            else em.merge(user);
+            return null;
+        });
     }
 
-    public void update(User user) {
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-            em.merge(user);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw new RuntimeException("Lỗi khi cập nhật User: " + e.getMessage(), e);
-        }
+    public void insert(User user) { save(user, true); }
+    public void update(User user) { save(user, false); }
+
+    public boolean delete(String userId) {
+        return deleteIfUnused(userId, User.class);
     }
 
-//    /**
-//     * Xóa User có điều kiện: không xóa nếu Customer đã có Order hoặc Admin đã có InventoryLog.
-//     */
-//    public boolean delete(String userId) {
-//        if (userId == null) return false;
-//
-//        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-//            tx = em.getTransaction();
-//            tx.begin();
-//
-//            User user = em.find(User.class, userId);
-//            if (user == null) {
-//                tx.commit();
-//                return false;
-//            }
-//
-//            if (user instanceof Customer) {
-//                Long orderCount = em.createQuery(
-//                                "SELECT COUNT(o) FROM Customer c JOIN c.orders o WHERE c.userId = :userId", Long.class)
-//                        .setParameter("userId", userId)
-//                        .getSingleResult();
-//                if (orderCount > 0) {
-//                    tx.commit();
-//                    return false;
-//                }
-//            } else if (user instanceof Admin) {
-//                Long logCount = em.createQuery(
-//                                "SELECT COUNT(l) FROM Admin a JOIN a.inventoryLogs l WHERE a.userId = :userId", Long.class)
-//                        .setParameter("userId", userId)
-//                        .getSingleResult();
-//                if (logCount > 0) {
-//                    tx.commit();
-//                    return false;
-//                }
-//            }
-//
-//            em.remove(user);
-//            tx.commit();
-//            return true;
-//        } catch (RuntimeException e) {
-//            if (tx != null && tx.isActive()) tx.rollback();
-//            throw e;
-//        }
-//    }
+    public boolean deleteIfUnused(String userId, Class<? extends User> type) {
+        if (userId == null) return false;
+        return write(em -> {
+            User user = em.find(User.class, userId);
+            if (!type.isInstance(user)
+                    || exists(em, "SELECT o.orderId FROM Order o WHERE o.customer.userId = :id", userId)
+                    || exists(em, "SELECT i.logId FROM InventoryLog i WHERE i.admin.userId = :id", userId)
+                    || exists(em, "SELECT r.reviewId FROM Review r WHERE r.user.userId = :id", userId)
+                    || exists(em, "SELECT c.cartId FROM Cart c WHERE c.customer.userId = :id", userId)
+                    || exists(em, "SELECT a.addressId FROM Address a WHERE a.customer.userId = :id", userId))
+                return false;
+            em.remove(user);
+            return true;
+        });
+    }
 
     public User findById(String userId) {
         if (userId == null) return null;
@@ -90,7 +56,7 @@ public class UserDAO {
         if (email == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
-                            "SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)", User.class)
+                            "SELECT u FROM User u WHERE LOWER(TRIM(u.email)) = LOWER(:email)", User.class)
                     .setParameter("email", email.trim())
                     .getResultStream()
                     .findFirst()
@@ -102,7 +68,7 @@ public class UserDAO {
         if (email == null) return false;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             Long count = em.createQuery(
-                            "SELECT COUNT(u) FROM User u WHERE LOWER(u.email) = LOWER(:email)", Long.class)
+                            "SELECT COUNT(u) FROM User u WHERE LOWER(TRIM(u.email)) = LOWER(:email)", Long.class)
                     .setParameter("email", email.trim())
                     .getSingleResult();
             return count > 0;
@@ -112,24 +78,11 @@ public class UserDAO {
     public boolean updatePassword(String userId, String newPasswordHash) {
         if (userId == null || newPasswordHash == null) return false;
 
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-
+        return write(em -> {
             User user = em.find(User.class, userId);
-            if (user == null) {
-                tx.commit();
-                return false;
-            }
-
+            if (user == null) return false;
             user.setPasswordHash(newPasswordHash);
-            em.merge(user);
-            tx.commit();
             return true;
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw e;
-        }
+        });
     }
 }

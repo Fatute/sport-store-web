@@ -15,11 +15,9 @@ public class ProductImageDAO {
             trans.begin();
             em.persist(image);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -32,17 +30,14 @@ public class ProductImageDAO {
             trans.begin();
             em.merge(image);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
     }
 
-    // Hàm delete do AI viết - sếp cân nhắc
     public static boolean delete(ProductImage image) {
         if (image == null) {
             return false;
@@ -66,12 +61,9 @@ public class ProductImageDAO {
             em.remove(img);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -84,9 +76,6 @@ public class ProductImageDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(ProductImage.class, id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -94,7 +83,7 @@ public class ProductImageDAO {
 
     public static List<ProductImage> findByProductId(String productId) {
         if (productId == null || productId.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -103,9 +92,6 @@ public class ProductImageDAO {
                             ProductImage.class)
                     .setParameter("productId", productId)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -113,7 +99,7 @@ public class ProductImageDAO {
 
     public static List<ProductImage> findByVariantId(String variantId) {
         if (variantId == null || variantId.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -122,9 +108,6 @@ public class ProductImageDAO {
                             ProductImage.class)
                     .setParameter("variantId", variantId)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -143,9 +126,6 @@ public class ProductImageDAO {
                     .setMaxResults(1)
                     .getResultList();
             return list.isEmpty() ? null : list.get(0);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }

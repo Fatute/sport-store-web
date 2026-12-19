@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import sportshop.model.product.ProductVariant;
 import sportshop.util.DBUtil;
+import static sportshop.dao.DaoSupport.exists;
 
 import java.util.List;
 
@@ -15,11 +16,9 @@ public class ProductVariantDAO {
             trans.begin();
             em.persist(variant);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -32,17 +31,14 @@ public class ProductVariantDAO {
             trans.begin();
             em.merge(variant);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
     }
 
-    // Hàm delete do AI viết - sếp cân nhắc
     public static boolean delete(ProductVariant variant) {
         if (variant == null) {
             return false;
@@ -67,19 +63,19 @@ public class ProductVariantDAO {
                             "SELECT COUNT(i) FROM ProductImage i WHERE i.variant.variantId = :variantId", Long.class)
                     .setParameter("variantId", variantId)
                     .getSingleResult();
-            if (imageCount > 0) {
+            if (imageCount > 0
+                    || exists(em, "SELECT c.quantity FROM CartItem c WHERE c.id.variantId = :id", variantId)
+                    || exists(em, "SELECT o.orderItemId FROM OrderItem o WHERE o.variantId = :id", variantId)
+                    || exists(em, "SELECT i.logId FROM InventoryLog i WHERE i.variantId = :id", variantId)) {
                 trans.rollback();
                 return false;
             }
             em.remove(v);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -92,9 +88,6 @@ public class ProductVariantDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(ProductVariant.class, id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -102,7 +95,7 @@ public class ProductVariantDAO {
 
     public static List<ProductVariant> findByProductId(String productId) {
         if (productId == null || productId.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -111,9 +104,6 @@ public class ProductVariantDAO {
                             ProductVariant.class)
                     .setParameter("productId", productId)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -130,9 +120,6 @@ public class ProductVariantDAO {
                     .setParameter("sku", sku)
                     .getResultList();
             return list.isEmpty() ? null : list.get(0);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -156,9 +143,6 @@ public class ProductVariantDAO {
                     .setParameter("color", color)
                     .getResultList();
             return list.isEmpty() ? null : list.get(0);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -166,7 +150,7 @@ public class ProductVariantDAO {
 
     public static List<ProductVariant> findBySizeAndColor(String size, String color) {
         if (size == null || size.trim().isEmpty() || color == null || color.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -176,9 +160,6 @@ public class ProductVariantDAO {
                     .setParameter("size", size)
                     .setParameter("color", color)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }

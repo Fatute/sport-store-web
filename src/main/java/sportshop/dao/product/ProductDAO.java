@@ -5,6 +5,7 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import sportshop.model.product.Product;
 import sportshop.util.DBUtil;
+import static sportshop.dao.DaoSupport.exists;
 
 import java.util.List;
 
@@ -16,11 +17,9 @@ public class ProductDAO {
             trans.begin();
             em.persist(product);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -33,17 +32,14 @@ public class ProductDAO {
             trans.begin();
             em.merge(product);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
     }
 
-    // Hàm delete do AI viết - sếp cân nhắc
     public static boolean delete(Product product) {
         if (product == null) {
             return false;
@@ -72,19 +68,17 @@ public class ProductDAO {
                             "SELECT COUNT(i) FROM ProductImage i WHERE i.productId = :id", Long.class)
                     .setParameter("id", productId)
                     .getSingleResult();
-            if (variantCount > 0 || imageCount > 0) {
+            if (variantCount > 0 || imageCount > 0
+                    || exists(em, "SELECT r.reviewId FROM Review r WHERE r.product.productId = :id", productId)) {
                 trans.rollback();
                 return false;
             }
             em.remove(p);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -97,9 +91,6 @@ public class ProductDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(Product.class, id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -109,9 +100,6 @@ public class ProductDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.createQuery("SELECT p FROM Product p", Product.class).getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -122,9 +110,6 @@ public class ProductDAO {
         try {
             return em.createQuery("SELECT p FROM Product p WHERE p.active = true", Product.class)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -132,7 +117,7 @@ public class ProductDAO {
 
     public static List<Product> findByCategoryId(String id) {
         if (id == null || id.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -140,9 +125,6 @@ public class ProductDAO {
                             "SELECT p FROM Product p WHERE p.category.categoryId = :categoryId", Product.class)
                     .setParameter("categoryId", id)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -150,7 +132,7 @@ public class ProductDAO {
 
     public static List<Product> findByBrandId(String id) {
         if (id == null || id.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -158,9 +140,6 @@ public class ProductDAO {
                             "SELECT p FROM Product p WHERE p.brand.brandId = :brandId", Product.class)
                     .setParameter("brandId", id)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -168,7 +147,7 @@ public class ProductDAO {
 
     public static List<Product> searchByName(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
-            return null;
+            return List.of();
         }
         String pattern = "%" + keyword.trim().toLowerCase() + "%";
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
@@ -177,9 +156,6 @@ public class ProductDAO {
                             "SELECT p FROM Product p WHERE LOWER(p.productName) LIKE :keyword", Product.class)
                     .setParameter("keyword", pattern)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -187,7 +163,7 @@ public class ProductDAO {
 
     public static List<Product> findByPriceRange(Double minPrice, Double maxPrice) {
         if (minPrice == null && maxPrice == null) {
-            return null;
+            return List.of();
         }
         if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
             Double tmp = minPrice;
@@ -214,9 +190,6 @@ public class ProductDAO {
                 q.setParameter("max", maxPrice);
             }
             return q.getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -238,12 +211,9 @@ public class ProductDAO {
             p.setActive(active);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -254,7 +224,7 @@ public class ProductDAO {
             page = 1;
         }
         if (pageSize <= 0) {
-            return null;
+            return List.of();
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -262,9 +232,6 @@ public class ProductDAO {
                     .setFirstResult((page - 1) * pageSize)
                     .setMaxResults(pageSize)
                     .getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -285,9 +252,6 @@ public class ProductDAO {
                     .setParameter("id", productId)
                     .getResultList();
             return list.isEmpty() ? null : list.get(0);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }

@@ -1,7 +1,7 @@
 package sportshop.dao.customer;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
+import static sportshop.dao.DaoSupport.*;
 import sportshop.model.customer.Address;
 import sportshop.util.DBUtil;
 
@@ -9,66 +9,35 @@ import java.util.List;
 
 public class AddressDAO {
 
-    public void insert(Address address) {
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-            em.persist(address);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw new RuntimeException("Lỗi khi thêm Address: " + e.getMessage(), e);
-        }
+    public void insert(Address address) { save(address, true); }
+    public void update(Address address) { save(address, false); }
+
+    private void save(Address address, boolean insert) {
+        write(em -> {
+            if (Boolean.TRUE.equals(address.getIsDefault()))
+                clearOthers(em, address.getCustomer().getUserId(), address.getAddressId());
+            if (insert) em.persist(address);
+            else em.merge(address);
+            return null;
+        });
     }
 
-    public void update(Address address) {
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-            em.merge(address);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw new RuntimeException("Lỗi khi cập nhật Address: " + e.getMessage(), e);
-        }
+    private void clearOthers(EntityManager em, String customerId, String addressId) {
+        em.createQuery("UPDATE Address a SET a.isDefault = false WHERE a.customer.userId = :uid "
+                + "AND a.addressId <> :id AND a.isDefault = true")
+                .setParameter("uid", customerId).setParameter("id", addressId).executeUpdate();
     }
 
-//    /**
-//     * Xóa Address nếu không bị Order nào tham chiếu (addressId).
-//     */
-//    public boolean delete(String addressId) {
-//        if (addressId == null) return false;
-//
-//        EntityTransaction tx = null;
-//        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-//            tx = em.getTransaction();
-//            tx.begin();
-//
-//            Address address = em.find(Address.class, addressId);
-//            if (address == null) {
-//                tx.commit();
-//                return false;
-//            }
-//
-//            Long orderRefCount = em.createQuery(
-//                            "SELECT COUNT(o) FROM Order o WHERE o.addressId = :addressId", Long.class)
-//                    .setParameter("addressId", addressId)
-//                    .getSingleResult();
-//            if (orderRefCount > 0) {
-//                tx.commit();
-//                return false;
-//            }
-//
-//            em.remove(address);
-//            tx.commit();
-//            return true;
-//        } catch (RuntimeException e) {
-//            if (tx != null && tx.isActive()) tx.rollback();
-//            throw e;
-//        }
-//    }
+    public boolean delete(String addressId) {
+        if (addressId == null) return false;
+        return write(em -> {
+            Address address = em.find(Address.class, addressId);
+            if (address == null || exists(em, "SELECT o.orderId FROM Order o WHERE o.addressId = :id", addressId))
+                return false;
+            em.remove(address);
+            return true;
+        });
+    }
 
     public Address findById(String addressId) {
         if (addressId == null) return null;
@@ -102,28 +71,12 @@ public class AddressDAO {
     public boolean setDefaultAddress(String customerId, String addressId) {
         if (customerId == null || addressId == null) return false;
 
-        EntityTransaction tx = null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-
+        return write(em -> {
             Address target = em.find(Address.class, addressId);
-            if (target == null || target.getCustomer() == null || !customerId.equals(target.getCustomer().getUserId())) {
-                tx.commit();
-                return false;
-            }
-
-            em.createQuery("UPDATE Address a SET a.isDefault = false WHERE a.customer.userId = :customerId")
-                    .setParameter("customerId", customerId)
-                    .executeUpdate();
-
+            if (target == null || !customerId.equals(target.getCustomer().getUserId())) return false;
+            clearOthers(em, customerId, addressId);
             target.setIsDefault(true);
-            em.merge(target);
-            tx.commit();
             return true;
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) tx.rollback();
-            throw e;
-        }
+        });
     }
 }
