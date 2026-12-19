@@ -1,58 +1,61 @@
 package sportshop.dao.order;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.LockModeType;
+import sportshop.model.order.Order;
 import jakarta.persistence.TypedQuery;
 
 import sportshop.model.order.OrderItem;
 import sportshop.util.DBUtil;
+import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
 public class OrderItemDAO {
 
-    public static void insert(OrderItem orderItem) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
-            em.persist(orderItem);
-
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi thêm OrderItem: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+    private static boolean isDraft(EntityManager em, Order order) {
+        if (order == null || order.getOrderId() == null) return false;
+        Order current = em.find(Order.class, order.getOrderId(), LockModeType.PESSIMISTIC_WRITE);
+        return current != null && "DRAFT".equals(current.getStatus());
     }
 
-    public static void update(OrderItem orderItem) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
+    private static void validate(OrderItem item) {
+        if (item == null || item.getQuantity() < 1 || item.getVariantId() == null || item.getVariantId().isBlank()
+                || !Double.isFinite(item.getUnitPrice()) || item.getUnitPrice() < 0)
+            throw new IllegalArgumentException("Invalid order item");
+    }
 
-        try {
-            trans.begin();
+    public static void insert(OrderItem item) {
+        validate(item);
+        write(em -> {
+            if (!isDraft(em, item.getOrder())) throw new IllegalStateException("Order is not a draft");
+            em.persist(item);
+            return null;
+        });
+    }
 
-            em.merge(orderItem);
+    public static void update(OrderItem item) {
+        validate(item);
+        write(em -> {
+            OrderItem current = em.find(OrderItem.class, item.getOrderItemId());
+            if (current == null || !isDraft(em, current.getOrder()) || item.getOrder() == null
+                    || !current.getOrder().getOrderId().equals(item.getOrder().getOrderId()))
+                throw new IllegalStateException("Cannot change this order item");
+            current.setVariantId(item.getVariantId());
+            current.setQuantity(item.getQuantity());
+            current.setUnitPrice(item.getUnitPrice());
+            return null;
+        });
+    }
 
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi cập nhật OrderItem: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+    public static boolean delete(String orderItemId) {
+        if (orderItemId == null) return false;
+        return write(em -> {
+            OrderItem item = em.find(OrderItem.class, orderItemId);
+            if (item == null || !isDraft(em, item.getOrder())) return false;
+            em.remove(item);
+            return true;
+        });
     }
 
     public static OrderItem findById(String orderItemId) {
@@ -96,7 +99,7 @@ public class OrderItemDAO {
 
         try {
             String query = "SELECT oi FROM OrderItem oi " +
-                    "WHERE oi.variant.variantId = :variantId";
+                    "WHERE oi.variantId = :variantId";
 
             TypedQuery<OrderItem> q =
                     em.createQuery(query, OrderItem.class);

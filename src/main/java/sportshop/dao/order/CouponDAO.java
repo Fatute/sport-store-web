@@ -1,98 +1,74 @@
 package sportshop.dao.order;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.TypedQuery;
-
 import sportshop.model.order.Coupon;
-import sportshop.util.DBUtil;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import static sportshop.dao.DaoSupport.*;
 
 public class CouponDAO {
+    private static void validate(Coupon coupon) {
+        if (coupon.getCode() == null || coupon.getCode().isBlank())
+            throw new IllegalArgumentException("Missing coupon code");
+        coupon.setCode(coupon.getCode().trim().toUpperCase(Locale.ROOT));
+        Double value = coupon.getDiscountValue();
+        if (value == null || !Double.isFinite(value) || value <= 0
+                || !("FIXED".equals(coupon.getDiscountType())
+                || ("PERCENT".equals(coupon.getDiscountType()) && value <= 100)))
+            throw new IllegalArgumentException("Invalid coupon discount");
+        if (coupon.getCreatedAt() != null && coupon.getExpiredAt() != null
+                && !coupon.getExpiredAt().isAfter(coupon.getCreatedAt()))
+            throw new IllegalArgumentException("Invalid coupon dates");
+    }
+
     public static void insert(Coupon coupon) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            em.persist(coupon);
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) { trans.rollback(); }
-            throw new RuntimeException("Lỗi khi thêm coupon" + e.getMessage(), e);
-        } finally {
-            em.close();
-        }
+        if (coupon.getCreatedAt() == null) coupon.setCreatedAt(LocalDateTime.now());
+        validate(coupon);
+        write(em -> { em.persist(coupon); return null; });
     }
 
     public static void update(Coupon coupon) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            em.merge(coupon);
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) { trans.rollback(); }
-            throw new RuntimeException("Lỗi khi update coupon" + e.getMessage(), e);
-        } finally {
-            em.close();
-        }
+        validate(coupon);
+        write(em -> {
+            if (em.find(Coupon.class, coupon.getCouponId()) == null)
+                throw new IllegalArgumentException("Coupon not found");
+            return em.merge(coupon);
+        });
+    }
+
+    public static boolean delete(String couponId) {
+        if (couponId == null) return false;
+        return write(em -> {
+            Coupon coupon = em.find(Coupon.class, couponId);
+            if (coupon == null || exists(em, "SELECT o.orderId FROM Order o WHERE o.coupon.couponId = :id", couponId))
+                return false;
+            em.remove(coupon);
+            return true;
+        });
     }
 
     public static Coupon findById(String couponId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            return em.find(Coupon.class, couponId);
-        } finally {
-            em.close();
-        }
+        return couponId == null ? null : read(em -> em.find(Coupon.class, couponId));
     }
 
     public static Coupon findByCode(String code) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            TypedQuery<Coupon> query = em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = UPPER(:code)", Coupon.class);
-            query.setParameter("code", code);
-            List<Coupon> result = query.getResultList();
-            return result.isEmpty() ? null : result.get(0);
-        } finally {
-            em.close();
-        }
+        if (code == null || code.isBlank()) return null;
+        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = :code", Coupon.class)
+                .setParameter("code", code.trim().toUpperCase(Locale.ROOT)).getSingleResultOrNull());
     }
 
     public static List<Coupon> findAll() {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            TypedQuery<Coupon> query = em.createQuery("SELECT c FROM Coupon c",Coupon.class);
-            return query.getResultList();
-        } finally {
-            em.close();
-        }
+        return read(em -> em.createQuery("SELECT c FROM Coupon c ORDER BY c.code", Coupon.class).getResultList());
     }
 
     public static List<Coupon> findValidCoupons() {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            LocalDateTime now = LocalDateTime.now();
-            TypedQuery<Coupon> query = em.createQuery("SELECT c FROM Coupon c WHERE (c.createdAt IS NULL OR c.createdAt <= :now) AND (c.expiredAt IS NULL OR c.expiredAt >= :now)", Coupon.class);
-            query.setParameter("now",now);
-            return query.getResultList();
-        } finally {
-            em.close();
-        }
+        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE (c.createdAt IS NULL OR c.createdAt <= :now) "
+                + "AND (c.expiredAt IS NULL OR c.expiredAt > :now) ORDER BY c.code", Coupon.class)
+                .setParameter("now", LocalDateTime.now()).getResultList());
     }
 
     public static List<Coupon> findExpiredCoupons() {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            LocalDateTime now = LocalDateTime.now();
-            TypedQuery<Coupon> query = em.createQuery("SELECT c FROM Coupon c WHERE c.expiredAt IS NOT NULL AND c.expiredAt < :now", Coupon.class);
-            query.setParameter("now", now);
-            return query.getResultList();
-        } finally {
-            em.close();
-        }
+        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE c.expiredAt <= :now ORDER BY c.code", Coupon.class)
+                .setParameter("now", LocalDateTime.now()).getResultList());
     }
 }

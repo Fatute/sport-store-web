@@ -16,11 +16,9 @@ public class BrandDAO {
             trans.begin();
             em.persist(brand);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -33,17 +31,14 @@ public class BrandDAO {
             trans.begin();
             em.merge(brand);
             trans.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
     }
 
-    // Hàm delete do AI viết - sếp cân nhắc
     public static boolean delete(Brand brand) {
         if (brand == null) {
             return false;
@@ -75,12 +70,9 @@ public class BrandDAO {
             em.remove(b);
             trans.commit();
             return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            return false;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -93,9 +85,6 @@ public class BrandDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(Brand.class, id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
@@ -106,9 +95,6 @@ public class BrandDAO {
         try {
             TypedQuery<Brand> query = em.createQuery("SELECT b FROM Brand b", Brand.class);
             return query.getResultList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         } finally {
             em.close();
         }
