@@ -1,60 +1,51 @@
 package sportshop.dao.order;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.Query;
+import java.time.LocalDateTime;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.NoResultException;
 
 import sportshop.model.order.Payment;
 import sportshop.util.DBUtil;
+import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
 public class PaymentDAO {
 
+    private static void applyStatus(Payment payment, String status) {
+        if (status == null || status.isBlank()) throw new IllegalArgumentException("Missing payment status");
+        if ("PAID".equals(status) && payment.getPaidAt() == null) payment.setPaidAt(LocalDateTime.now());
+        payment.setPaymentStatus(status);
+    }
+
     public static void insert(Payment payment) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
+        write(em -> {
+            applyStatus(payment, payment.getPaymentStatus());
             em.persist(payment);
-
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi thêm Payment: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+            return null;
+        });
     }
 
     public static void update(Payment payment) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
+        write(em -> {
+            Payment current = em.find(Payment.class, payment.getPaymentId(), LockModeType.PESSIMISTIC_WRITE);
+            if (current == null || !current.getOrderId().equals(payment.getOrderId()))
+                throw new IllegalArgumentException("Unknown payment or order mismatch");
+            current.setPaymentMethod(payment.getPaymentMethod());
+            current.setTransactionCode(payment.getTransactionCode());
+            if (current.getPaidAt() == null && "PAID".equals(payment.getPaymentStatus()))
+                current.setPaidAt(payment.getPaidAt());
+            applyStatus(current, payment.getPaymentStatus());
+            return null;
+        });
+    }
 
-        try {
-            trans.begin();
-
-            em.merge(payment);
-
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi cập nhật Payment: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+    public static Payment findByTransactionCode(String transactionCode) {
+        if (transactionCode == null || transactionCode.isBlank()) return null;
+        return read(em -> em.createQuery("SELECT p FROM Payment p WHERE p.transactionCode = :code", Payment.class)
+                .setParameter("code", transactionCode.trim()).getSingleResultOrNull());
     }
 
     public static Payment findById(String paymentId) {
@@ -119,36 +110,12 @@ public class PaymentDAO {
     }
 
     public static boolean updateStatus(String paymentId, String status) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
-            String query = "UPDATE Payment p " +
-                    "SET p.paymentStatus = :status " +
-                    "WHERE p.paymentId = :paymentId";
-
-            Query q = em.createQuery(query);
-
-            q.setParameter("paymentId", paymentId);
-            q.setParameter("status", status);
-
-            int rows = q.executeUpdate();
-
-            trans.commit();
-
-            return rows > 0;
-
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi cập nhật trạng thái Payment: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+        if (paymentId == null) return false;
+        return write(em -> {
+            Payment current = em.find(Payment.class, paymentId, LockModeType.PESSIMISTIC_WRITE);
+            if (current == null) return false;
+            applyStatus(current, status);
+            return true;
+        });
     }
 }

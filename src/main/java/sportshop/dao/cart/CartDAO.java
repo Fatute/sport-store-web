@@ -13,7 +13,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CartDAO {
+    private static void validate(CartItem item) {
+        if (item == null || item.getVariantId() == null || item.getVariantId().isBlank() || item.getQuantity() <= 0)
+            throw new IllegalArgumentException("Invalid cart item or quantity");
+    }
+
+    public static boolean delete(String cartId) {
+        if (cartId == null) return false;
+        return sportshop.dao.DaoSupport.write(em -> {
+            Cart cart = em.find(Cart.class, cartId);
+            if (cart == null) return false;
+            em.remove(cart);
+            return true;
+        });
+    }
+
     public static void insert(Cart cart) {
+        cart.getCartItems().forEach(CartDAO::validate);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -29,6 +45,7 @@ public class CartDAO {
     }
 
     public static void update(Cart cart) {
+        cart.getCartItems().forEach(CartDAO::validate);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -65,9 +82,7 @@ public class CartDAO {
     }
 
     public static void addItem(String cartId, CartItem item) {
-        if (item == null) {
-            throw new IllegalArgumentException("Số lượng thêm vào phải lớn hơn 0.");
-        }
+        validate(item);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -82,7 +97,7 @@ public class CartDAO {
             boolean merged = false;
             for (CartItem sp : cart.getCartItems()) {
                 if (sp.getVariantId() != null && sp.getVariantId().equals(item.getVariantId())) {
-                    sp.setQuantity(sp.getQuantity() + item.getQuantity());
+                    sp.setQuantity(Math.addExact(sp.getQuantity(), item.getQuantity()));
                     merged = true;
                     break;
                 }

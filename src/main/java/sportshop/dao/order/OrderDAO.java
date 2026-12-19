@@ -2,12 +2,13 @@ package sportshop.dao.order;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.Query;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.NoResultException;
 
 import sportshop.model.order.Order;
 import sportshop.util.DBUtil;
+import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
@@ -36,25 +37,35 @@ public class OrderDAO {
     }
 
     public static void update(Order order) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
-            em.merge(order);
-
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
+        write(em -> {
+            Order current = em.find(Order.class, order.getOrderId(), LockModeType.PESSIMISTIC_WRITE);
+            if (current == null || !java.util.Objects.equals(current.getStatus(), order.getStatus()))
+                throw new IllegalStateException("Use updateStatus to change order status");
+            if ("DRAFT".equals(current.getStatus())) {
+                current.setAddressId(order.getAddressId());
+                current.setCoupon(order.getCoupon());
+                current.setNote(order.getNote());
+                current.setTotalAmount(order.getTotalAmount());
+            } else if ("PENDING".equals(current.getStatus())) {
+                current.setNote(order.getNote());
+            } else {
+                throw new IllegalStateException("Order is locked");
             }
-            throw new RuntimeException(
-                    "Lỗi khi cập nhật Order: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+            return null;
+        });
+    }
+
+    public static boolean delete(String orderId) {
+        if (orderId == null) return false;
+        return write(em -> {
+            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+            if (order == null || !"DRAFT".equals(order.getStatus())
+                    || exists(em, "SELECT p.paymentId FROM Payment p WHERE p.orderId = :id", orderId)) return false;
+            order.getOrderItems().forEach(em::remove);
+            order.getOrderItems().clear();
+            em.remove(order);
+            return true;
+        });
     }
 
     public static Order findById(String orderId) {
@@ -153,71 +164,24 @@ public class OrderDAO {
     }
 
     public static boolean updateStatus(String orderId, String status) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
-            String query = "UPDATE Order o " +
-                    "SET o.status = :status " +
-                    "WHERE o.orderId = :orderId";
-
-            Query q = em.createQuery(query);
-
-            q.setParameter("orderId", orderId);
-            q.setParameter("status", status);
-
-            int rows = q.executeUpdate();
-
-            trans.commit();
-
-            return rows > 0;
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi cập nhật trạng thái Order: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+        if (orderId == null || status == null) return false;
+        return write(em -> {
+            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+            if (order == null || order.getStatus() == null) return false;
+            boolean allowed = switch (order.getStatus()) {
+                case "DRAFT" -> status.equals("PENDING");
+                case "PENDING" -> status.equals("CANCELLED") || status.equals("CONFIRMED") || status.equals("COMPLETED");
+                case "CONFIRMED" -> status.equals("SHIPPING") || status.equals("COMPLETED");
+                case "SHIPPING" -> status.equals("COMPLETED");
+                default -> false;
+            };
+            if (allowed) order.setStatus(status);
+            return allowed;
+        });
     }
 
     public static boolean cancelOrder(String orderId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-
-        try {
-            trans.begin();
-
-            String query = "UPDATE Order o " +
-                    "SET o.status = :newStatus " +
-                    "WHERE o.orderId = :orderId " +
-                    "AND o.status = :currentStatus";
-
-            Query q = em.createQuery(query);
-
-            q.setParameter("orderId", orderId);
-            q.setParameter("newStatus", "CANCELLED");
-            q.setParameter("currentStatus", "PENDING");
-
-            int rows = q.executeUpdate();
-
-            trans.commit();
-
-            return rows > 0;
-        } catch (Exception e) {
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw new RuntimeException(
-                    "Lỗi khi hủy Order: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
+        return updateStatus(orderId, "CANCELLED");
     }
 
     public static Order findWithItems(String orderId) {
