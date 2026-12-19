@@ -17,10 +17,10 @@
         <a href="home.html" class="brand-logo">NEWSPORTS</a>
         <ul class="nav-links">
           <li><a href="home.html" class="nav-link nav-link--home is-active">Trang chủ</a></li>
-          <li><a href="home.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
-          <li><a href="home.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
-          <li><a href="home.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
-          <li><a href="home.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
+          <li><a href="products.html?cat=nam" class="nav-link nav-link--men">Nam</a></li>
+          <li><a href="products.html?cat=nu" class="nav-link nav-link--women">Nữ</a></li>
+          <li><a href="products.html?cat=phu-kien" class="nav-link nav-link--accessories">Phụ kiện</a></li>
+          <li><a href="products.html?cat=uu-dai" class="nav-link nav-link--deals">Ưu đãi</a></li>
         </ul>
         <form id="header-search-form" class="header-search" role="search">
           <img src="../images/icon-search.svg" alt="" class="header-search__icon" />
@@ -37,7 +37,7 @@
       </nav>
     </header>
 
-    <util.sportshop.main class="page-util.sportshop.main">
+    <main class="page-main">
       <!-- Hero Banner -->
       <section class="home-hero-section" aria-label="Bộ sưu tập mới 2026">
         <div class="hero-banner">
@@ -70,51 +70,16 @@
         <div class="home-section__header">
           <h2 id="title-bestseller" class="home-section__title">Sản phẩm bán chạy</h2>
           <p class="home-section__subtitle">Những lựa chọn được yêu thích nhất tại NEWSPORTS.</p>
-          <a href="#section-other" class="home-section__action" data-scroll-target="section-other">Xem tất cả  ↗</a>
+          <div class="row-actions">
+            <div class="pager">
+              <button type="button" aria-label="Trang trước">‹</button>
+              <span aria-live="polite"></span>
+              <button type="button" aria-label="Trang sau">›</button>
+            </div>
+            <a class="show-all" href="products.html?group=bestseller">Xem tất cả ↗</a>
+          </div>
         </div>
-
-        <div class="product-grid">
-          <article class="product-card" data-product-id="pace-dryfit-gr" data-cart-id="pace-dryfit-gr-m" data-name="Áo thể thao PACE Dry-fit" data-meta="Tập luyện · Xanh rêu" data-variant="Xanh rêu / Size M" data-unit="áo" data-price="349000" data-thumb="shirt-green" data-tags="nam nu tap-luyen uu-dai">
-            <a href="product-detail.html?id=pace-dryfit-gr" class="product-card__media">
-              <img src="../images/shirt-green.svg" alt="Áo thể thao PACE Dry-fit Xanh rêu" class="product-card__img-shirt" />
-              <span class="product-card__badge product-card__badge--best">BÁN CHẠY</span>
-            </a>
-            <a href="product-detail.html?id=pace-dryfit-gr"><h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3></a>
-            <p class="product-card__meta">Tập luyện · Xanh rêu</p>
-            <p class="product-card__price">349.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Áo thể thao PACE Dry-fit vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-runner-01" data-cart-id="pace-runner-01-gr-41" data-name="Giày chạy bộ PACE Runner 01" data-meta="Chạy bộ · Xanh rêu" data-variant="Xanh rêu / Size 41" data-unit="đôi" data-price="1290000" data-thumb="sneaker" data-tags="nam nu chay-bo uu-dai">
-            <a href="product-detail.html?id=pace-runner-01" class="product-card__media">
-              <div class="product-card__img-sneaker" data-sneaker-slot></div>
-            </a>
-            <a href="product-detail.html?id=pace-runner-01"><h3 class="product-card__title">Giày chạy bộ PACE Runner 01</h3></a>
-            <p class="product-card__meta">Chạy bộ · Xanh rêu</p>
-            <p class="product-card__price">1.290.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Giày chạy bộ PACE Runner 01 vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-court-7" data-cart-id="pace-court-7" data-name="Bóng rổ PACE Court 7" data-meta="Bóng rổ · Size 7" data-variant="Size 7" data-unit="quả" data-price="459000" data-thumb="basketball" data-tags="nam nu phu-kien bong-ro">
-            <a href="product-detail.html?id=pace-court-7" class="product-card__media product-card__media--warm">
-              <img src="../images/basketball.svg" alt="Bóng rổ PACE Court 7" class="product-card__img-ball" />
-            </a>
-            <a href="product-detail.html?id=pace-court-7"><h3 class="product-card__title">Bóng rổ PACE Court 7</h3></a>
-            <p class="product-card__meta">Bóng rổ · Size 7</p>
-            <p class="product-card__price">459.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Bóng rổ PACE Court 7 vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-dryfit-cr" data-cart-id="pace-dryfit-cr-m" data-name="Áo thể thao PACE Dry-fit" data-meta="Tập luyện · Kem" data-variant="Kem / Size M" data-unit="áo" data-price="349000" data-thumb="shirt-cream" data-tags="nam nu tap-luyen">
-            <a href="product-detail.html?id=pace-dryfit-cr" class="product-card__media">
-              <img src="../images/shirt-cream.svg" alt="Áo thể thao PACE Dry-fit Kem" class="product-card__img-shirt" />
-            </a>
-            <a href="product-detail.html?id=pace-dryfit-cr"><h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3></a>
-            <p class="product-card__meta">Tập luyện · Kem</p>
-            <p class="product-card__price">349.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Áo thể thao PACE Dry-fit Kem vào giỏ">+</button>
-          </article>
-        </div>
+        <div class="product-grid"></div>
       </section>
 
       <!-- Section 2: Sản phẩm được quan tâm -->
@@ -122,53 +87,17 @@
         <div class="home-section__header">
           <h2 id="title-for-you" class="home-section__title">Sản phẩm được quan tâm</h2>
           <p id="home-prefs-subtitle" class="home-section__subtitle">Ưu tiên cho bạn yêu chạy bộ và tập luyện.</p>
-          <a href="preferences.html" class="home-section__action">Điều chỉnh sở thích  ↗</a>
+          <div class="row-actions">
+            <a href="preferences.html">Điều chỉnh sở thích ↗</a>
+            <div class="pager">
+              <button type="button" aria-label="Trang trước">‹</button>
+              <span aria-live="polite"></span>
+              <button type="button" aria-label="Trang sau">›</button>
+            </div>
+            <a class="show-all" href="products.html?group=for-you">Xem tất cả ↗</a>
+          </div>
         </div>
-
-        <div class="product-grid">
-          <article class="product-card" data-product-id="pace-runner-01" data-cart-id="pace-runner-01-gr-41" data-name="Giày chạy bộ PACE Runner 01" data-meta="Chạy bộ · Xanh rêu" data-variant="Xanh rêu / Size 41" data-unit="đôi" data-price="1290000" data-thumb="sneaker" data-tags="nam nu chay-bo">
-            <a href="product-detail.html?id=pace-runner-01" class="product-card__media">
-              <div class="product-card__img-sneaker" data-sneaker-slot></div>
-              <span class="product-card__badge product-card__badge--for-you">DÀNH CHO BẠN</span>
-            </a>
-            <a href="product-detail.html?id=pace-runner-01"><h3 class="product-card__title">Giày chạy bộ PACE Runner 01</h3></a>
-            <p class="product-card__meta">Chạy bộ · Xanh rêu</p>
-            <p class="product-card__price">1.290.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Giày chạy bộ PACE Runner 01 vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-dryfit-gr" data-cart-id="pace-dryfit-gr-m" data-name="Áo thể thao PACE Dry-fit" data-meta="Tập luyện · Xanh rêu" data-variant="Xanh rêu / Size M" data-unit="áo" data-price="349000" data-thumb="shirt-green" data-tags="nam nu tap-luyen">
-            <a href="product-detail.html?id=pace-dryfit-gr" class="product-card__media">
-              <img src="../images/shirt-green.svg" alt="Áo thể thao PACE Dry-fit Xanh rêu" class="product-card__img-shirt" />
-              <span class="product-card__badge product-card__badge--for-you">DÀNH CHO BẠN</span>
-            </a>
-            <a href="product-detail.html?id=pace-dryfit-gr"><h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3></a>
-            <p class="product-card__meta">Tập luyện · Xanh rêu</p>
-            <p class="product-card__price">349.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Áo thể thao PACE Dry-fit vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-dryfit-cr" data-cart-id="pace-dryfit-cr-m" data-name="Áo thể thao PACE Dry-fit" data-meta="Tập luyện · Kem" data-variant="Kem / Size M" data-unit="áo" data-price="349000" data-thumb="shirt-cream" data-tags="nam nu tap-luyen">
-            <a href="product-detail.html?id=pace-dryfit-cr" class="product-card__media">
-              <img src="../images/shirt-cream.svg" alt="Áo thể thao PACE Dry-fit Kem" class="product-card__img-shirt" />
-              <span class="product-card__badge product-card__badge--for-you">DÀNH CHO BẠN</span>
-            </a>
-            <a href="product-detail.html?id=pace-dryfit-cr"><h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3></a>
-            <p class="product-card__meta">Tập luyện · Kem</p>
-            <p class="product-card__price">349.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Áo thể thao PACE Dry-fit Kem vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-court-7" data-cart-id="pace-court-7" data-name="Bóng rổ PACE Court 7" data-meta="Bóng rổ · Size 7" data-variant="Size 7" data-unit="quả" data-price="459000" data-thumb="basketball" data-tags="nam nu phu-kien">
-            <a href="product-detail.html?id=pace-court-7" class="product-card__media product-card__media--warm">
-              <img src="../images/basketball.svg" alt="Bóng rổ PACE Court 7" class="product-card__img-ball" />
-            </a>
-            <a href="product-detail.html?id=pace-court-7"><h3 class="product-card__title">Bóng rổ PACE Court 7</h3></a>
-            <p class="product-card__meta">Bóng rổ · Size 7</p>
-            <p class="product-card__price">459.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Bóng rổ PACE Court 7 vào giỏ">+</button>
-          </article>
-        </div>
+        <div class="product-grid"></div>
       </section>
 
       <!-- Section 3: Sản phẩm khác -->
@@ -176,52 +105,18 @@
         <div class="home-section__header">
           <h2 id="title-other" class="home-section__title">Sản phẩm khác</h2>
           <p class="home-section__subtitle">Khám phá thêm trang bị cho những trải nghiệm mới.</p>
-          <a href="#section-bestseller" class="home-section__action" data-scroll-target="section-bestseller">Xem tất cả  ↗</a>
+          <div class="row-actions">
+            <div class="pager">
+              <button type="button" aria-label="Trang trước">‹</button>
+              <span aria-live="polite"></span>
+              <button type="button" aria-label="Trang sau">›</button>
+            </div>
+            <a class="show-all" href="products.html?group=other">Xem tất cả ↗</a>
+          </div>
         </div>
-
-        <div class="product-grid">
-          <article class="product-card" data-product-id="pace-court-7" data-cart-id="pace-court-7" data-name="Bóng rổ PACE Court 7" data-meta="Bóng rổ · Size 7" data-variant="Size 7" data-unit="quả" data-price="459000" data-thumb="basketball" data-tags="nam nu phu-kien">
-            <a href="product-detail.html?id=pace-court-7" class="product-card__media product-card__media--warm">
-              <img src="../images/basketball.svg" alt="Bóng rổ PACE Court 7" class="product-card__img-ball" />
-            </a>
-            <a href="product-detail.html?id=pace-court-7"><h3 class="product-card__title">Bóng rổ PACE Court 7</h3></a>
-            <p class="product-card__meta">Bóng rổ · Size 7</p>
-            <p class="product-card__price">459.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Bóng rổ PACE Court 7 vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-daily-bag" data-cart-id="pace-daily-bag" data-name="Túi thể thao PACE Daily" data-meta="Phụ kiện · Đen" data-variant="Đen" data-unit="túi" data-price="499000" data-thumb="bag" data-tags="nam nu phu-kien">
-            <a href="product-detail.html?id=pace-daily-bag" class="product-card__media">
-              <img src="../images/duffel-bag.svg" alt="Túi thể thao PACE Daily" class="product-card__img-bag" />
-            </a>
-            <a href="product-detail.html?id=pace-daily-bag"><h3 class="product-card__title">Túi thể thao PACE Daily</h3></a>
-            <p class="product-card__meta">Phụ kiện · Đen</p>
-            <p class="product-card__price">499.000đ</p>
-            <span class="product-card__out-of-stock">Tạm hết hàng</span>
-          </article>
-
-          <article class="product-card" data-product-id="pace-dryfit-cr" data-cart-id="pace-dryfit-cr-m" data-name="Áo thể thao PACE Dry-fit" data-meta="Tập luyện · Kem" data-variant="Kem / Size M" data-unit="áo" data-price="349000" data-thumb="shirt-cream" data-tags="nam nu tap-luyen">
-            <a href="product-detail.html?id=pace-dryfit-cr" class="product-card__media">
-              <img src="../images/shirt-cream.svg" alt="Áo thể thao PACE Dry-fit Kem" class="product-card__img-shirt" />
-            </a>
-            <a href="product-detail.html?id=pace-dryfit-cr"><h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3></a>
-            <p class="product-card__meta">Tập luyện · Kem</p>
-            <p class="product-card__price">349.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Áo thể thao PACE Dry-fit Kem vào giỏ">+</button>
-          </article>
-
-          <article class="product-card" data-product-id="pace-runner-01" data-cart-id="pace-runner-01-gr-41" data-name="Giày chạy bộ PACE Runner 01" data-meta="Chạy bộ · Xanh rêu" data-variant="Xanh rêu / Size 41" data-unit="đôi" data-price="1290000" data-thumb="sneaker" data-tags="nam nu chay-bo">
-            <a href="product-detail.html?id=pace-runner-01" class="product-card__media">
-              <div class="product-card__img-sneaker" data-sneaker-slot></div>
-            </a>
-            <a href="product-detail.html?id=pace-runner-01"><h3 class="product-card__title">Giày chạy bộ PACE Runner 01</h3></a>
-            <p class="product-card__meta">Chạy bộ · Xanh rêu</p>
-            <p class="product-card__price">1.290.000đ</p>
-            <button type="button" class="product-card__add" aria-label="Thêm Giày chạy bộ PACE Runner 01 vào giỏ">+</button>
-          </article>
-        </div>
+        <div class="product-grid"></div>
       </section>
-    </util.sportshop.main>
+    </main>
 
     <footer class="site-footer">
       <p class="site-footer__support">Hỗ trợ: hello@pacesport.vn</p>
@@ -229,6 +124,7 @@
   </div>
 
   <script src="../js/common.js"></script>
+  <script src="../js/cards.js"></script>
   <script src="../js/home.js"></script>
 </body>
 </html>

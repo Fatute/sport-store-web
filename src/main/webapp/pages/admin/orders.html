@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quản lý đơn hàng — NEWSPORTS</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/pages/store.css">
+</head>
+<body>
+  <header id="store-header"></header>
+  <nav class="management"><b>QUẢN TRỊ</b><a href="products.html" >Sản phẩm</a><a href="orders.html" class="active">Đơn hàng</a><a href="inventory.html" >Quản lý kho</a><a href="revenue.html" >Thống kê doanh thu</a></nav>
+  <main>
+    <div class="bar"><h1>Quản lý đơn hàng</h1></div>
+    <div class="stats"></div>
+      <section class="panel stack">
+        <div class="bar">
+          <input type="search" id="keyword" placeholder="Tìm mã đơn hoặc tên khách hàng…" aria-label="Tìm đơn hàng">
+          <select id="status" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option></select>
+          <select id="month" aria-label="Tháng"><option value="">Tất cả tháng</option></select>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted" id="count"></p>
+      </section>
+  </main>
+  <footer>Hỗ trợ: hello@pacesport.vn</footer>
+  <script src="../../js/common.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/orders.js"></script>
+</body>
+</html>

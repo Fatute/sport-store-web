@@ -198,3 +198,6 @@
   top: 72px;
   color: var(--brand-accent);
 }
+
+.admin-products { left: 544px; width: 130px; }
+.admin-orders { left: 686px; width: 130px; }

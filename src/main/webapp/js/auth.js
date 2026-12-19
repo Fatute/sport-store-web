@@ -10,19 +10,11 @@
     var passInput = document.getElementById('login-password');
     var rememberCheck = document.getElementById('login-remember');
     var errorEl = document.getElementById('login-error');
-    var forgotLink = document.getElementById('login-forgot');
 
     var savedEmail = window.localStorage.getItem('newsports_remember_email');
     if (savedEmail && emailInput) {
       emailInput.value = savedEmail;
       if (rememberCheck) rememberCheck.checked = true;
-    }
-
-    if (forgotLink) {
-      forgotLink.addEventListener('click', function (e) {
-        e.preventDefault();
-        window.NewSports.showToast('Liên kết đặt lại mật khẩu đã được gửi đến email của bạn.');
-      });
     }
 
     form.addEventListener('submit', function (e) {

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Địa chỉ giao hàng — NEWSPORTS</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/pages/store.css">
+</head>
+<body>
+  <header id="store-header"></header>
+  <p class="crumb"><a href="home.html">Trang chủ</a>　 /　Địa chỉ giao hàng</p>
+  <main>
+    <div class="bar"><h1>Địa chỉ giao hàng</h1><button class="primary" id="add">+ Thêm địa chỉ</button></div>
+    <div class="account">
+      <aside class="panel stack menu"></aside>
+      <section id="addresses"></section>
+    </div>
+    <dialog>
+      <form class="stack" id="address">
+        <h2>Địa chỉ giao hàng</h2>
+        <label>Tên địa chỉ<input required name="label" placeholder="Nhà riêng"></label>
+        <label>Người nhận<input required name="recipient"></label>
+        <label>Số điện thoại<input required name="phone" type="tel"></label>
+        <label>Địa chỉ cụ thể<textarea required name="address"></textarea></label>
+        <div class="actions"><button type="button" id="close">Hủy</button><button class="primary">Lưu địa chỉ</button></div>
+      </form>
+    </dialog>
+  </main>
+  <footer>Hỗ trợ: hello@pacesport.vn</footer>
+  <script src="../js/common.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/account.js"></script>
+</body>
+</html>

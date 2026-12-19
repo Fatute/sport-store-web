@@ -91,7 +91,7 @@
     }
 
     document.getElementById('oc-track-btn').addEventListener('click', function () {
-      window.NewSports.showToast('Đơn hàng ' + order.orderCode + ' đang ở trạng thái: Đã tiếp nhận.');
+      window.location.href = 'order-detail.html?id=' + encodeURIComponent(order.orderCode);
     });
   });
 })(window);

@@ -27,13 +27,63 @@
     }
   }
 
+  var rows = [];
+  function setupRows() {
+    document.querySelectorAll('.home-section').forEach(function (section) {
+      var grid = section.querySelector('.product-grid');
+      var pager = section.querySelector('.pager');
+      var prev = pager.firstElementChild;
+      var next = pager.lastElementChild;
+      var page = 0;
+
+      // Mỗi dòng có thứ tự riêng nhưng dùng chung mẫu sản phẩm.
+      productCards(section.id.slice(8)).forEach(function (card, index) {
+        if (section.id === 'section-for-you' && index < 3) {
+          card.querySelector('.product-card__media').insertAdjacentHTML('beforeend',
+            '<span class="product-card__badge product-card__badge--for-you">DÀNH CHO BẠN</span>');
+        }
+        grid.appendChild(card);
+      });
+
+      function showPage(number) {
+        var cards = Array.from(grid.children).filter(function (card) {
+          return !card.classList.contains('filtered-out');
+        });
+        cards = cards.slice(0, 12);
+        var size = Number(getComputedStyle(grid).getPropertyValue('--columns'));
+        var pages = Math.ceil(cards.length / size);
+        page = Math.max(0, Math.min(number, pages - 1));
+        section.hidden = !cards.length;
+        pager.hidden = pages <= 1;
+        prev.disabled = page === 0;
+        next.disabled = page >= pages - 1;
+        pager.querySelector('span').textContent = (page + 1) + ' / ' + pages;
+
+        Array.from(grid.children).forEach(function (card) { card.hidden = true; });
+        var visible = cards.slice(page * size, (page + 1) * size);
+        visible.forEach(function (card) { card.hidden = false; });
+      }
+
+      prev.onclick = function () { showPage(page - 1); };
+      next.onclick = function () { showPage(page + 1); };
+      rows.push(showPage);
+      showPage(0);
+    });
+    var width = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (width === window.innerWidth) return;
+      width = window.innerWidth;
+      rows.forEach(function (showPage) { showPage(0); });
+    });
+  }
+
   function filterHomeProducts(query, categoryFilter) {
     var q = (query || '').trim().toLowerCase();
     var cat = (categoryFilter || '').trim().toLowerCase();
     var cards = document.querySelectorAll('.product-card');
     var banner = document.getElementById('home-filter-banner');
     var bannerText = document.getElementById('home-filter-text');
-    var matchCount = 0;
+    var matches = new Set();
 
     cards.forEach(function (card) {
       var name = (card.getAttribute('data-name') || '').toLowerCase();
@@ -43,18 +93,15 @@
       var matchQ = !q || name.indexOf(q) !== -1 || meta.indexOf(q) !== -1;
       var matchCat = !cat || tags.indexOf(cat) !== -1;
 
-      if (matchQ && matchCat) {
-        card.style.display = '';
-        matchCount++;
-      } else {
-        card.style.display = 'none';
-      }
+      card.classList.toggle('filtered-out', !matchQ || !matchCat);
+      if (matchQ && matchCat) matches.add(card.dataset.productId);
     });
+    rows.forEach(function (showPage) { showPage(0); });
 
     if (banner && bannerText) {
       if (q || cat) {
         var label = q ? ('từ khóa "' + query + '"') : ('danh mục "' + cat + '"');
-        bannerText.textContent = 'Đang lọc theo ' + label + ' · ' + matchCount + ' kết quả hiển thị';
+        bannerText.textContent = 'Đang lọc theo ' + label + ' · ' + matches.size + ' sản phẩm';
         banner.classList.add('is-visible');
       } else {
         banner.classList.remove('is-visible');
@@ -67,32 +114,13 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    setupRows();
     // Hydrate sneaker illustrations
-    document.querySelectorAll('[data-sneaker-slot]').forEach(function (slot) {
+    document.querySelectorAll('.home-hero-section [data-sneaker-slot]').forEach(function (slot) {
       slot.innerHTML = window.NewSports.renderSneakerMarkup('../images/');
     });
 
     updatePersonalizedSubtitle();
-
-    // Add to cart buttons on product cards
-    document.querySelectorAll('.product-card__add').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var card = btn.closest('.product-card');
-        if (!card) return;
-        window.NewSports.addToCart({
-          id: card.getAttribute('data-cart-id'),
-          productId: card.getAttribute('data-product-id'),
-          name: card.getAttribute('data-name'),
-          variant: card.getAttribute('data-variant'),
-          unitLabel: card.getAttribute('data-unit') || 'sản phẩm',
-          price: Number(card.getAttribute('data-price')),
-          qty: 1,
-          thumbType: card.getAttribute('data-thumb')
-        });
-      });
-    });
 
     // Apply URL query filters (?q=... or ?cat=...)
     var params = new URLSearchParams(window.location.search);
@@ -123,7 +151,7 @@
       });
     }
 
-    // Smooth scroll for "Khám phá ngay" & "Xem tất cả"
+    // Smooth scroll for "Khám phá ngay"
     document.querySelectorAll('[data-scroll-target]').forEach(function (el) {
       el.addEventListener('click', function (e) {
         e.preventDefault();

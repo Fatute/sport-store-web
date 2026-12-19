@@ -203,6 +203,7 @@
     var loginEl = document.querySelector('.header-login');
     if (loginEl && user && user.name) {
       loginEl.textContent = user.name;
+      loginEl.href = getAssetPrefix() + 'pages/profile.html';
       if (user.isAdmin) {
         var prefix = getAssetPrefix();
         loginEl.setAttribute('href', prefix + 'pages/admin/inventory.html');
@@ -219,7 +220,7 @@
         if (window.location.pathname.indexOf('home.html') !== -1 && typeof window.filterHomeProducts === 'function') {
           window.filterHomeProducts(q);
         } else {
-          window.location.href = prefix + 'pages/home.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');
+          window.location.href = prefix + 'pages/products.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');
         }
       });
     }
