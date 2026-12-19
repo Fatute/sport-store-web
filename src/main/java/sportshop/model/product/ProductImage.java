@@ -18,6 +18,14 @@ public class ProductImage implements Serializable {
     @JoinColumn(name = "variant_id")
     private ProductVariant variant;
 
+    public ProductVariant getVariant() {
+        return variant;
+    }
+
+    public void setVariant(ProductVariant variant) {
+        this.variant = variant;
+    }
+
     @Column(name = "image_url")
     private String imageUrl;
 
