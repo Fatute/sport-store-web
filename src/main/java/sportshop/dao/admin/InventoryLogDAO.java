@@ -1,20 +1,81 @@
 package sportshop.dao.admin;
 
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.EntityManager;
-import static sportshop.dao.DaoSupport.write;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
+import sportshop.model.admin.Admin;
 import sportshop.model.admin.InventoryLog;
+import sportshop.model.product.ProductVariant;
 import sportshop.util.DBUtil;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class InventoryLogDAO {
     public static void insert(InventoryLog log) {
-        write(em -> {
-            if (log.getCreatedAt() == null) log.setCreatedAt(new java.util.Date());
-            em.persist(log);
-            return null;
-        });
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            insert(em, log);
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    // TV05 dùng chung giao dịch đang mở khi điều chỉnh, xuất hoặc hoàn kho.
+    public static void insert(EntityManager em, InventoryLog log) {
+        if (log.getCreatedAt() == null) log.setCreatedAt(new java.util.Date());
+        em.persist(log);
+    }
+
+    public static ProductVariant findVariantForUpdate(EntityManager em, String variantId) {
+        return em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    public static Admin findAdminById(EntityManager em, String adminId) {
+        return em.find(Admin.class, adminId);
+    }
+
+    public static List<ProductVariant> findAllVariantsWithProduct() {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT v FROM ProductVariant v LEFT JOIN FETCH v.product "
+                    + "ORDER BY v.variantId", ProductVariant.class).getResultList();
+        }
+    }
+
+    public static Map<String, Long> getAllStockMap() {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            List<Object[]> rows = em.createQuery("SELECT l.variantId, SUM(l.quantityChange) "
+                    + "FROM InventoryLog l GROUP BY l.variantId", Object[].class).getResultList();
+            Map<String, Long> stock = new HashMap<>();
+            for (Object[] row : rows) {
+                stock.put((String) row[0], ((Number) row[1]).longValue());
+            }
+            return stock;
+        }
+    }
+
+    public static List<InventoryLog> findLogs(String variantId, String action, int page, int size) {
+        if (page < 1 || size < 1) throw new IllegalArgumentException("Trang và kích thước phải dương");
+        boolean byVariant = variantId != null && !variantId.isBlank();
+        boolean byAction = action != null && !action.isBlank() && !"ALL".equalsIgnoreCase(action);
+        String jpql = "SELECT l FROM InventoryLog l LEFT JOIN FETCH l.admin WHERE 1=1"
+                + (byVariant ? " AND l.variantId = :variantId" : "")
+                + (byAction ? " AND l.actionType = :action" : "")
+                + " ORDER BY l.createdAt DESC, l.logId DESC";
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            TypedQuery<InventoryLog> query = em.createQuery(jpql, InventoryLog.class);
+            if (byVariant) query.setParameter("variantId", variantId.trim());
+            if (byAction) query.setParameter("action", action.trim().toUpperCase(java.util.Locale.ROOT));
+            return query.setFirstResult(Math.multiplyExact(page - 1, size)).setMaxResults(size).getResultList();
+        }
     }
 
     public static InventoryLog findById(String logId) {
@@ -71,12 +132,14 @@ public class InventoryLogDAO {
 
     public static long getTotalQuantityChange(String variantId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            String qString = "SELECT COALESCE(SUM(i.quantityChange), 0) FROM InventoryLog i " //COALESCE tra ve 0 neu null
-                    + "WHERE i.variantId = :variantId";
-            TypedQuery<Long> q = em.createQuery(qString, Long.class);
-            q.setParameter("variantId", variantId);
-            return q.getSingleResult();
+            return getTotalQuantityChange(em, variantId);
         }
+    }
+
+    public static long getTotalQuantityChange(EntityManager em, String variantId) {
+        return em.createQuery("SELECT COALESCE(SUM(i.quantityChange), 0) FROM InventoryLog i "
+                + "WHERE i.variantId = :variantId", Long.class)
+                .setParameter("variantId", variantId).getSingleResult();
     }
 
     //Tong nhap kho

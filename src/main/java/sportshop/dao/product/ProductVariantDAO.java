@@ -4,7 +4,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import sportshop.model.product.ProductVariant;
 import sportshop.util.DBUtil;
-import static sportshop.dao.DaoSupport.exists;
 
 import java.util.List;
 
@@ -64,9 +63,12 @@ public class ProductVariantDAO {
                     .setParameter("variantId", variantId)
                     .getSingleResult();
             if (imageCount > 0
-                    || exists(em, "SELECT c.quantity FROM CartItem c WHERE c.id.variantId = :id", variantId)
-                    || exists(em, "SELECT o.orderItemId FROM OrderItem o WHERE o.variantId = :id", variantId)
-                    || exists(em, "SELECT i.logId FROM InventoryLog i WHERE i.variantId = :id", variantId)) {
+                    || !em.createQuery("SELECT c.quantity FROM CartItem c WHERE c.id.variantId = :id")
+                        .setParameter("id", variantId).setMaxResults(1).getResultList().isEmpty()
+                    || !em.createQuery("SELECT o.orderItemId FROM OrderItem o WHERE o.variantId = :id")
+                        .setParameter("id", variantId).setMaxResults(1).getResultList().isEmpty()
+                    || !em.createQuery("SELECT i.logId FROM InventoryLog i WHERE i.variantId = :id")
+                        .setParameter("id", variantId).setMaxResults(1).getResultList().isEmpty()) {
                 trans.rollback();
                 return false;
             }

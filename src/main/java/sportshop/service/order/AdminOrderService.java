@@ -1,5 +1,6 @@
 package sportshop.service.order;
 
+import sportshop.dao.order.OrderDAO;
 import sportshop.dto.order.OrderDetailResponse;
 import sportshop.dto.order.OrderStatusRequest;
 import sportshop.dto.order.OrderSummaryResponse;
@@ -18,14 +19,65 @@ public class AdminOrderService {
     }
 
     private Order getOrder(String orderId) {
-        // TODO: Kiểm tra mã đơn và lấy đơn kèm sản phẩm qua OrderDAO.findWithItems.
-        throw new UnsupportedOperationException("Chưa triển khai tìm đơn hàng");
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("Order ID cannot be null");
+        }
+        Order order = OrderDAO.findById(orderId);
+        if (order == null) {
+            throw new IllegalArgumentException("Order Not Found");
+        }
+        return order;
     }
 
     private void validateStatusChange(Order order, OrderStatusRequest request) {
-        // TODO: Kiểm tra bước chuyển, chặn thay đổi đơn COMPLETED hoặc CANCELLED.
-        // TODO: Yêu cầu confirmCod khi hoàn tất đơn COD.
-        throw new UnsupportedOperationException("Chưa triển khai kiểm tra chuyển trạng thái");
+        if (order == null || request == null) {
+            throw new IllegalArgumentException("Order or request object is null");
+        }
+
+        if (request.status().isBlank()) {
+            throw new IllegalArgumentException("Status or request object is blank");
+        }
+
+        String currentStatus = order.getStatus();
+        String newStatus = request.status();
+
+        if (currentStatus.equals(newStatus)) {
+            throw new  IllegalArgumentException("Status or request object is the same status");
+        }
+
+        if ("COMPLETED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            throw new  IllegalArgumentException("Khong duoc chuyen doi trang thai don hang nay");
+        }
+
+        switch (currentStatus) {
+            case "PENDING":
+                if (!"CONFIRMED".equals(newStatus) && !"CANCELLED".equals(newStatus)) {
+
+                    throw new IllegalStateException("Đơn hàng chỉ có thể xác nhận hoặc hủy");
+                }
+                break;
+
+            case "CONFIRMED":
+                if (!"SHIPPING".equals(newStatus)) {
+                    throw new IllegalStateException("Đơn hàng chỉ có thể chuyển sang giao hàng");
+                }
+                break;
+
+            case "SHIPPING":
+                if (!"COMPLETED".equals(newStatus)) {
+                    throw new IllegalStateException("Đơn hàng chỉ có thể chuyển sang hoàn thành");
+                }
+                break;
+
+            default:
+                throw new IllegalStateException("Trạng thái hiện tại không hợp lệ");
+        }
+
+        if ("COMPLETED".equals(newStatus) && !request.confirmCod()) {
+            throw new IllegalStateException(
+                    "Vui lòng xác nhận đã thu tiền COD"
+            );
+        }
     }
 
     public List<OrderSummaryResponse> list(String status) {
