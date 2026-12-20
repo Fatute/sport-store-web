@@ -1,14 +1,15 @@
 package sportshop.dao.order;
 
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.NoResultException;
 
+import sportshop.model.order.Order;
 import sportshop.model.order.Payment;
 import sportshop.util.DBUtil;
-import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
@@ -21,15 +22,67 @@ public class PaymentDAO {
     }
 
     public static void insert(Payment payment) {
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             applyStatus(payment, payment.getPaymentStatus());
             em.persist(payment);
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    // Khóa đơn trước thanh toán để tránh xác nhận và hủy cùng lúc.
+    public static Payment confirmCodAndCompleteOrder(String orderId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+
+            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+            if (order == null) {
+                throw new IllegalArgumentException("Không tìm thấy đơn hàng");
+            }
+            if (!"SHIPPING".equals(order.getStatus()) && !"COMPLETED".equals(order.getStatus())) {
+                throw new IllegalStateException("Đơn hàng chưa ở trạng thái được xác nhận thu tiền");
+            }
+
+            Payment payment = em.createQuery(
+                    "SELECT p FROM Payment p WHERE p.orderId = :orderId", Payment.class)
+                    .setParameter("orderId", orderId)
+                    .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                    .getSingleResultOrNull();
+
+            if (payment == null || !"COD".equals(payment.getPaymentMethod())) {
+                throw new IllegalStateException("Không tìm thấy thanh toán COD của đơn hàng");
+            }
+            if ("UNPAID".equals(payment.getPaymentStatus())) {
+                applyStatus(payment, "PAID");
+            } else if (!"PAID".equals(payment.getPaymentStatus())) {
+                throw new IllegalStateException("Trạng thái thanh toán không hợp lệ");
+            }
+
+            order.setStatus("COMPLETED");
+            trans.commit();
+            return payment;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static void update(Payment payment) {
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Payment current = em.find(Payment.class, payment.getPaymentId(), LockModeType.PESSIMISTIC_WRITE);
             if (current == null || !current.getOrderId().equals(payment.getOrderId()))
                 throw new IllegalArgumentException("Unknown payment or order mismatch");
@@ -38,14 +91,21 @@ public class PaymentDAO {
             if (current.getPaidAt() == null && "PAID".equals(payment.getPaymentStatus()))
                 current.setPaidAt(payment.getPaidAt());
             applyStatus(current, payment.getPaymentStatus());
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static Payment findByTransactionCode(String transactionCode) {
         if (transactionCode == null || transactionCode.isBlank()) return null;
-        return read(em -> em.createQuery("SELECT p FROM Payment p WHERE p.transactionCode = :code", Payment.class)
-                .setParameter("code", transactionCode.trim()).getSingleResultOrNull());
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT p FROM Payment p WHERE p.transactionCode = :code", Payment.class)
+                    .setParameter("code", transactionCode.trim()).getSingleResultOrNull();
+        }
     }
 
     public static Payment findById(String paymentId) {
@@ -111,11 +171,23 @@ public class PaymentDAO {
 
     public static boolean updateStatus(String paymentId, String status) {
         if (paymentId == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Payment current = em.find(Payment.class, paymentId, LockModeType.PESSIMISTIC_WRITE);
-            if (current == null) return false;
+            if (current == null) {
+                trans.rollback();
+                return false;
+            }
             applyStatus(current, status);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 }

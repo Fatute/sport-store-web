@@ -21,13 +21,9 @@ import java.util.*;
 public class CheckoutService {
 
     private final PaymentService paymentService;
-    private final AddressDAO addressDAO;
-    private final CartDAO cartDAO;
 
     public CheckoutService(PaymentService paymentService) {
         this.paymentService = paymentService;
-        this.addressDAO = new AddressDAO();
-        this.cartDAO = new CartDAO();
     }
 
     private void validateRequest(CheckoutRequest request) {

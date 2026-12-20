@@ -1,4 +1,4 @@
 package sportshop.dto.order;
 
-public record CancelOrderRequest() {
+public record CancelOrderRequest(String orderId) {
 }

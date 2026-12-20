@@ -62,6 +62,9 @@ public class ProductVariant implements Serializable {
         return variantId;
     }
 
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
+
     public void setVariantId(String variantId) {
         this.variantId = variantId;
     }

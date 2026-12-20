@@ -238,7 +238,7 @@ public class InventoryService {
         log.setActionType(actionType);
         log.setQuantityChange(quantityChange);
         log.setNote(note);
-        log.setCreatedAt(LocalDateTime.now(VN_ZONE));
+        log.setCreatedAt(new java.util.Date());
         return log;
     }
 
@@ -263,7 +263,7 @@ public class InventoryService {
                 log.getActionType(),
                 log.getQuantityChange(),
                 log.getNote(),
-                log.getCreatedAt(),
+                log.getCreatedAt() == null ? null : LocalDateTime.ofInstant(log.getCreatedAt().toInstant(), VN_ZONE),
                 adminId
         );
     }

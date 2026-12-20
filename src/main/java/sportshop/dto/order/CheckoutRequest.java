@@ -1,4 +1,11 @@
 package sportshop.dto.order;
 
-public class CheckoutRequest {
+import java.util.List;
+
+public record CheckoutRequest(String addressId,
+                              List<String> selectedVariantIds,
+                              String paymentMethod,
+                              String couponCode,
+                              String note) {
+
 }
