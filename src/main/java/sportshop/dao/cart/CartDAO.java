@@ -11,6 +11,10 @@ import sportshop.model.product.ProductVariant;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import sportshop.model.customer.Customer;
 
 public class CartDAO {
     private static void validate(CartItem item) {
@@ -81,13 +85,37 @@ public class CartDAO {
         }
     }
 
-    public static Cart findByCustomerId(String CustomerId) {
+    public static Cart findByCustomerId(String customerId) {
+        return readCart(customerId, cart -> cart);
+    }
+
+    // Đọc cả sản phẩm và ảnh khi các quan hệ LAZY vẫn còn truy cập được.
+    public static <T> T readCart(String customerId, Function<Cart, T> read) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return read.apply(findByCustomerId(em, customerId));
+        }
+    }
+
+    // Chỉ tạo giỏ mới khi thêm sản phẩm lần đầu.
+    public static <T> T changeCart(String customerId, String variantId, boolean create,
+                                   BiFunction<Cart, ProductVariant, T> change) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
         try {
-            TypedQuery<Cart> query = em.createQuery("SELECT c FROM Cart c WHERE c.customer.userId = :customerId", Cart.class);
-            query.setParameter("customerId",CustomerId);
-            List<Cart> result = query.getResultList();
-            return result.isEmpty() ? null : result.get(0);
+            trans.begin();
+            Cart cart = findByCustomerId(em, customerId);
+            if (cart == null && create) {
+                cart = new Cart(UUID.randomUUID().toString());
+                cart.setCustomer(em.getReference(Customer.class, customerId));
+                em.persist(cart);
+            }
+            ProductVariant variant = variantId == null ? null : em.find(ProductVariant.class, variantId);
+            T result = change.apply(cart, variant);
+            trans.commit();
+            return result;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -235,7 +263,7 @@ public class CartDAO {
             return List.of();
         }
         return em.createQuery(
-                        "SELECT ci FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.variantId IN :ids",
+                        "SELECT ci FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.id.variantId IN :ids",
                         CartItem.class)
                 .setParameter("cartId", cartId)
                 .setParameter("ids", variantIds)
@@ -248,7 +276,7 @@ public class CartDAO {
             return 0;
         }
         return em.createQuery(
-                        "DELETE FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.variantId IN :ids")
+                        "DELETE FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.id.variantId IN :ids")
                 .setParameter("cartId", cartId)
                 .setParameter("ids", variantIds)
                 .executeUpdate();

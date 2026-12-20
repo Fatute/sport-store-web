@@ -1,21 +1,17 @@
 package sportshop.service.cart;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import sportshop.dao.cart.CartDAO;
 import sportshop.dto.cart.CartItemResponse;
 import sportshop.dto.cart.CartResponse;
 import sportshop.model.cart.Cart;
 import sportshop.model.cart.CartItem;
-import sportshop.model.customer.Customer;
+import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.model.product.ProductVariant;
-import sportshop.util.DBUtil;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 public class CartService {
 
@@ -41,16 +37,7 @@ public class CartService {
 
     public CartResponse getCart(String customerId) {
         requireCustomerId(customerId);
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            Cart cart = CartDAO.findByCustomerId(em, customerId);
-            if (cart == null) {
-                return new CartResponse(null, List.of(), 0, BigDecimal.ZERO);
-            }
-            return buildResponse(em, cart);
-        } finally {
-            em.close();
-        }
+        return CartDAO.readCart(customerId, this::buildResponse);
     }
 
     public CartResponse addToCart(String customerId, String variantId, int quantity) {
@@ -60,18 +47,7 @@ public class CartService {
             throw new IllegalArgumentException("Thiếu variantId");
         }
 
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Cart cart = CartDAO.findByCustomerId(em, customerId);
-            if (cart == null) {
-                cart = new Cart(UUID.randomUUID().toString());
-                cart.setCustomer(em.getReference(Customer.class, customerId));
-                em.persist(cart);
-            }
-
-            ProductVariant variant = em.find(ProductVariant.class, variantId);
+        return CartDAO.changeCart(customerId, variantId, true, (cart, variant) -> {
             if (variant == null) {
                 throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
             }
@@ -81,7 +57,7 @@ public class CartService {
 
             CartItem existing = findItem(cart, variantId);
             int nextQty = (existing != null ? existing.getQuantity() : 0) + quantity;
-            if (nextQty > resolveStock(em, variant)) {
+            if (nextQty > resolveStock(variant)) {
                 throw new OutOfStockException("Số lượng vượt tồn kho");
             }
 
@@ -94,17 +70,8 @@ public class CartService {
                 cart.addItem(item);
             }
 
-            em.merge(cart);
-            em.flush();
-            CartResponse res = buildResponse(em, cart);
-            trans.commit();
-            return res;
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
+            return buildResponse(cart);
+        });
     }
 
     public CartResponse updateQuantity(String customerId, String variantId, int quantity) {
@@ -114,11 +81,7 @@ public class CartService {
             throw new IllegalArgumentException("Thiếu variantId");
         }
 
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Cart cart = CartDAO.findByCustomerId(em, customerId);
+        return CartDAO.changeCart(customerId, variantId, false, (cart, variant) -> {
             if (cart == null) {
                 throw new NotFoundException("Không tìm thấy giỏ hàng");
             }
@@ -128,26 +91,16 @@ public class CartService {
                 throw new NotFoundException("Biến thể không có trong giỏ hàng");
             }
 
-            ProductVariant variant = em.find(ProductVariant.class, variantId);
             if (variant == null) {
                 throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
             }
-            if (quantity > resolveStock(em, variant)) {
+            if (quantity > resolveStock(variant)) {
                 throw new OutOfStockException("Số lượng vượt tồn kho");
             }
 
             target.setQuantity(quantity);
-            em.merge(cart);
-            em.flush();
-            CartResponse res = buildResponse(em, cart);
-            trans.commit();
-            return res;
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
+            return buildResponse(cart);
+        });
     }
 
     public CartResponse removeFromCart(String customerId, String variantId) {
@@ -156,67 +109,42 @@ public class CartService {
             throw new IllegalArgumentException("Thiếu variantId");
         }
 
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Cart cart = CartDAO.findByCustomerId(em, customerId);
+        return CartDAO.changeCart(customerId, null, false, (cart, variant) -> {
             if (cart == null) {
-                trans.commit();
                 return new CartResponse(null, List.of(), 0, BigDecimal.ZERO);
             }
             if (cart.getCartItems() != null) {
                 cart.getCartItems().removeIf(ci -> variantId.equals(ci.getVariantId()));
             }
-            em.merge(cart);
-            em.flush();
-            CartResponse res = buildResponse(em, cart);
-            trans.commit();
-            return res;
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
+            return buildResponse(cart);
+        });
     }
 
-    // Hàm nội bộ cho TV04: không tự commit hoặc đóng em.
-    public List<CartItem> loadSelected(EntityManager em, String customerId, List<String> ids) {
+    public List<CartItem> loadSelected(String customerId, List<String> ids) {
         requireCustomerId(customerId);
-        if (em == null || ids == null || ids.isEmpty()) {
-            return List.of();
-        }
-        Cart cart = CartDAO.findByCustomerId(em, customerId);
-        if (cart == null) {
-            return List.of();
-        }
-        List<String> distinctIds = ids.stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .distinct()
-                .toList();
-        return CartDAO.findItemsLocked(em, cart.getCartId(), distinctIds);
+        if (ids == null || ids.isEmpty()) return List.of();
+        List<String> selected = cleanIds(ids);
+        return CartDAO.readCart(customerId, cart -> {
+            if (cart == null) return List.of();
+            return cart.getCartItems().stream()
+                    .filter(item -> selected.contains(item.getVariantId())).toList();
+        });
     }
 
-    // Hàm nội bộ cho TV04: không tự commit hoặc đóng em.
-    public int removeSelected(EntityManager em, String customerId, List<String> ids) {
+    public int removeSelected(String customerId, List<String> ids) {
         requireCustomerId(customerId);
-        if (em == null || ids == null || ids.isEmpty()) {
-            return 0;
-        }
-        Cart cart = CartDAO.findByCustomerId(em, customerId);
-        if (cart == null) {
-            return 0;
-        }
-        List<String> distinctIds = ids.stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .distinct()
-                .toList();
-        return CartDAO.deleteItems(em, cart.getCartId(), distinctIds);
+        if (ids == null || ids.isEmpty()) return 0;
+        List<String> selected = cleanIds(ids);
+        return CartDAO.changeCart(customerId, null, false, (cart, variant) -> {
+            if (cart == null) return 0;
+            int before = cart.getCartItems().size();
+            cart.getCartItems().removeIf(item -> selected.contains(item.getVariantId()));
+            return before - cart.getCartItems().size();
+        });
+    }
+
+    private List<String> cleanIds(List<String> ids) {
+        return ids.stream().filter(Objects::nonNull).map(String::trim).distinct().toList();
     }
 
     private CartItem findItem(Cart cart, String variantId) {
@@ -229,7 +157,8 @@ public class CartService {
         return null;
     }
 
-    private CartResponse buildResponse(EntityManager em, Cart cart) {
+    private CartResponse buildResponse(Cart cart) {
+        if (cart == null) return new CartResponse(null, List.of(), 0, BigDecimal.ZERO);
         List<CartItemResponse> items = new ArrayList<>();
         int totalUnits = 0;
         BigDecimal subtotal = BigDecimal.ZERO;
@@ -248,7 +177,7 @@ public class CartService {
                 BigDecimal unitPrice = (v != null) ? BigDecimal.valueOf(v.getPrice()) : BigDecimal.ZERO;
                 int qty = ci.getQuantity();
                 BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(qty));
-                long stock = (v != null) ? resolveStock(em, v) : 0L;
+                long stock = (v != null) ? resolveStock(v) : 0L;
 
                 items.add(new CartItemResponse(
                         ci.getVariantId(), productId, name, size, color, imageUrl,
@@ -261,8 +190,7 @@ public class CartService {
         return new CartResponse(cart.getCartId(), items, totalUnits, subtotal);
     }
 
-    private long resolveStock(EntityManager em, ProductVariant v) {
-        // TODO: nối với nguồn tồn kho của TV05
-        return 0L;
+    private long resolveStock(ProductVariant v) {
+        return InventoryLogDAO.getTotalQuantityChange(v.getVariantId());
     }
 }

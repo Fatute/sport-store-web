@@ -6,7 +6,12 @@ import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.NoResultException;
 
+import sportshop.dao.admin.InventoryLogDAO;
+import sportshop.model.admin.InventoryLog;
+import sportshop.model.cart.CartItem;
+import sportshop.model.cart.CartItemId;
 import sportshop.model.order.Order;
+import sportshop.model.order.Payment;
 import sportshop.util.DBUtil;
 
 import java.util.List;
@@ -28,6 +33,37 @@ public class OrderDAO {
             throw new RuntimeException(
                     "Lỗi khi thêm Order: " + e.getMessage(), e
             );
+        } finally {
+            em.close();
+        }
+    }
+
+    // Lưu đơn, trừ kho, tạo COD và xóa các dòng đã mua trong cùng giao dịch.
+    public static void placeOrder(Order order, Payment payment, String cartId, List<InventoryLog> logs) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            em.persist(order);
+            em.persist(payment);
+            for (InventoryLog log : logs) {
+                String variantId = log.getVariantId();
+                CartItemId id = new CartItemId(cartId, variantId);
+                CartItem item = em.find(CartItem.class, id, LockModeType.PESSIMISTIC_WRITE);
+                if (item == null || item.getQuantity() != -log.getQuantityChange()) {
+                    throw new IllegalStateException("Giỏ hàng đã thay đổi");
+                }
+                if (InventoryLogDAO.findVariantForUpdate(em, variantId) == null
+                        || InventoryLogDAO.getTotalQuantityChange(em, variantId) < item.getQuantity()) {
+                    throw new IllegalStateException("Số lượng tồn kho không đủ");
+                }
+                InventoryLogDAO.insert(em, log);
+                item.getCart().getCartItems().remove(item);
+            }
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
         } finally {
             em.close();
         }
@@ -182,6 +218,10 @@ public class OrderDAO {
     }
 
     public static boolean updateStatus(String orderId, String status) {
+        return updateStatus(orderId, status, List.of());
+    }
+
+    private static boolean updateStatus(String orderId, String status, List<InventoryLog> refunds) {
         if (orderId == null || status == null) return false;
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -204,6 +244,9 @@ public class OrderDAO {
                 return false;
             }
             order.setStatus(status);
+            for (InventoryLog refund : refunds) {
+                InventoryLogDAO.insert(em, refund);
+            }
             trans.commit();
             return true;
         } catch (RuntimeException e) {
@@ -212,6 +255,10 @@ public class OrderDAO {
         } finally {
             em.close();
         }
+    }
+
+    public static boolean cancelOrder(String orderId, List<InventoryLog> refunds) {
+        return updateStatus(orderId, "CANCELLED", refunds);
     }
 
     public static boolean cancelOrder(String orderId) {
