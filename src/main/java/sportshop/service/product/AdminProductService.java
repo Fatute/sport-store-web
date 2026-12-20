@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 
@@ -28,22 +29,14 @@ import static sportshop.service.product.ProductService.normalizeRequired;
 import static sportshop.service.product.ProductService.trimToNull;
 
 public class AdminProductService {
-    private final ProductService productService;
-
-    public AdminProductService() {
-        this(new ProductService());
-    }
-
-    public AdminProductService(ProductService productService) {
-        this.productService = productService;
-    }
+    private final ProductService productService = new ProductService();
 
     public PageResponse<ProductDetailResponse> list(ProductQuery query) {
         return productService.listProductDetails(query, false);
     }
 
     public ProductDetailResponse get(String productId) {
-        String id = normalizeRequired(productId, "INVALID_PRODUCT_ID", "Mã sản phẩm không hợp lệ");
+        String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return productService.buildProductDetail(em, id, false);
         }
@@ -52,7 +45,7 @@ public class AdminProductService {
     public ProductDetailResponse create(ProductRequest input) {
         validateBasicInput(input);
         if (input.variants() == null || input.variants().isEmpty()) {
-            throw ProductServiceException.badRequest("VARIANTS_REQUIRED", "Sản phẩm cần ít nhất 1 biến thể");
+            throw new IllegalArgumentException("Sản phẩm cần ít nhất 1 biến thể");
         }
         validateVariantsInput(input.variants());
         validateImagesInput(input.images());
@@ -119,11 +112,11 @@ public class AdminProductService {
     }
 
     public ProductDetailResponse update(String productId, ProductRequest input) {
-        String id = normalizeRequired(productId, "INVALID_PRODUCT_ID", "Mã sản phẩm không hợp lệ");
+        String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
         validateBasicInput(input);
         if (input.variants() != null) {
             if (input.variants().isEmpty()) {
-                throw ProductServiceException.badRequest("VARIANTS_REQUIRED", "Sản phẩm cần ít nhất 1 biến thể");
+                throw new IllegalArgumentException("Sản phẩm cần ít nhất 1 biến thể");
             }
             validateVariantsInput(input.variants());
         }
@@ -137,7 +130,7 @@ public class AdminProductService {
             try {
                 Product product = em.find(Product.class, id);
                 if (product == null) {
-                    throw ProductServiceException.notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm: " + id);
+                    throw new NoSuchElementException("Không tìm thấy sản phẩm: " + id);
                 }
 
                 Category category = requireCategory(em, input.categoryId());
@@ -184,8 +177,7 @@ public class AdminProductService {
                             activeBySku.put(sku.toLowerCase(Locale.ROOT), existing);
                         } else {
                             if (requestedId != null) {
-                                throw ProductServiceException.badRequest("INVALID_VARIANT_ID",
-                                        "Biến thể không thuộc sản phẩm: " + requestedId);
+                                throw new IllegalArgumentException("Biến thể không thuộc sản phẩm: " + requestedId);
                             }
                             ensureSkuAvailable(em, sku, null);
                             ProductVariant created = new ProductVariant();
@@ -210,7 +202,7 @@ public class AdminProductService {
                             String evPair = ev.getColor().trim().toLowerCase(Locale.ROOT) + "|"
                                     + ev.getSize().trim().toLowerCase(Locale.ROOT);
                             if (requestedPairs.contains(evPair)) {
-                                throw ProductServiceException.conflict("DUPLICATE_VARIANT_PAIR",
+                                throw new IllegalStateException(
                                         "Cặp màu–size trùng với biến thể cũ đã có lịch sử: "
                                                 + ev.getColor() + " / " + ev.getSize());
                             }
@@ -276,14 +268,14 @@ public class AdminProductService {
     }
 
     public ProductDetailResponse setActive(String productId, boolean active) {
-        String id = normalizeRequired(productId, "INVALID_PRODUCT_ID", "Mã sản phẩm không hợp lệ");
+        String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             EntityTransaction tx = em.getTransaction();
             tx.begin();
             try {
                 Product product = em.find(Product.class, id);
                 if (product == null) {
-                    throw ProductServiceException.notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm: " + id);
+                    throw new NoSuchElementException("Không tìm thấy sản phẩm: " + id);
                 }
                 product.setActive(active);
                 em.flush();
@@ -301,14 +293,14 @@ public class AdminProductService {
 
     private static void validateBasicInput(ProductRequest input) {
         if (input == null) {
-            throw ProductServiceException.badRequest("INVALID_INPUT", "Dữ liệu sản phẩm không được rỗng");
+            throw new IllegalArgumentException("Dữ liệu sản phẩm không được rỗng");
         }
-        normalizeRequired(input.productName(), "PRODUCT_NAME_REQUIRED", "Tên sản phẩm không được rỗng");
+        normalizeRequired(input.productName(), "Tên sản phẩm không được rỗng");
         if (input.basePrice() == null || input.basePrice().compareTo(BigDecimal.ZERO) < 0) {
-            throw ProductServiceException.badRequest("INVALID_BASE_PRICE", "Giá cơ bản phải lớn hơn hoặc bằng 0");
+            throw new IllegalArgumentException("Giá cơ bản phải lớn hơn hoặc bằng 0");
         }
-        normalizeRequired(input.categoryId(), "CATEGORY_REQUIRED", "Danh mục không được rỗng");
-        normalizeRequired(input.brandId(), "BRAND_REQUIRED", "Thương hiệu không được rỗng");
+        normalizeRequired(input.categoryId(), "Danh mục không được rỗng");
+        normalizeRequired(input.brandId(), "Thương hiệu không được rỗng");
     }
 
     private static void validateVariantsInput(List<VariantRequest> variants) {
@@ -316,21 +308,20 @@ public class AdminProductService {
         Set<String> seenColorSize = new HashSet<>();
         for (VariantRequest v : variants) {
             if (v == null) {
-                throw ProductServiceException.badRequest("INVALID_VARIANT", "Dữ liệu biến thể không hợp lệ");
+                throw new IllegalArgumentException("Dữ liệu biến thể không hợp lệ");
             }
-            String sku = normalizeRequired(v.sku(), "SKU_REQUIRED", "SKU không được rỗng");
-            String size = normalizeRequired(v.size(), "SIZE_REQUIRED", "Size không được rỗng");
-            String color = normalizeRequired(v.color(), "COLOR_REQUIRED", "Màu sắc không được rỗng");
+            String sku = normalizeRequired(v.sku(), "SKU không được rỗng");
+            String size = normalizeRequired(v.size(), "Size không được rỗng");
+            String color = normalizeRequired(v.color(), "Màu sắc không được rỗng");
             if (v.price() == null || v.price().compareTo(BigDecimal.ZERO) < 0) {
-                throw ProductServiceException.badRequest("INVALID_VARIANT_PRICE", "Giá biến thể phải lớn hơn hoặc bằng 0");
+                throw new IllegalArgumentException("Giá biến thể phải lớn hơn hoặc bằng 0");
             }
             if (!seenSkus.add(sku.toLowerCase(Locale.ROOT))) {
-                throw ProductServiceException.conflict("DUPLICATE_SKU", "SKU bị trùng trong danh sách: " + sku);
+                throw new IllegalStateException("SKU bị trùng trong danh sách: " + sku);
             }
             String pairKey = color.toLowerCase(Locale.ROOT) + "|" + size.toLowerCase(Locale.ROOT);
             if (!seenColorSize.add(pairKey)) {
-                throw ProductServiceException.conflict("DUPLICATE_VARIANT_PAIR",
-                        "Cặp màu–size bị trùng: " + color + " / " + size);
+                throw new IllegalStateException("Cặp màu–size bị trùng: " + color + " / " + size);
             }
         }
     }
@@ -342,39 +333,38 @@ public class AdminProductService {
         int thumbnailCount = 0;
         for (ProductImageRequest img : images) {
             if (img == null) {
-                throw ProductServiceException.badRequest("INVALID_IMAGE", "Dữ liệu ảnh không hợp lệ");
+                throw new IllegalArgumentException("Dữ liệu ảnh không hợp lệ");
             }
-            String url = normalizeRequired(img.imageUrl(), "IMAGE_URL_REQUIRED", "Đường dẫn ảnh không được rỗng");
+            String url = normalizeRequired(img.imageUrl(), "Đường dẫn ảnh không được rỗng");
             if (url.toLowerCase(Locale.ROOT).startsWith("blob:")) {
-                throw ProductServiceException.badRequest("INVALID_IMAGE_URL",
-                        "Không chấp nhận đường dẫn blob tạm của trình duyệt");
+                throw new IllegalArgumentException("Không chấp nhận đường dẫn blob tạm của trình duyệt");
             }
             if (img.thumbnail()) {
                 thumbnailCount++;
             }
         }
         if (thumbnailCount == 0) {
-            throw ProductServiceException.badRequest("THUMBNAIL_REQUIRED", "Cần chọn đúng 1 ảnh đại diện");
+            throw new IllegalArgumentException("Cần chọn đúng 1 ảnh đại diện");
         }
         if (thumbnailCount > 1) {
-            throw ProductServiceException.badRequest("MULTIPLE_THUMBNAILS", "Chỉ được chọn 1 ảnh đại diện");
+            throw new IllegalArgumentException("Chỉ được chọn 1 ảnh đại diện");
         }
     }
 
     private static Category requireCategory(EntityManager em, String categoryId) {
-        String id = normalizeRequired(categoryId, "CATEGORY_REQUIRED", "Danh mục không được rỗng");
+        String id = normalizeRequired(categoryId, "Danh mục không được rỗng");
         Category category = em.find(Category.class, id);
         if (category == null) {
-            throw ProductServiceException.notFound("CATEGORY_NOT_FOUND", "Không tìm thấy danh mục: " + id);
+            throw new NoSuchElementException("Không tìm thấy danh mục: " + id);
         }
         return category;
     }
 
     private static Brand requireBrand(EntityManager em, String brandId) {
-        String id = normalizeRequired(brandId, "BRAND_REQUIRED", "Thương hiệu không được rỗng");
+        String id = normalizeRequired(brandId, "Thương hiệu không được rỗng");
         Brand brand = em.find(Brand.class, id);
         if (brand == null) {
-            throw ProductServiceException.notFound("BRAND_NOT_FOUND", "Không tìm thấy thương hiệu: " + id);
+            throw new NoSuchElementException("Không tìm thấy thương hiệu: " + id);
         }
         return brand;
     }
@@ -387,7 +377,7 @@ public class AdminProductService {
                 .getResultList();
         for (String existingId : matches) {
             if (excludeVariantId == null || !existingId.equals(excludeVariantId)) {
-                throw ProductServiceException.conflict("SKU_EXISTS", "SKU đã tồn tại: " + sku);
+                throw new IllegalStateException("SKU đã tồn tại: " + sku);
             }
         }
     }
@@ -400,8 +390,7 @@ public class AdminProductService {
         }
         ProductVariant v = bySku.get(sku.toLowerCase(Locale.ROOT));
         if (v == null) {
-            throw ProductServiceException.badRequest("INVALID_IMAGE_SKU",
-                    "Ảnh tham chiếu SKU không thuộc sản phẩm: " + sku);
+            throw new IllegalArgumentException("Ảnh tham chiếu SKU không thuộc sản phẩm: " + sku);
         }
         return v;
     }

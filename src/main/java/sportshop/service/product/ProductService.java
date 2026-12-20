@@ -26,21 +26,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 public class ProductService {
     public static final int DEFAULT_PAGE = 1;
     public static final int DEFAULT_SIZE = 12;
-    public static final int MAX_SIZE = 100;
 
-    private final InventoryService inventoryService;
-
-    public ProductService() {
-        this(new InventoryService());
-    }
-
-    public ProductService(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
-    }
+    private final InventoryService inventoryService = new InventoryService();
 
     public PageResponse<ProductCardResponse> listProducts(ProductQuery query) {
         int page = normalizePage(query);
@@ -109,14 +101,14 @@ public class ProductService {
     }
 
     public ProductDetailResponse getProductDetail(String productId) {
-        String id = normalizeRequired(productId, "INVALID_PRODUCT_ID", "Mã sản phẩm không hợp lệ");
+        String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return buildProductDetail(em, id, true);
         }
     }
 
     public VariantResponse getVariant(String variantId) {
-        String id = normalizeRequired(variantId, "INVALID_VARIANT_ID", "Mã biến thể không hợp lệ");
+        String id = normalizeRequired(variantId, "Mã biến thể không hợp lệ");
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             List<ProductVariant> list = em.createQuery(
                             "SELECT v FROM ProductVariant v " +
@@ -125,7 +117,7 @@ public class ProductService {
                     .setParameter("id", id)
                     .getResultList();
             if (list.isEmpty()) {
-                throw ProductServiceException.notFound("VARIANT_NOT_FOUND", "Không tìm thấy biến thể: " + id);
+                throw new NoSuchElementException("Không tìm thấy biến thể: " + id);
             }
             ProductVariant v = list.get(0);
             Product p = v.getProduct();
@@ -155,7 +147,7 @@ public class ProductService {
                     v.getColor(),
                     toMoney(v.getPrice()),
                     active,
-                    resolveStock(v.getVariantId()),
+                    inventoryService.getStock(v.getVariantId()),
                     imageUrl
             );
         }
@@ -171,12 +163,12 @@ public class ProductService {
                 .getResultList();
 
         if (list.isEmpty()) {
-            throw ProductServiceException.notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm: " + productId);
+            throw new NoSuchElementException("Không tìm thấy sản phẩm: " + productId);
         }
 
         Product p = list.get(0);
         if (activeOnly && !p.isActive()) {
-            throw ProductServiceException.notFound("PRODUCT_NOT_FOUND", "Sản phẩm đã ngừng bán: " + productId);
+            throw new NoSuchElementException("Sản phẩm đã ngừng bán: " + productId);
         }
 
         List<ProductVariant> variants = em.createQuery(
@@ -230,7 +222,7 @@ public class ProductService {
                     v.getColor(),
                     toMoney(v.getPrice()),
                     p.isActive(),
-                    resolveStock(v.getVariantId()),
+                    inventoryService.getStock(v.getVariantId()),
                     imageUrl
             ));
         }
@@ -248,24 +240,17 @@ public class ProductService {
         );
     }
 
-    protected long resolveStock(String variantId) {
-        if (variantId == null || variantId.isBlank()) {
-            return 0L;
-        }
-        return inventoryService.getStock(variantId);
-    }
-
     private FilterSpec buildFilter(ProductQuery query, boolean activeOnly) {
         BigDecimal minPrice = query != null ? query.minPrice() : null;
         BigDecimal maxPrice = query != null ? query.maxPrice() : null;
         if (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) < 0) {
-            throw ProductServiceException.badRequest("INVALID_PRICE", "Giá tối thiểu không được âm");
+            throw new IllegalArgumentException("Giá tối thiểu không được âm");
         }
         if (maxPrice != null && maxPrice.compareTo(BigDecimal.ZERO) < 0) {
-            throw ProductServiceException.badRequest("INVALID_PRICE", "Giá tối đa không được âm");
+            throw new IllegalArgumentException("Giá tối đa không được âm");
         }
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
-            throw ProductServiceException.badRequest("INVALID_PRICE_RANGE", "Giá tối thiểu không được lớn hơn giá tối đa");
+            throw new IllegalArgumentException("Giá tối thiểu không được lớn hơn giá tối đa");
         }
 
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
@@ -278,7 +263,7 @@ public class ProductService {
         if (query != null) {
             String keyword = trimToNull(query.keyword());
             if (keyword != null) {
-                where.append(" AND (LOWER(p.productName) LIKE :keyword OR LOWER(p.productId) LIKE :keyword)");
+                where.append(" AND LOWER(p.productName) LIKE :keyword");
                 params.put("keyword", "%" + keyword.toLowerCase(Locale.ROOT) + "%");
             }
 
@@ -420,16 +405,13 @@ public class ProductService {
     }
 
     static int normalizeSize(ProductQuery query) {
-        if (query == null || query.size() <= 0) {
-            return DEFAULT_SIZE;
-        }
-        return Math.min(query.size(), MAX_SIZE);
+        return (query == null || query.size() <= 0) ? DEFAULT_SIZE : query.size();
     }
 
-    static String normalizeRequired(String value, String code, String message) {
+    static String normalizeRequired(String value, String message) {
         String trimmed = trimToNull(value);
         if (trimmed == null) {
-            throw ProductServiceException.badRequest(code, message);
+            throw new IllegalArgumentException(message);
         }
         return trimmed;
     }

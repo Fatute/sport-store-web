@@ -8,7 +8,6 @@ import sportshop.model.product.Brand;
 import sportshop.model.product.Category;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 public class CatalogService {
@@ -24,7 +23,6 @@ public class CatalogService {
                     c.getSlug()
             ));
         }
-        result.sort(Comparator.comparing(CategoryResponse::categoryId, Comparator.nullsLast(String::compareTo)));
         return result;
     }
 
@@ -38,7 +36,6 @@ public class CatalogService {
                     b.getLogoUrl()
             ));
         }
-        result.sort(Comparator.comparing(BrandResponse::brandId, Comparator.nullsLast(String::compareTo)));
         return result;
     }
 }
