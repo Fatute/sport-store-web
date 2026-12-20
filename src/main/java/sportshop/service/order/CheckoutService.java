@@ -57,7 +57,7 @@ public class CheckoutService {
             throw new IllegalArgumentException("Du lieu khong hop le!");
         }
 
-        if (address.getCustomerId() == null) {
+        if (customerId == null || !customerId.equals(address.getCustomerId())) {
             throw new IllegalArgumentException("Du lieu khong hop le!");
         }
 
@@ -65,13 +65,9 @@ public class CheckoutService {
     }
 
     private Cart getCart(String customerId) {
-        Cart cart = CartDAO.findById(customerId);
+        Cart cart = CartDAO.findByCustomerId(customerId);
 
         if (cart == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
-        }
-
-        if (cart.getCartItems() == null || cart.getCartItems().isEmpty()) {
             throw new IllegalArgumentException("Du lieu khong hop le!");
         }
 
@@ -232,25 +228,20 @@ public class CheckoutService {
         return order;
     }
 
-    private void exportStock(Order order) {
+    private List<InventoryLog> buildStockLogs(Order order) {
+        List<InventoryLog> logs = new ArrayList<>();
         for (OrderItem item : order.getOrderItems()) {
 
-            InventoryLog log= new InventoryLog(
+            InventoryLog log = new InventoryLog(
                     UUID.randomUUID().toString(),
                     item.getVariantId(),
                     "EXPORT",
                     - item.getQuantity(),
                     order.getOrderId());
 
-            InventoryLogDAO.insert(log);
+            logs.add(log);
         }
-    }
-
-    private void removePurchaseItems(Cart cart, List<CartItem> items) {
-        for (CartItem item : items) {
-
-            CartDAO.removeItem(cart.getCartId(), item);
-        }
+        return logs;
     }
 
     public CheckoutResponse preview(String customerId, CheckoutRequest request) {
@@ -308,12 +299,8 @@ public class CheckoutService {
 
         Order order = createOrder(address, items, variants, coupon, total, request.note());
 
-        OrderDAO.insert(order);
-        exportStock(order);
-
-        paymentService.createCod(order);
-
-        removePurchaseItems(cart, items);
+        Payment payment = paymentService.buildCod(order);
+        OrderDAO.placeOrder(order, payment, cart.getCartId(), buildStockLogs(order));
 
         return new CheckoutResponse(order.getOrderId(), subtotal, shipping, discount, total);
     }

@@ -12,6 +12,7 @@ import sportshop.util.DBUtil;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiFunction;
 
 public class InventoryLogDAO {
     public static void insert(InventoryLog log) {
@@ -21,6 +22,33 @@ public class InventoryLogDAO {
             trans.begin();
             insert(em, log);
             trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    // Khóa biến thể trước khi đọc tồn và ghi thay đổi.
+    public static <T> T adjustStock(String adminId, InventoryLog log,
+                                    BiFunction<ProductVariant, Long, T> result) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            if (adminId != null) {
+                Admin admin = findAdminById(em, adminId);
+                if (admin == null) throw new IllegalStateException("NOT_FOUND: Không tìm thấy admin " + adminId);
+                log.setAdmin(admin);
+            }
+            ProductVariant variant = findVariantForUpdate(em, log.getVariantId());
+            if (variant == null) throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + log.getVariantId());
+            long stock = getTotalQuantityChange(em, log.getVariantId()) + log.getQuantityChange();
+            T response = result.apply(variant, stock);
+            insert(em, log);
+            trans.commit();
+            return response;
         } catch (RuntimeException e) {
             if (trans.isActive()) trans.rollback();
             throw e;

@@ -1,6 +1,7 @@
 package sportshop.service.cart;
 
-import jakarta.persistence.EntityManager;
+import sportshop.dao.customer.UserDAO;
+import sportshop.dao.product.ProductDAO;
 import sportshop.dao.product.ReviewDAO;
 import sportshop.dto.cart.ReviewCreateRequest;
 import sportshop.dto.cart.ReviewPageResponse;
@@ -9,7 +10,6 @@ import sportshop.dto.cart.ReviewUpdateRequest;
 import sportshop.model.User;
 import sportshop.model.product.Product;
 import sportshop.model.product.Review;
-import sportshop.util.DBUtil;
 
 import java.util.List;
 import java.util.UUID;
@@ -69,17 +69,13 @@ public class ReviewService {
         requireText(input.productId(), "Thiếu productId");
         checkRating(input.rating());
 
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        Product product;
-        User userRef;
-        try {
-            product = em.find(Product.class, input.productId());
-            if (product == null) {
-                throw new CartService.NotFoundException("Không tìm thấy sản phẩm: " + input.productId());
-            }
-            userRef = em.getReference(User.class, userId);
-        } finally {
-            em.close();
+        Product product = ProductDAO.findById(input.productId());
+        if (product == null) {
+            throw new CartService.NotFoundException("Không tìm thấy sản phẩm: " + input.productId());
+        }
+        User userRef = new UserDAO().findById(userId);
+        if (userRef == null) {
+            throw new CartService.NotFoundException("Không tìm thấy người dùng");
         }
 
         Review review = new Review(

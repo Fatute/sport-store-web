@@ -1,7 +1,5 @@
 package sportshop.service.admin;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.dto.admin.InventoryLogResponse;
 import sportshop.dto.admin.StockAdjustmentRequest;
@@ -9,7 +7,6 @@ import sportshop.dto.admin.StockResponse;
 import sportshop.model.admin.Admin;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.product.ProductVariant;
-import sportshop.util.DBUtil;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -24,11 +21,6 @@ import java.util.UUID;
 public class InventoryService {
 
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private final InventoryLogDAO inventoryLogDAO;
-
-    public InventoryService() {
-        this.inventoryLogDAO = new InventoryLogDAO();
-    }
 
     // ========== LẤY TỒN KHO HIỆN TẠI ==========
     /**
@@ -40,7 +32,7 @@ public class InventoryService {
         if (variantId == null || variantId.isBlank()) {
             return 0L;
         }
-        return inventoryLogDAO.getTotalQuantityChange(variantId);
+        return InventoryLogDAO.getTotalQuantityChange(variantId);
     }
 
     // ========== DANH SÁCH TỒN KHO ==========
@@ -53,8 +45,8 @@ public class InventoryService {
      */
     public List<StockResponse> listStock(String keyword, String status, int threshold) {
         try {
-            List<ProductVariant> variants = inventoryLogDAO.findAllVariantsWithProduct();
-            Map<String, Long> stockMap = inventoryLogDAO.getAllStockMap();
+            List<ProductVariant> variants = InventoryLogDAO.findAllVariantsWithProduct();
+            Map<String, Long> stockMap = InventoryLogDAO.getAllStockMap();
 
             String kw = (keyword == null) ? "" : keyword.trim().toLowerCase();
             String stFilter = (status == null) ? "" : status.trim().toUpperCase();
@@ -107,101 +99,36 @@ public class InventoryService {
             throw new IllegalArgumentException("BAD_REQUEST: action phải là IMPORT hoặc EXPORT");
         }
 
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            System.out.println("InventoryService: Adjusting stock for variant " + input.variantId() + " (" + action + ")");
-
-            ProductVariant variant = inventoryLogDAO.findVariantForUpdate(em, input.variantId());
-            if (variant == null) {
-                throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + input.variantId());
-            }
-
-            Admin admin = inventoryLogDAO.findAdminById(em, adminId);
-            if (admin == null) {
-                throw new IllegalStateException("NOT_FOUND: Không tìm thấy admin " + adminId);
-            }
-
-            long currentStock = inventoryLogDAO.getTotalQuantityChange(em, input.variantId());
-            int delta = "IMPORT".equals(action) ? input.quantity() : -input.quantity();
-            long newStock = currentStock + delta;
-
-            if (newStock < 0) {
-                throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
-            }
-
-            InventoryLog log = buildLog(
-                    admin,
-                    variant.getVariantId(),
-                    action,
-                    delta,
-                    input.note() != null ? input.note().trim() : ""
-            );
-
-            inventoryLogDAO.insert(em, log);
-            trans.commit();
-            System.out.println("InventoryService: Adjusted stock successfully, newStock=" + newStock);
-
-            return convertToStockResponse(variant, newStock, resolveStockStatus(newStock, 5));
-        } catch (RuntimeException e) {
-            System.out.println("InventoryService Exception (adjustStock): " + e.getMessage());
-            if (trans.isActive()) {
-                trans.rollback();
-            }
-            throw e;
-        } finally {
-            em.close();
+        if (adminId == null || adminId.isBlank()) {
+            throw new IllegalArgumentException("BAD_REQUEST: Thiếu mã admin");
         }
+        int delta = "IMPORT".equals(action) ? input.quantity() : -input.quantity();
+        String note = input.note() == null ? "" : input.note().trim();
+        InventoryLog log = buildLog(null, input.variantId(), action, delta, note);
+        return InventoryLogDAO.adjustStock(adminId, log, this::stockAfterChange);
     }
 
-    // ========== TRỪ KHO NỘI BỘ KHI CHECKOUT (TV04) ==========
-    /**
-     * Trừ kho trong cùng transaction checkout của TV04 (không tự commit hoặc đóng EntityManager)
-     * @param em EntityManager đang mở từ OrderService
-     * @param orderId Mã đơn hàng
-     * @param variantId ID biến thể
-     * @param quantity Số lượng cần trừ
-     */
-    public void deductForOrder(EntityManager em, String orderId, String variantId, int quantity) {
+    private StockResponse stockAfterChange(ProductVariant variant, long stock) {
+        if (stock < 0) {
+            throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
+        }
+        return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));
+    }
+
+    public void deductForOrder(String orderId, String variantId, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("BAD_REQUEST: Số lượng đặt phải lớn hơn 0");
         }
-
-        ProductVariant variant = inventoryLogDAO.findVariantForUpdate(em, variantId);
-        if (variant == null) {
-            throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + variantId);
-        }
-
-        long currentStock = inventoryLogDAO.getTotalQuantityChange(em, variantId);
-        if (currentStock < quantity) {
-            throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
-        }
-
         InventoryLog log = buildLog(null, variantId, "EXPORT", -quantity, "ORDER:" + orderId);
-        inventoryLogDAO.insert(em, log);
+        InventoryLogDAO.adjustStock(null, log, this::stockAfterChange);
     }
 
-    // ========== HOÀN KHO NỘI BỘ KHI HỦY ĐƠN (TV04) ==========
-    /**
-     * Hoàn lại tồn kho trong cùng transaction hủy đơn của TV04 (không tự commit hoặc đóng EntityManager)
-     * @param em EntityManager đang mở từ OrderService
-     * @param orderId Mã đơn hàng bị hủy
-     * @param variantId ID biến thể
-     * @param quantity Số lượng hoàn trả
-     */
-    public void restoreForOrder(EntityManager em, String orderId, String variantId, int quantity) {
+    public void restoreForOrder(String orderId, String variantId, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("BAD_REQUEST: Số lượng hoàn phải lớn hơn 0");
         }
-
-        ProductVariant variant = inventoryLogDAO.findVariantForUpdate(em, variantId);
-        if (variant == null) {
-            throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + variantId);
-        }
-
         InventoryLog log = buildLog(null, variantId, "IMPORT", quantity, "CANCEL_ORDER:" + orderId);
-        inventoryLogDAO.insert(em, log);
+        InventoryLogDAO.adjustStock(null, log, this::stockAfterChange);
     }
 
     // ========== LỊCH SỬ NHẬP / XUẤT KHO ==========
@@ -215,7 +142,7 @@ public class InventoryService {
      */
     public List<InventoryLogResponse> listLogs(String variantId, String action, int page, int size) {
         try {
-            List<InventoryLog> logs = inventoryLogDAO.findLogs(variantId, action, page, size);
+            List<InventoryLog> logs = InventoryLogDAO.findLogs(variantId, action, page, size);
             List<InventoryLogResponse> result = new ArrayList<>();
             for (InventoryLog log : logs) {
                 result.add(convertToLogResponse(log));

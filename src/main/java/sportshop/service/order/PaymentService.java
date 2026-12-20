@@ -1,26 +1,13 @@
 package sportshop.service.order;
 
-import jakarta.persistence.EntityManager;
 import sportshop.dao.order.OrderDAO;
 import sportshop.dao.order.PaymentDAO;
 import sportshop.model.order.Order;
 import sportshop.model.order.Payment;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class PaymentService {
-
-    // Khung TV04 cho giao dịch chung. Giữ các hàm độc lập đang dùng bên dưới.
-    public Payment createCod(EntityManager em, Order order) {
-        // TODO: Kiểm tra PENDING và tạo một thanh toán UNPAID trong giao dịch của checkout.
-        throw new UnsupportedOperationException("Chưa triển khai tạo COD trong giao dịch chung");
-    }
-
-    public Payment confirmPaid(EntityManager em, String orderId, LocalDateTime paidAt) {
-        // TODO: Khóa đơn, ghi lần thu COD đầu tiên và hoàn tất đơn trong cùng giao dịch.
-        throw new UnsupportedOperationException("Chưa triển khai xác nhận COD trong giao dịch chung");
-    }
 
     private void validateOrderId(String orderId) {
         if (orderId == null || orderId.isBlank()) {
@@ -43,7 +30,6 @@ public class PaymentService {
         return order;
     }
 
-    // CheckoutService gọi sau khi lưu đơn hàng.
     public Payment createCod(Order order) {
         if (order == null) {
             throw new IllegalArgumentException("Thiếu đơn hàng");
@@ -55,6 +41,12 @@ public class PaymentService {
             throw new IllegalStateException("Đơn hàng đã có thanh toán");
         }
 
+        Payment payment = buildCod(savedOrder);
+        PaymentDAO.insert(payment);
+        return payment;
+    }
+
+    Payment buildCod(Order savedOrder) {
         Payment payment = new Payment(
                 UUID.randomUUID().toString(),
                 savedOrder.getOrderId(),
@@ -65,7 +57,6 @@ public class PaymentService {
         );
 
         payment.setOrder(savedOrder);
-        PaymentDAO.insert(payment);
 
         return payment;
     }

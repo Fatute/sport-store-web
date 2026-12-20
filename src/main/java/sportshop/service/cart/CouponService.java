@@ -1,6 +1,5 @@
 package sportshop.service.cart;
 
-import jakarta.persistence.EntityManager;
 import sportshop.dao.order.CouponDAO;
 import sportshop.dto.cart.CartItemResponse;
 import sportshop.dto.cart.CartResponse;
@@ -38,17 +37,17 @@ public class CouponService {
         }
 
         String code = (input == null) ? null : input.couponCode();
-        return calculateDiscount(null, code, subtotal, LocalDateTime.now(VN_ZONE));
+        return calculateDiscount(code, subtotal, LocalDateTime.now(VN_ZONE));
     }
 
-    public DiscountResponse calculateDiscount(EntityManager em, String code, BigDecimal subtotal, LocalDateTime now) {
+    public DiscountResponse calculateDiscount(String code, BigDecimal subtotal, LocalDateTime now) {
         BigDecimal safeSubtotal = (subtotal == null || subtotal.signum() < 0) ? BigDecimal.ZERO : subtotal;
         if (code == null || code.isBlank()) {
             return new DiscountResponse(null, null, BigDecimal.ZERO);
         }
 
         String normalized = code.trim().toUpperCase(Locale.ROOT);
-        Coupon coupon = (em != null) ? CouponDAO.findByCode(em, normalized) : CouponDAO.findByCode(normalized);
+        Coupon coupon = CouponDAO.findByCode(normalized);
         if (coupon == null) {
             throw new IllegalArgumentException("Mã giảm giá không tồn tại");
         }
