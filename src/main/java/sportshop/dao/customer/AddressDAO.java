@@ -1,7 +1,7 @@
 package sportshop.dao.customer;
 
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.EntityManager;
-import static sportshop.dao.DaoSupport.*;
 import sportshop.model.customer.Address;
 import sportshop.util.DBUtil;
 
@@ -13,13 +13,21 @@ public class AddressDAO {
     public void update(Address address) { save(address, false); }
 
     private void save(Address address, boolean insert) {
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             if (Boolean.TRUE.equals(address.getIsDefault()))
                 clearOthers(em, address.getCustomer().getUserId(), address.getAddressId());
             if (insert) em.persist(address);
             else em.merge(address);
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     private void clearOthers(EntityManager em, String customerId, String addressId) {
@@ -30,16 +38,28 @@ public class AddressDAO {
 
     public boolean delete(String addressId) {
         if (addressId == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Address address = em.find(Address.class, addressId);
-            if (address == null || exists(em, "SELECT o.orderId FROM Order o WHERE o.addressId = :id", addressId))
+            if (address == null || !em.createQuery("SELECT o.orderId FROM Order o WHERE o.addressId = :id")
+                        .setParameter("id", addressId).setMaxResults(1).getResultList().isEmpty()) {
+                trans.rollback();
                 return false;
+            }
             em.remove(address);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
-    public Address findById(String addressId) {
+    public static Address findById(String addressId) {
         if (addressId == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(Address.class, addressId);
@@ -71,12 +91,24 @@ public class AddressDAO {
     public boolean setDefaultAddress(String customerId, String addressId) {
         if (customerId == null || addressId == null) return false;
 
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Address target = em.find(Address.class, addressId);
-            if (target == null || !customerId.equals(target.getCustomer().getUserId())) return false;
+            if (target == null || !customerId.equals(target.getCustomer().getUserId())) {
+                trans.rollback();
+                return false;
+            }
             clearOthers(em, customerId, addressId);
             target.setIsDefault(true);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 }

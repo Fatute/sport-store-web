@@ -5,7 +5,6 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import sportshop.model.product.Product;
 import sportshop.util.DBUtil;
-import static sportshop.dao.DaoSupport.exists;
 
 import java.util.List;
 
@@ -69,7 +68,8 @@ public class ProductDAO {
                     .setParameter("id", productId)
                     .getSingleResult();
             if (variantCount > 0 || imageCount > 0
-                    || exists(em, "SELECT r.reviewId FROM Review r WHERE r.product.productId = :id", productId)) {
+                    || !em.createQuery("SELECT r.reviewId FROM Review r WHERE r.product.productId = :id")
+                        .setParameter("id", productId).setMaxResults(1).getResultList().isEmpty()) {
                 trans.rollback();
                 return false;
             }

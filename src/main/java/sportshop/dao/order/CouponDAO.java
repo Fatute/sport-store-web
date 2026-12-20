@@ -1,10 +1,12 @@
 package sportshop.dao.order;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import sportshop.util.DBUtil;
 import sportshop.model.order.Coupon;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
-import static sportshop.dao.DaoSupport.*;
 
 public class CouponDAO {
     private static void validate(Coupon coupon) {
@@ -24,51 +26,94 @@ public class CouponDAO {
     public static void insert(Coupon coupon) {
         if (coupon.getCreatedAt() == null) coupon.setCreatedAt(LocalDateTime.now());
         validate(coupon);
-        write(em -> { em.persist(coupon); return null; });
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            em.persist(coupon);
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static void update(Coupon coupon) {
         validate(coupon);
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             if (em.find(Coupon.class, coupon.getCouponId()) == null)
                 throw new IllegalArgumentException("Coupon not found");
-            return em.merge(coupon);
-        });
+            em.merge(coupon);
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static boolean delete(String couponId) {
         if (couponId == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Coupon coupon = em.find(Coupon.class, couponId);
-            if (coupon == null || exists(em, "SELECT o.orderId FROM Order o WHERE o.coupon.couponId = :id", couponId))
+            if (coupon == null || !em.createQuery("SELECT o.orderId FROM Order o WHERE o.coupon.couponId = :id")
+                        .setParameter("id", couponId).setMaxResults(1).getResultList().isEmpty()) {
+                trans.rollback();
                 return false;
+            }
             em.remove(coupon);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static Coupon findById(String couponId) {
-        return couponId == null ? null : read(em -> em.find(Coupon.class, couponId));
+        if (couponId == null) return null;
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.find(Coupon.class, couponId);
+        }
     }
 
     public static Coupon findByCode(String code) {
         if (code == null || code.isBlank()) return null;
-        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = :code", Coupon.class)
-                .setParameter("code", code.trim().toUpperCase(Locale.ROOT)).getSingleResultOrNull());
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = :code", Coupon.class)
+                    .setParameter("code", code.trim().toUpperCase(Locale.ROOT)).getSingleResultOrNull();
+        }
     }
 
     public static List<Coupon> findAll() {
-        return read(em -> em.createQuery("SELECT c FROM Coupon c ORDER BY c.code", Coupon.class).getResultList());
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT c FROM Coupon c ORDER BY c.code", Coupon.class).getResultList();
+        }
     }
 
     public static List<Coupon> findValidCoupons() {
-        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE (c.createdAt IS NULL OR c.createdAt <= :now) "
-                + "AND (c.expiredAt IS NULL OR c.expiredAt > :now) ORDER BY c.code", Coupon.class)
-                .setParameter("now", LocalDateTime.now()).getResultList());
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT c FROM Coupon c WHERE (c.createdAt IS NULL OR c.createdAt <= :now) "
+                    + "AND (c.expiredAt IS NULL OR c.expiredAt > :now) ORDER BY c.code", Coupon.class)
+                    .setParameter("now", LocalDateTime.now()).getResultList();
+        }
     }
 
     public static List<Coupon> findExpiredCoupons() {
-        return read(em -> em.createQuery("SELECT c FROM Coupon c WHERE c.expiredAt <= :now ORDER BY c.code", Coupon.class)
-                .setParameter("now", LocalDateTime.now()).getResultList());
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery("SELECT c FROM Coupon c WHERE c.expiredAt <= :now ORDER BY c.code", Coupon.class)
+                    .setParameter("now", LocalDateTime.now()).getResultList();
+        }
     }
 }
