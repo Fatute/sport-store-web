@@ -8,26 +8,24 @@ import java.util.List;
 
 public class CustomerDAO {
 
-    private final UserDAO users = new UserDAO();
+    public static void insert(Customer account) { UserDAO.insert(account); }
+    public static void update(Customer account) { UserDAO.update(account); }
+    public static boolean delete(String userId) { return UserDAO.deleteIfUnused(userId, Customer.class); }
 
-    public void insert(Customer account) { users.insert(account); }
-    public void update(Customer account) { users.update(account); }
-    public boolean delete(String userId) { return users.deleteIfUnused(userId, Customer.class); }
-
-    public Customer findById(String userId) {
+    public static Customer findById(String userId) {
         if (userId == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(Customer.class, userId);
         }
     }
 
-    public List<Customer> findAll() {
+    public static List<Customer> findAll() {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery("SELECT c FROM Customer c", Customer.class).getResultList();
         }
     }
 
-    public List<Customer> searchByName(String keyword) {
+    public static List<Customer> searchByName(String keyword) {
         String pattern = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(

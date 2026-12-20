@@ -9,10 +9,10 @@ import java.util.List;
 
 public class AddressDAO {
 
-    public void insert(Address address) { save(address, true); }
-    public void update(Address address) { save(address, false); }
+    public static void insert(Address address) { save(address, true); }
+    public static void update(Address address) { save(address, false); }
 
-    private void save(Address address, boolean insert) {
+    private static void save(Address address, boolean insert) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -30,13 +30,13 @@ public class AddressDAO {
         }
     }
 
-    private void clearOthers(EntityManager em, String customerId, String addressId) {
+    private static void clearOthers(EntityManager em, String customerId, String addressId) {
         em.createQuery("UPDATE Address a SET a.isDefault = false WHERE a.customer.userId = :uid "
                 + "AND a.addressId <> :id AND a.isDefault = true")
                 .setParameter("uid", customerId).setParameter("id", addressId).executeUpdate();
     }
 
-    public boolean delete(String addressId) {
+    public static boolean delete(String addressId) {
         if (addressId == null) return false;
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -66,7 +66,7 @@ public class AddressDAO {
         }
     }
 
-    public List<Address> findByCustomerId(String customerId) {
+    public static List<Address> findByCustomerId(String customerId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT a FROM Address a WHERE a.customer.userId = :customerId ORDER BY a.isDefault DESC",
@@ -76,7 +76,7 @@ public class AddressDAO {
         }
     }
 
-    public Address findDefaultAddress(String customerId) {
+    public static Address findDefaultAddress(String customerId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
                             "SELECT a FROM Address a WHERE a.customer.userId = :customerId AND a.isDefault = true",
@@ -88,7 +88,7 @@ public class AddressDAO {
         }
     }
 
-    public boolean setDefaultAddress(String customerId, String addressId) {
+    public static boolean setDefaultAddress(String customerId, String addressId) {
         if (customerId == null || addressId == null) return false;
 
         EntityManager em = DBUtil.getEmFactory().createEntityManager();

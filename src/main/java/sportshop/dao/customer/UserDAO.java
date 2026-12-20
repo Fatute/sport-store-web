@@ -7,7 +7,7 @@ import sportshop.util.DBUtil;
 
 public class UserDAO {
 
-    private void save(User user, boolean insert) {
+    private static void save(User user, boolean insert) {
         if (user.getEmail() == null || user.getEmail().isBlank())
             throw new IllegalArgumentException("Missing email");
         user.setEmail(user.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
@@ -30,14 +30,14 @@ public class UserDAO {
         }
     }
 
-    public void insert(User user) { save(user, true); }
-    public void update(User user) { save(user, false); }
+    public static void insert(User user) { save(user, true); }
+    public static void update(User user) { save(user, false); }
 
-    public boolean delete(String userId) {
+    public static boolean delete(String userId) {
         return deleteIfUnused(userId, User.class);
     }
 
-    public boolean deleteIfUnused(String userId, Class<? extends User> type) {
+    public static boolean deleteIfUnused(String userId, Class<? extends User> type) {
         if (userId == null) return false;
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -69,14 +69,14 @@ public class UserDAO {
         }
     }
 
-    public User findById(String userId) {
+    public static User findById(String userId) {
         if (userId == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.find(User.class, userId);
         }
     }
 
-    public User findByEmail(String email) {
+    public static User findByEmail(String email) {
         if (email == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery(
@@ -88,7 +88,7 @@ public class UserDAO {
         }
     }
 
-    public boolean existsByEmail(String email) {
+    public static boolean existsByEmail(String email) {
         if (email == null) return false;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             Long count = em.createQuery(
@@ -99,7 +99,7 @@ public class UserDAO {
         }
     }
 
-    public boolean updatePassword(String userId, String newPasswordHash) {
+    public static boolean updatePassword(String userId, String newPasswordHash) {
         if (userId == null || newPasswordHash == null) return false;
 
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
