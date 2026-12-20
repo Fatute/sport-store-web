@@ -8,7 +8,6 @@ import jakarta.persistence.NoResultException;
 
 import sportshop.model.order.Order;
 import sportshop.util.DBUtil;
-import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
@@ -20,9 +19,7 @@ public class OrderDAO {
 
         try {
             trans.begin();
-
             em.persist(order);
-
             trans.commit();
         } catch (Exception e) {
             if (trans.isActive()) {
@@ -37,7 +34,10 @@ public class OrderDAO {
     }
 
     public static void update(Order order) {
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Order current = em.find(Order.class, order.getOrderId(), LockModeType.PESSIMISTIC_WRITE);
             if (current == null || !java.util.Objects.equals(current.getStatus(), order.getStatus()))
                 throw new IllegalStateException("Use updateStatus to change order status");
@@ -51,21 +51,39 @@ public class OrderDAO {
             } else {
                 throw new IllegalStateException("Order is locked");
             }
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static boolean delete(String orderId) {
         if (orderId == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
             if (order == null || !"DRAFT".equals(order.getStatus())
-                    || exists(em, "SELECT p.paymentId FROM Payment p WHERE p.orderId = :id", orderId)) return false;
+                    || !em.createQuery("SELECT p.paymentId FROM Payment p WHERE p.orderId = :id")
+                        .setParameter("id", orderId).setMaxResults(1).getResultList().isEmpty()) {
+                trans.rollback();
+                return false;
+            }
             order.getOrderItems().forEach(em::remove);
             order.getOrderItems().clear();
             em.remove(order);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static Order findById(String orderId) {
@@ -165,9 +183,15 @@ public class OrderDAO {
 
     public static boolean updateStatus(String orderId, String status) {
         if (orderId == null || status == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
-            if (order == null || order.getStatus() == null) return false;
+            if (order == null || order.getStatus() == null) {
+                trans.rollback();
+                return false;
+            }
             boolean allowed = switch (order.getStatus()) {
                 case "DRAFT" -> status.equals("PENDING");
                 case "PENDING" -> status.equals("CANCELLED") || status.equals("CONFIRMED") || status.equals("COMPLETED");
@@ -175,9 +199,19 @@ public class OrderDAO {
                 case "SHIPPING" -> status.equals("COMPLETED");
                 default -> false;
             };
-            if (allowed) order.setStatus(status);
-            return allowed;
-        });
+            if (!allowed) {
+                trans.rollback();
+                return false;
+            }
+            order.setStatus(status);
+            trans.commit();
+            return true;
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static boolean cancelOrder(String orderId) {

@@ -20,12 +20,24 @@ public class CartDAO {
 
     public static boolean delete(String cartId) {
         if (cartId == null) return false;
-        return sportshop.dao.DaoSupport.write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             Cart cart = em.find(Cart.class, cartId);
-            if (cart == null) return false;
+            if (cart == null) {
+                trans.rollback();
+                return false;
+            }
             em.remove(cart);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static void insert(Cart cart) {

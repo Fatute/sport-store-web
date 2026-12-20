@@ -1,5 +1,6 @@
 package sportshop.dao.order;
 
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import sportshop.model.order.Order;
@@ -7,7 +8,6 @@ import jakarta.persistence.TypedQuery;
 
 import sportshop.model.order.OrderItem;
 import sportshop.util.DBUtil;
-import static sportshop.dao.DaoSupport.*;
 
 import java.util.List;
 
@@ -27,16 +27,27 @@ public class OrderItemDAO {
 
     public static void insert(OrderItem item) {
         validate(item);
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             if (!isDraft(em, item.getOrder())) throw new IllegalStateException("Order is not a draft");
             em.persist(item);
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static void update(OrderItem item) {
         validate(item);
-        write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             OrderItem current = em.find(OrderItem.class, item.getOrderItemId());
             if (current == null || !isDraft(em, current.getOrder()) || item.getOrder() == null
                     || !current.getOrder().getOrderId().equals(item.getOrder().getOrderId()))
@@ -44,18 +55,35 @@ public class OrderItemDAO {
             current.setVariantId(item.getVariantId());
             current.setQuantity(item.getQuantity());
             current.setUnitPrice(item.getUnitPrice());
-            return null;
-        });
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static boolean delete(String orderItemId) {
         if (orderItemId == null) return false;
-        return write(em -> {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
             OrderItem item = em.find(OrderItem.class, orderItemId);
-            if (item == null || !isDraft(em, item.getOrder())) return false;
+            if (item == null || !isDraft(em, item.getOrder())) {
+                trans.rollback();
+                return false;
+            }
             em.remove(item);
+            trans.commit();
             return true;
-        });
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public static OrderItem findById(String orderItemId) {
