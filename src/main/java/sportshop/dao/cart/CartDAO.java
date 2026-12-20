@@ -208,4 +208,37 @@ public class CartDAO {
             em.close();
         }
     }
+
+    public static Cart findByCustomerId(EntityManager em, String customerId) {
+        if (em == null || customerId == null || customerId.isBlank()) return null;
+        List<Cart> result = em.createQuery(
+                        "SELECT c FROM Cart c WHERE c.customer.userId = :customerId", Cart.class)
+                .setParameter("customerId", customerId)
+                .getResultList();
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+    public static List<CartItem> findItemsLocked(EntityManager em, String cartId, List<String> variantIds) {
+        if (em == null || cartId == null || variantIds == null || variantIds.isEmpty()) {
+            return List.of();
+        }
+        return em.createQuery(
+                        "SELECT ci FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.variantId IN :ids",
+                        CartItem.class)
+                .setParameter("cartId", cartId)
+                .setParameter("ids", variantIds)
+                .setLockMode(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+                .getResultList();
+    }
+
+    public static int deleteItems(EntityManager em, String cartId, List<String> variantIds) {
+        if (em == null || cartId == null || variantIds == null || variantIds.isEmpty()) {
+            return 0;
+        }
+        return em.createQuery(
+                        "DELETE FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.variantId IN :ids")
+                .setParameter("cartId", cartId)
+                .setParameter("ids", variantIds)
+                .executeUpdate();
+    }
 }
