@@ -115,20 +115,26 @@ public class InventoryService {
         return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));
     }
 
-    public void deductForOrder(String orderId, String variantId, int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("BAD_REQUEST: Số lượng đặt phải lớn hơn 0");
+    private void validateOrderStock(String orderId, String variantId, int quantity) {
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("Thiếu mã đơn hàng");
         }
-        InventoryLog log = buildLog(null, variantId, "EXPORT", -quantity, "ORDER:" + orderId);
-        InventoryLogDAO.adjustStock(null, log, this::stockAfterChange);
+        if (variantId == null || variantId.isBlank()) {
+            throw new IllegalArgumentException("Thiếu mã biến thể");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
+        }
     }
 
-    public void restoreForOrder(String orderId, String variantId, int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("BAD_REQUEST: Số lượng hoàn phải lớn hơn 0");
-        }
-        InventoryLog log = buildLog(null, variantId, "IMPORT", quantity, "CANCEL_ORDER:" + orderId);
-        InventoryLogDAO.adjustStock(null, log, this::stockAfterChange);
+    public InventoryLog buildOrderExportLog(String orderId, String variantId, int quantity) {
+        validateOrderStock(orderId, variantId, quantity);
+        return buildLog(null, variantId, "EXPORT", -quantity, "ORDER:" + orderId);
+    }
+
+    public InventoryLog buildOrderRestoreLog(String orderId, String variantId, int quantity) {
+        validateOrderStock(orderId, variantId, quantity);
+        return buildLog(null, variantId, "IMPORT", quantity, "CANCEL_ORDER:" + orderId);
     }
 
     // ========== LỊCH SỬ NHẬP / XUẤT KHO ==========
