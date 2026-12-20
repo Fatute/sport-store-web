@@ -7,14 +7,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import sportshop.dto.cart.CouponRequest;
 import sportshop.dto.cart.DiscountResponse;
-import sportshop.service.cart.CartService;
 import sportshop.service.cart.CouponService;
 
 import java.io.IOException;
 
 @WebServlet("/api/coupons/validate")
 public class CouponServlet extends HttpServlet {
-    private final CouponService couponService = new CouponService(new CartService());
+    private final CouponService couponService = new CouponService();
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
