@@ -166,7 +166,7 @@ public class InventoryLogDAO {
 
     public static long getTotalQuantityChange(EntityManager em, String variantId) {
         return em.createQuery("SELECT COALESCE(SUM(i.quantityChange), 0) FROM InventoryLog i "
-                + "WHERE i.variantId = :variantId", Long.class)
+                        + "WHERE i.variantId = :variantId", Long.class)
                 .setParameter("variantId", variantId).getSingleResult();
     }
 
@@ -190,5 +190,63 @@ public class InventoryLogDAO {
             q.setParameter("variantId", variantId);
             return q.getSingleResult();
         }
+    }
+
+    public static void deductForOrder(EntityManager em, InventoryLog log) {
+        if (!"EXPORT".equals(log.getActionType()) || log.getQuantityChange() >= 0
+                || log.getAdmin() != null) {
+            throw new IllegalArgumentException("Log xuất kho không hợp lệ");
+        }
+
+        String variantId = log.getVariantId();
+        if (findVariantForUpdate(em, variantId) == null) {
+            throw new IllegalArgumentException("NOT_FOUND: Không tìm thấy biến thể");
+        }
+
+        long stock = getTotalQuantityChange(em, variantId);
+        if (stock < -(long) log.getQuantityChange()) {
+            throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
+        }
+        insert(em, log);
+    }
+
+    private static long getOutstandingQuantity(EntityManager em, String orderId,
+                                               String variantId) {
+        String jpql = """
+                SELECT COALESCE(SUM(l.quantityChange), 0)
+                FROM InventoryLog l
+                WHERE l.variantId = :variantId AND l.admin IS NULL
+                  AND ((l.actionType = 'EXPORT'
+                        AND (l.note = :exportNote OR l.note = :oldNote))
+                    OR (l.actionType = 'IMPORT' AND l.note = :restoreNote))
+                """;
+
+        long net = em.createQuery(jpql, Long.class)
+                .setParameter("variantId", variantId)
+                .setParameter("exportNote", "ORDER:" + orderId)
+                .setParameter("oldNote", orderId)
+                .setParameter("restoreNote", "CANCEL_ORDER:" + orderId)
+                .getSingleResult();
+
+        return -net;
+    }
+
+    public static void restoreForOrder(EntityManager em, String orderId, InventoryLog log) {
+        if (!"IMPORT".equals(log.getActionType()) || log.getQuantityChange() <= 0
+                || log.getAdmin() != null
+                || !("CANCEL_ORDER:" + orderId).equals(log.getNote())) {
+            throw new IllegalArgumentException("Log hoàn kho không hợp lệ");
+        }
+
+        String variantId = log.getVariantId();
+        if (findVariantForUpdate(em, variantId) == null) {
+            throw new IllegalArgumentException("NOT_FOUND: Không tìm thấy biến thể");
+        }
+
+        long remaining = getOutstandingQuantity(em, orderId, variantId);
+        if (remaining != log.getQuantityChange()) {
+            throw new IllegalStateException("Số lượng hoàn không khớp với lượng còn phải hoàn");
+        }
+        insert(em, log);
     }
 }
