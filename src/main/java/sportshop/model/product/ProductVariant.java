@@ -108,4 +108,8 @@ public class ProductVariant implements Serializable {
     public void setProductImages(List<ProductImage> productImages) {
         this.productImages = (productImages != null) ? productImages : new ArrayList<>();
     }
+
+    public Product getProduct() {
+        return product;
+    }
 }

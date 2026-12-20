@@ -1,8 +1,6 @@
 package sportshop.dao.order;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import sportshop.util.DBUtil;
 import sportshop.model.order.Coupon;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -94,6 +92,13 @@ public class CouponDAO {
             return em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = :code", Coupon.class)
                     .setParameter("code", code.trim().toUpperCase(Locale.ROOT)).getSingleResultOrNull();
         }
+    }
+
+    public static Coupon findByCode(EntityManager em, String code) {
+        if (em == null || code == null || code.isBlank()) return null;
+        return em.createQuery("SELECT c FROM Coupon c WHERE UPPER(c.code) = :code", Coupon.class)
+                .setParameter("code", code.trim().toUpperCase(Locale.ROOT))
+                .getSingleResultOrNull();
     }
 
     public static List<Coupon> findAll() {
