@@ -25,8 +25,11 @@
             <span>Ghi nhớ đăng nhập</span>
             </label>
             <a class="login-forgot" href="${ctx}/forgot-password" id="login-forgot">Quên mật khẩu?</a>
-            <p class="auth-error login-error" id="login-error" role="alert">
-            </p>
+            <c:if test="${not empty error}">
+              <p class="auth-error" role="alert">
+                <c:out value="${error}"/>
+              </p>
+            </c:if>
             <button class="btn-primary auth-submit login-submit" type="submit">Đăng nhập  →</button>
           </form>
           <div class="login-switch">
