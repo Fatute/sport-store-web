@@ -1,0 +1,28 @@
+<c:choose>
+  <c:when test="${previewPage and cards == null}">
+    <%@ include file="/pages/common/catalog-sample.jspf" %>
+  </c:when>
+  <c:when test="${empty cards}">
+    <p>Không tìm thấy sản phẩm.</p>
+  </c:when>
+  <c:otherwise>
+    <c:forEach var="productCard" items="${cards}">
+      <c:url var="productUrl" value="/product-detail">
+      <c:param name="productId" value="${productCard.productId()}"/>
+      </c:url>
+      <article class="product-card">
+        <a class="product-card__media" href="${productUrl}">
+        <c:if test="${not empty productCard.imageUrl()}">
+          <img class="catalog-image" src="<c:out value='${productCard.imageUrl()}'/>" alt="">
+        </c:if>
+        </a>
+        <a href="${productUrl}">
+        <h3 class="product-card__title"><c:out value="${productCard.productName()}"/>
+        </h3>
+        </a>
+        <p class="product-card__price"><fmt:formatNumber value="${productCard.basePrice()}"/> đ</p>
+        <a class="product-card__add" href="${productUrl}" aria-label="Chi tiết">↗</a>
+      </article>
+    </c:forEach>
+  </c:otherwise>
+</c:choose>

@@ -1,0 +1,28 @@
+<div class="panel">
+  <div class="bar">
+    <h2 id="code"><c:out value="${order.orderId()}"/>
+    </h2>
+    <span class="tag" id="state"><c:out value="${order.status()}"/></span>
+  </div>
+  <div class="steps"><c:out value="${order.createAt()}"/>
+  </div>
+</div>
+<div class="split">
+  <div>
+    <section class="panel stack" id="items">
+      <h2>Sản phẩm</h2>
+      <%@ include file="/pages/common/order-items.jspf" %>
+    </section>
+    <section class="panel stack">
+      <h2>Thông tin giao hàng</h2>
+      <b id="recipient"><c:out value="${order.recipientName()}"/> · <c:out value="${order.recipientPhone()}"/></b>
+      <p id="address"><c:out value="${order.fullAddress()}"/>
+      </p>
+      <p>Giao hàng tiêu chuẩn</p>
+    </section>
+  </div>
+  <section class="panel stack" id="bill">
+    <h2>Thông tin thanh toán</h2>
+    <c:out value="${order.payment().paymentMethod()}"/> · <c:out value="${order.payment().paymentStatus()}"/><strong>Tổng cộng <fmt:formatNumber value="${order.total()}" maxFractionDigits="0"/> đ</strong>
+  </section>
+</div>

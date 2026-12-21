@@ -1,0 +1,8 @@
+<c:forEach var="item" items="${order.items()}">
+  <div class="jsp-row">
+    <b><c:out value="${item.name()}"/></b>
+    <span><c:out value="${item.size()}"/> · <c:out value="${item.color()}"/></span>
+    <span>${item.quantity()} × <fmt:formatNumber value="${item.unitPrice()}"/> đ</span>
+    <strong><fmt:formatNumber value="${item.lineTotal()}"/> đ</strong>
+  </div>
+</c:forEach>

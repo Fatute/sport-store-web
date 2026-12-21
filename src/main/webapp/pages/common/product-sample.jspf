@@ -1,0 +1,82 @@
+<c:choose>
+  <c:when test="${param.productId eq 'pace-dryfit-gr'}">
+    <section class="pd-main-section">
+      <div class="pd-gallery-card">
+        <div class="pd-gallery__visual"><img class="catalog-image" src="${ctx}/images/shirt-green.svg" alt="">
+        </div>
+      </div>
+      <div class="pd-options">
+        <p class="pd-options__eyebrow">Tập luyện · Xanh rêu</p>
+        <h1 class="pd-options__title">Áo thể thao PACE Dry-fit</h1>
+        <p class="pd-options__price">349.000đ</p>
+        <p class="pd-options__desc">Xanh rêu / Size M · Sản phẩm mẫu</p>
+        <a href="${ctx}/products" class="btn-primary pd-add-btn">Xem thêm sản phẩm</a>
+      </div>
+    </section>
+  </c:when>
+  <c:when test="${param.productId eq 'pace-runner-01'}">
+    <section class="pd-main-section">
+      <div class="pd-gallery-card">
+        <div class="pd-gallery__visual">
+          <%@ include file="/pages/common/sneaker.jspf" %>
+        </div>
+      </div>
+      <div class="pd-options">
+        <p class="pd-options__eyebrow">Chạy bộ · Xanh rêu</p>
+        <h1 class="pd-options__title">Giày chạy bộ PACE Runner 01</h1>
+        <p class="pd-options__price">1.290.000đ</p>
+        <p class="pd-options__desc">Xanh rêu / Size 41 · Sản phẩm mẫu</p>
+        <a href="${ctx}/products" class="btn-primary pd-add-btn">Xem thêm sản phẩm</a>
+      </div>
+    </section>
+  </c:when>
+  <c:when test="${param.productId eq 'pace-court-7'}">
+    <section class="pd-main-section">
+      <div class="pd-gallery-card">
+        <div class="pd-gallery__visual"><img class="catalog-image" src="${ctx}/images/basketball.svg" alt="">
+        </div>
+      </div>
+      <div class="pd-options">
+        <p class="pd-options__eyebrow">Bóng rổ · Size 7</p>
+        <h1 class="pd-options__title">Bóng rổ PACE Court 7</h1>
+        <p class="pd-options__price">459.000đ</p>
+        <p class="pd-options__desc">Size 7 · Sản phẩm mẫu</p>
+        <a href="${ctx}/products" class="btn-primary pd-add-btn">Xem thêm sản phẩm</a>
+      </div>
+    </section>
+  </c:when>
+  <c:when test="${param.productId eq 'pace-dryfit-cr'}">
+    <section class="pd-main-section">
+      <div class="pd-gallery-card">
+        <div class="pd-gallery__visual"><img class="catalog-image" src="${ctx}/images/shirt-cream.svg" alt="">
+        </div>
+      </div>
+      <div class="pd-options">
+        <p class="pd-options__eyebrow">Tập luyện · Kem</p>
+        <h1 class="pd-options__title">Áo thể thao PACE Dry-fit</h1>
+        <p class="pd-options__price">349.000đ</p>
+        <p class="pd-options__desc">Kem / Size M · Sản phẩm mẫu</p>
+        <a href="${ctx}/products" class="btn-primary pd-add-btn">Xem thêm sản phẩm</a>
+      </div>
+    </section>
+  </c:when>
+  <c:when test="${param.productId eq 'pace-daily-bag'}">
+    <section class="pd-main-section">
+      <div class="pd-gallery-card">
+        <div class="pd-gallery__visual"><img class="catalog-image" src="${ctx}/images/duffel-bag.svg" alt="">
+        </div>
+      </div>
+      <div class="pd-options">
+        <p class="pd-options__eyebrow">Phụ kiện · Đen</p>
+        <h1 class="pd-options__title">Túi thể thao PACE Daily</h1>
+        <p class="pd-options__price">499.000đ</p>
+        <p class="pd-options__desc">Đen · Sản phẩm mẫu</p>
+        <a href="${ctx}/products" class="btn-primary pd-add-btn">Xem thêm sản phẩm</a>
+      </div>
+    </section>
+  </c:when>
+  <c:otherwise>
+    <p class="notice">Không tìm thấy sản phẩm. <a href="${ctx}/products">Xem danh mục</a>
+    </p>
+  </c:otherwise>
+</c:choose>

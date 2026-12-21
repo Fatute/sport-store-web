@@ -1,0 +1,59 @@
+<article class="product-card">
+  <a class="product-card__media" href="${ctx}/product-detail?productId=pace-dryfit-gr">
+  <img alt="Áo thể thao PACE Dry-fit Xanh rêu" class="product-card__img-shirt" src="${ctx}/images/shirt-green.svg"/>
+  <span class="product-card__badge product-card__badge--best">BÁN CHẠY</span>
+  </a>
+  <a href="${ctx}/product-detail?productId=pace-dryfit-gr">
+  <h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3>
+  </a>
+  <p class="product-card__meta">Tập luyện · Xanh rêu</p>
+  <p class="product-card__price">349.000đ</p>
+  <a aria-label="Xem sản phẩm" class="product-card__add" href="${ctx}/product-detail?productId=pace-dryfit-gr">↗</a>
+</article>
+<article class="product-card">
+  <a class="product-card__media" href="${ctx}/product-detail?productId=pace-runner-01">
+  <div class="product-card__img-sneaker">
+    <%@ include file="/pages/common/sneaker.jspf" %>
+  </div>
+  </a>
+  <a href="${ctx}/product-detail?productId=pace-runner-01">
+  <h3 class="product-card__title">Giày chạy bộ PACE Runner 01</h3>
+  </a>
+  <p class="product-card__meta">Chạy bộ · Xanh rêu</p>
+  <p class="product-card__price">1.290.000đ</p>
+  <a aria-label="Xem sản phẩm" class="product-card__add" href="${ctx}/product-detail?productId=pace-runner-01">↗</a>
+</article>
+<article class="product-card">
+  <a class="product-card__media product-card__media--warm" href="${ctx}/product-detail?productId=pace-court-7">
+  <img alt="Bóng rổ PACE Court 7" class="product-card__img-ball" src="${ctx}/images/basketball.svg"/>
+  </a>
+  <a href="${ctx}/product-detail?productId=pace-court-7">
+  <h3 class="product-card__title">Bóng rổ PACE Court 7</h3>
+  </a>
+  <p class="product-card__meta">Bóng rổ · Size 7</p>
+  <p class="product-card__price">459.000đ</p>
+  <a aria-label="Xem sản phẩm" class="product-card__add" href="${ctx}/product-detail?productId=pace-court-7">↗</a>
+</article>
+<article class="product-card">
+  <a class="product-card__media" href="${ctx}/product-detail?productId=pace-dryfit-cr">
+  <img alt="Áo thể thao PACE Dry-fit Kem" class="product-card__img-shirt" src="${ctx}/images/shirt-cream.svg"/>
+  </a>
+  <a href="${ctx}/product-detail?productId=pace-dryfit-cr">
+  <h3 class="product-card__title">Áo thể thao PACE Dry-fit</h3>
+  </a>
+  <p class="product-card__meta">Tập luyện · Kem</p>
+  <p class="product-card__price">349.000đ</p>
+  <a aria-label="Xem sản phẩm" class="product-card__add" href="${ctx}/product-detail?productId=pace-dryfit-cr">↗</a>
+</article>
+<article class="product-card">
+  <a class="product-card__media" href="${ctx}/product-detail?productId=pace-daily-bag">
+  <img alt="Túi thể thao PACE Daily" class="product-card__img-bag" src="${ctx}/images/duffel-bag.svg"/>
+  </a>
+  <a href="${ctx}/product-detail?productId=pace-daily-bag">
+  <h3 class="product-card__title">Túi thể thao PACE Daily</h3>
+  </a>
+  <p class="product-card__meta">Phụ kiện · Đen</p>
+  <p class="product-card__price">499.000đ</p>
+  <span class="product-card__out-of-stock">Tạm hết hàng</span>
+  <a aria-label="Xem sản phẩm" class="product-card__add" href="${ctx}/product-detail?productId=pace-daily-bag">↗</a>
+</article>
