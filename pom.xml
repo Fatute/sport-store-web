@@ -95,8 +95,7 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>
-                    <!-- Giữ bản HTML gốc trong source để đối chiếu khi ghép các Servlet. -->
-                    <packagingExcludes>index.html,pages/**/*.html,js/**</packagingExcludes>
+                    <packagingExcludes>js/**</packagingExcludes>
                 </configuration>
             </plugin>
         </plugins>
