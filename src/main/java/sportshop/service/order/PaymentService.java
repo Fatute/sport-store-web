@@ -64,6 +64,12 @@ public class PaymentService {
     // Chỉ gọi sau khi quản trị viên xác nhận đã thu tiền COD.
     public Payment confirmPaid(String orderId) {
         validateOrderId(orderId);
-        return PaymentDAO.confirmCodAndCompleteOrder(orderId);
+        Order order = OrderDAO.findById(orderId);
+        if (order == null) throw new IllegalArgumentException("Không tìm thấy đơn hàng");
+        String status = order.getStatus();
+        if (!"SHIPPING".equals(status) && !"COMPLETED".equals(status)) {
+            throw new IllegalStateException("Đơn hàng chưa ở trạng thái được xác nhận thu tiền");
+        }
+        return PaymentDAO.confirmCodAndCompleteOrder(orderId, status);
     }
 }

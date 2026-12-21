@@ -5,7 +5,8 @@ import sportshop.dto.cart.CartItemResponse;
 import sportshop.dto.cart.CartResponse;
 import sportshop.model.cart.Cart;
 import sportshop.model.cart.CartItem;
-import sportshop.dao.admin.InventoryLogDAO;
+import sportshop.dao.product.ProductVariantDAO;
+import sportshop.service.admin.InventoryService;
 import sportshop.model.product.ProductVariant;
 
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class CartService {
+    private final InventoryService inventoryService = new InventoryService();
 
     public static class OutOfStockException extends RuntimeException {
         public OutOfStockException(String message) { super(message); }
@@ -37,110 +39,70 @@ public class CartService {
 
     public CartResponse getCart(String customerId) {
         requireCustomerId(customerId);
-        return CartDAO.readCart(customerId, this::buildResponse);
+        return buildResponse(CartDAO.findByCustomerId(customerId));
     }
 
     public CartResponse addToCart(String customerId, String variantId, int quantity) {
         requireCustomerId(customerId);
         requireQuantity(quantity);
-        if (variantId == null || variantId.isBlank()) {
-            throw new IllegalArgumentException("Thiếu variantId");
-        }
-
-        return CartDAO.changeCart(customerId, variantId, true, (cart, variant) -> {
-            if (variant == null) {
-                throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
-            }
-            if (variant.getProduct() != null && !variant.getProduct().isActive()) {
-                throw new IllegalArgumentException("Sản phẩm đã ẩn, không thể thêm vào giỏ");
-            }
-
-            CartItem existing = findItem(cart, variantId);
-            int nextQty = (existing != null ? existing.getQuantity() : 0) + quantity;
-            if (nextQty > resolveStock(variant)) {
-                throw new OutOfStockException("Số lượng vượt tồn kho");
-            }
-
-            if (existing != null) {
-                existing.setQuantity(nextQty);
-            } else {
-                CartItem item = new CartItem();
-                item.setVariant(variant);
-                item.setQuantity(nextQty);
-                cart.addItem(item);
-            }
-
-            return buildResponse(cart);
-        });
+        ProductVariant variant = getVariant(variantId);
+        CartItem item = findItem(CartDAO.findByCustomerId(customerId), variantId);
+        int oldQuantity = item == null ? 0 : item.getQuantity();
+        int newQuantity = Math.addExact(oldQuantity, quantity);
+        return saveItem(customerId, variant, oldQuantity, newQuantity);
     }
 
     public CartResponse updateQuantity(String customerId, String variantId, int quantity) {
         requireCustomerId(customerId);
         requireQuantity(quantity);
+        ProductVariant variant = getVariant(variantId);
+        CartItem item = findItem(CartDAO.findByCustomerId(customerId), variantId);
+        if (item == null) throw new NotFoundException("Biến thể không có trong giỏ hàng");
+        return saveItem(customerId, variant, item.getQuantity(), quantity);
+    }
+
+    private ProductVariant getVariant(String variantId) {
         if (variantId == null || variantId.isBlank()) {
             throw new IllegalArgumentException("Thiếu variantId");
         }
+        ProductVariant variant = ProductVariantDAO.findById(variantId);
+        if (variant == null) throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
+        if (variant.getProduct() == null || !variant.getProduct().isActive()) {
+            throw new IllegalArgumentException("Sản phẩm đã ngừng bán");
+        }
+        return variant;
+    }
 
-        return CartDAO.changeCart(customerId, variantId, false, (cart, variant) -> {
-            if (cart == null) {
-                throw new NotFoundException("Không tìm thấy giỏ hàng");
-            }
-
-            CartItem target = findItem(cart, variantId);
-            if (target == null) {
-                throw new NotFoundException("Biến thể không có trong giỏ hàng");
-            }
-
-            if (variant == null) {
-                throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
-            }
-            if (quantity > resolveStock(variant)) {
-                throw new OutOfStockException("Số lượng vượt tồn kho");
-            }
-
-            target.setQuantity(quantity);
-            return buildResponse(cart);
-        });
+    private CartResponse saveItem(String customerId, ProductVariant variant, int oldQuantity, int quantity) {
+        if (quantity > resolveStock(variant)) {
+            throw new OutOfStockException("Số lượng vượt tồn kho");
+        }
+        CartDAO.saveItem(customerId, variant.getVariantId(), oldQuantity, quantity);
+        return getCart(customerId);
     }
 
     public CartResponse removeFromCart(String customerId, String variantId) {
-        requireCustomerId(customerId);
         if (variantId == null || variantId.isBlank()) {
             throw new IllegalArgumentException("Thiếu variantId");
         }
-
-        return CartDAO.changeCart(customerId, null, false, (cart, variant) -> {
-            if (cart == null) {
-                return new CartResponse(null, List.of(), 0, BigDecimal.ZERO);
-            }
-            if (cart.getCartItems() != null) {
-                cart.getCartItems().removeIf(ci -> variantId.equals(ci.getVariantId()));
-            }
-            return buildResponse(cart);
-        });
+        removeSelected(customerId, List.of(variantId));
+        return getCart(customerId);
     }
 
     public List<CartItem> loadSelected(String customerId, List<String> ids) {
         requireCustomerId(customerId);
         if (ids == null || ids.isEmpty()) return List.of();
+        Cart cart = CartDAO.findByCustomerId(customerId);
+        if (cart == null) return List.of();
         List<String> selected = cleanIds(ids);
-        return CartDAO.readCart(customerId, cart -> {
-            if (cart == null) return List.of();
-            return cart.getCartItems().stream()
-                    .filter(item -> selected.contains(item.getVariantId())).toList();
-        });
+        return cart.getCartItems().stream()
+                .filter(item -> selected.contains(item.getVariantId())).toList();
     }
 
     public int removeSelected(String customerId, List<String> ids) {
         requireCustomerId(customerId);
         if (ids == null || ids.isEmpty()) return 0;
-        List<String> selected = cleanIds(ids);
-        return CartDAO.changeCart(customerId, null, false, (cart, variant) -> {
-            if (cart == null) return 0;
-            int before = cart.getCartItems().size();
-            cart.getCartItems().removeIf(item -> selected.contains(item.getVariantId()));
-            return before - cart.getCartItems().size();
-        });
+        return CartDAO.removeItems(customerId, cleanIds(ids));
     }
 
     private List<String> cleanIds(List<String> ids) {
@@ -148,7 +110,7 @@ public class CartService {
     }
 
     private CartItem findItem(Cart cart, String variantId) {
-        if (cart.getCartItems() == null) return null;
+        if (cart == null || cart.getCartItems() == null) return null;
         for (CartItem ci : cart.getCartItems()) {
             if (variantId.equals(ci.getVariantId())) {
                 return ci;
@@ -191,6 +153,6 @@ public class CartService {
     }
 
     private long resolveStock(ProductVariant v) {
-        return InventoryLogDAO.getTotalQuantityChange(v.getVariantId());
+        return inventoryService.getStock(v.getVariantId());
     }
 }

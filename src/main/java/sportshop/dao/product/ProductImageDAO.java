@@ -88,7 +88,7 @@ public class ProductImageDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.createQuery(
-                            "SELECT i FROM ProductImage i WHERE i.productId = :productId",
+                            "SELECT i FROM ProductImage i LEFT JOIN FETCH i.variant WHERE i.productId = :productId ORDER BY i.imageId",
                             ProductImage.class)
                     .setParameter("productId", productId)
                     .getResultList();

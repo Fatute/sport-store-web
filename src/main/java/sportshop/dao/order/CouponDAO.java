@@ -9,23 +9,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class CouponDAO {
-    private static void validate(Coupon coupon) {
-        if (coupon.getCode() == null || coupon.getCode().isBlank())
-            throw new IllegalArgumentException("Missing coupon code");
-        coupon.setCode(coupon.getCode().trim().toUpperCase(Locale.ROOT));
-        Double value = coupon.getDiscountValue();
-        if (value == null || !Double.isFinite(value) || value <= 0
-                || !("FIXED".equals(coupon.getDiscountType())
-                || ("PERCENT".equals(coupon.getDiscountType()) && value <= 100)))
-            throw new IllegalArgumentException("Invalid coupon discount");
-        if (coupon.getCreatedAt() != null && coupon.getExpiredAt() != null
-                && !coupon.getExpiredAt().isAfter(coupon.getCreatedAt()))
-            throw new IllegalArgumentException("Invalid coupon dates");
-    }
-
     public static void insert(Coupon coupon) {
-        if (coupon.getCreatedAt() == null) coupon.setCreatedAt(LocalDateTime.now());
-        validate(coupon);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -41,7 +25,6 @@ public class CouponDAO {
     }
 
     public static void update(Coupon coupon) {
-        validate(coupon);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {

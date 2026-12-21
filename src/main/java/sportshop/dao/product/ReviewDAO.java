@@ -7,14 +7,7 @@ import sportshop.model.product.Review;
 import java.util.List;
 
 public class ReviewDAO {
-    private static void validate(Review review) {
-        if (review == null) throw new IllegalArgumentException("Review must not be null");
-        if (review.getRating() < 1 || review.getRating() > 5)
-            throw new IllegalArgumentException("Rating must be between 1 and 5");
-    }
-
     public static void insert(Review review) {
-        validate(review);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -30,7 +23,6 @@ public class ReviewDAO {
     }
 
     public static void update(Review review) {
-        validate(review);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -85,7 +77,7 @@ public class ReviewDAO {
 
     public static List<Review> findByProductId(String productId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT r FROM Review r WHERE r.product.productId = :id ORDER BY r.reviewId", Review.class)
+            return em.createQuery("SELECT r FROM Review r JOIN FETCH r.user JOIN FETCH r.product WHERE r.product.productId = :id ORDER BY r.reviewId", Review.class)
                     .setParameter("id", productId).getResultList();
         }
     }

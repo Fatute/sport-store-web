@@ -12,7 +12,6 @@ import sportshop.util.DBUtil;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiFunction;
 
 public class InventoryLogDAO {
     public static void insert(InventoryLog log) {
@@ -31,8 +30,7 @@ public class InventoryLogDAO {
     }
 
     // Khóa biến thể trước khi đọc tồn và ghi thay đổi.
-    public static <T> T adjustStock(String adminId, InventoryLog log,
-                                    BiFunction<ProductVariant, Long, T> result) {
+    public static long adjustStock(String adminId, InventoryLog log) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -45,10 +43,12 @@ public class InventoryLogDAO {
             ProductVariant variant = findVariantForUpdate(em, log.getVariantId());
             if (variant == null) throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + log.getVariantId());
             long stock = getTotalQuantityChange(em, log.getVariantId()) + log.getQuantityChange();
-            T response = result.apply(variant, stock);
+            if (stock < 0) {
+                throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
+            }
             insert(em, log);
             trans.commit();
-            return response;
+            return stock;
         } catch (RuntimeException e) {
             if (trans.isActive()) trans.rollback();
             throw e;
@@ -91,7 +91,6 @@ public class InventoryLogDAO {
     }
 
     public static List<InventoryLog> findLogs(String variantId, String action, int page, int size) {
-        if (page < 1 || size < 1) throw new IllegalArgumentException("Trang và kích thước phải dương");
         boolean byVariant = variantId != null && !variantId.isBlank();
         boolean byAction = action != null && !action.isBlank() && !"ALL".equalsIgnoreCase(action);
         String jpql = "SELECT l FROM InventoryLog l LEFT JOIN FETCH l.admin WHERE 1=1"
@@ -192,9 +191,9 @@ public class InventoryLogDAO {
         }
     }
 
-    public static void deductForOrder(EntityManager em, InventoryLog log) {
+    public static void deductForOrder(EntityManager em, String orderId, InventoryLog log) {
         if (!"EXPORT".equals(log.getActionType()) || log.getQuantityChange() >= 0
-                || log.getAdmin() != null) {
+                || log.getAdmin() != null || !("ORDER:" + orderId).equals(log.getNote())) {
             throw new IllegalArgumentException("Log xuất kho không hợp lệ");
         }
 
@@ -202,6 +201,13 @@ public class InventoryLogDAO {
         if (findVariantForUpdate(em, variantId) == null) {
             throw new IllegalArgumentException("NOT_FOUND: Không tìm thấy biến thể");
         }
+
+        // Trạng thái bán có thể thay đổi sau khi khách bấm đặt hàng.
+        boolean active = em.createQuery(
+                "SELECT v.product.active FROM ProductVariant v WHERE v.variantId = :id", Boolean.class)
+                .setParameter("id", variantId)
+                .getSingleResult();
+        if (!active) throw new IllegalStateException("Sản phẩm đã ngừng bán");
 
         long stock = getTotalQuantityChange(em, variantId);
         if (stock < -(long) log.getQuantityChange()) {

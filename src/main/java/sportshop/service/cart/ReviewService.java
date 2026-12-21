@@ -53,7 +53,7 @@ public class ReviewService {
                 .map(r -> new ReviewResponse(
                         r.getReviewId(),
                         r.getProduct().getProductId(),
-                        resolveAuthorName(r.getUser().getUserId()),
+                        r.getUser().getFullName(),
                         r.getRating(),
                         r.getComment()
                 ))
@@ -90,7 +90,7 @@ public class ReviewService {
         return new ReviewResponse(
                 review.getReviewId(),
                 product.getProductId(),
-                resolveAuthorName(userId),
+                review.getUser().getFullName(),
                 review.getRating(),
                 review.getComment()
         );
@@ -110,7 +110,7 @@ public class ReviewService {
         return new ReviewResponse(
                 review.getReviewId(),
                 review.getProduct().getProductId(),
-                resolveAuthorName(userId),
+                review.getUser().getFullName(),
                 review.getRating(),
                 review.getComment()
         );
@@ -118,11 +118,6 @@ public class ReviewService {
 
     public void delete(String userId, String reviewId) {
         getOwnedReview(userId, reviewId);
-        // TODO: gọi ReviewDAO.delete(reviewId) khi bạn bổ sung hàm delete
-    }
-
-    private String resolveAuthorName(String userId) {
-        // TODO: lấy tên hiển thị từ User/CustomerDAO theo userId
-        return userId;
+        ReviewDAO.delete(reviewId);
     }
 }

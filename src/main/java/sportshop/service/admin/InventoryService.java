@@ -1,6 +1,8 @@
 package sportshop.service.admin;
 
 import sportshop.dao.admin.InventoryLogDAO;
+import sportshop.dao.product.ProductVariantDAO;
+import sportshop.model.order.OrderItem;
 import sportshop.dto.admin.InventoryLogResponse;
 import sportshop.dto.admin.StockAdjustmentRequest;
 import sportshop.dto.admin.StockResponse;
@@ -13,6 +15,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -44,40 +47,34 @@ public class InventoryService {
      * @return Danh sách StockResponse
      */
     public List<StockResponse> listStock(String keyword, String status, int threshold) {
-        try {
-            List<ProductVariant> variants = InventoryLogDAO.findAllVariantsWithProduct();
-            Map<String, Long> stockMap = InventoryLogDAO.getAllStockMap();
+        List<ProductVariant> variants = InventoryLogDAO.findAllVariantsWithProduct();
+        Map<String, Long> stockMap = InventoryLogDAO.getAllStockMap();
 
-            String kw = (keyword == null) ? "" : keyword.trim().toLowerCase();
-            String stFilter = (status == null) ? "" : status.trim().toUpperCase();
+        String kw = (keyword == null) ? "" : keyword.trim().toLowerCase();
+        String stFilter = (status == null) ? "" : status.trim().toUpperCase();
 
-            List<StockResponse> result = new ArrayList<>();
-            for (ProductVariant v : variants) {
-                long stock = stockMap.getOrDefault(v.getVariantId(), 0L);
-                String productName = (v.getProduct() != null) ? v.getProduct().getProductName() : "";
-                String stockStatus = resolveStockStatus(stock, threshold);
+        List<StockResponse> result = new ArrayList<>();
+        for (ProductVariant v : variants) {
+            long stock = stockMap.getOrDefault(v.getVariantId(), 0L);
+            String productName = (v.getProduct() != null) ? v.getProduct().getProductName() : "";
+            String stockStatus = resolveStockStatus(stock, threshold);
 
-                if (!kw.isEmpty()) {
-                    boolean match = v.getVariantId().toLowerCase().contains(kw)
-                            || (v.getSku() != null && v.getSku().toLowerCase().contains(kw))
-                            || productName.toLowerCase().contains(kw);
-                    if (!match) {
-                        continue;
-                    }
-                }
-
-                if (!stFilter.isEmpty() && !"ALL".equals(stFilter) && !stFilter.equals(stockStatus)) {
+            if (!kw.isEmpty()) {
+                boolean match = v.getVariantId().toLowerCase().contains(kw)
+                        || (v.getSku() != null && v.getSku().toLowerCase().contains(kw))
+                        || productName.toLowerCase().contains(kw);
+                if (!match) {
                     continue;
                 }
-
-                result.add(convertToStockResponse(v, stock, stockStatus));
             }
-            return result;
-        } catch (Exception e) {
-            System.out.println("Service Exception (listStock): " + e.getMessage());
-            e.printStackTrace();
-            return new ArrayList<>();
+
+            if (!stFilter.isEmpty() && !"ALL".equals(stFilter) && !stFilter.equals(stockStatus)) {
+                continue;
+            }
+
+            result.add(convertToStockResponse(v, stock, stockStatus));
         }
+        return result;
     }
 
     // ========== NHẬP / XUẤT KHO THỦ CÔNG ==========
@@ -105,14 +102,29 @@ public class InventoryService {
         int delta = "IMPORT".equals(action) ? input.quantity() : -input.quantity();
         String note = input.note() == null ? "" : input.note().trim();
         InventoryLog log = buildLog(null, input.variantId(), action, delta, note);
-        return InventoryLogDAO.adjustStock(adminId, log, this::stockAfterChange);
+        ProductVariant variant = ProductVariantDAO.findById(input.variantId());
+        if (variant == null) throw new IllegalArgumentException("Không tìm thấy biến thể");
+        long stock = InventoryLogDAO.adjustStock(adminId, log);
+        return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));
     }
 
-    private StockResponse stockAfterChange(ProductVariant variant, long stock) {
-        if (stock < 0) {
-            throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
+    // Sắp xếp theo mã biến thể để đặt và hủy đơn khóa kho theo cùng thứ tự.
+    public List<InventoryLog> buildOrderLogs(String orderId, List<OrderItem> items, boolean restore) {
+        Map<String, Integer> quantities = new TreeMap<>();
+        for (OrderItem item : items) {
+            quantities.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
         }
-        return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));
+        List<InventoryLog> logs = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
+            String variantId = entry.getKey();
+            int quantity = entry.getValue();
+            if (restore) {
+                logs.add(buildOrderRestoreLog(orderId, variantId, quantity));
+            } else {
+                logs.add(buildOrderExportLog(orderId, variantId, quantity));
+            }
+        }
+        return logs;
     }
 
     private void validateOrderStock(String orderId, String variantId, int quantity) {
@@ -147,18 +159,13 @@ public class InventoryService {
      * @return Danh sách InventoryLogResponse
      */
     public List<InventoryLogResponse> listLogs(String variantId, String action, int page, int size) {
-        try {
-            List<InventoryLog> logs = InventoryLogDAO.findLogs(variantId, action, page, size);
-            List<InventoryLogResponse> result = new ArrayList<>();
-            for (InventoryLog log : logs) {
-                result.add(convertToLogResponse(log));
-            }
-            return result;
-        } catch (Exception e) {
-            System.out.println("Service Exception (listLogs): " + e.getMessage());
-            e.printStackTrace();
-            return new ArrayList<>();
+        if (page < 1 || size < 1) throw new IllegalArgumentException("Trang và kích thước phải dương");
+        List<InventoryLog> logs = InventoryLogDAO.findLogs(variantId, action, page, size);
+        List<InventoryLogResponse> result = new ArrayList<>();
+        for (InventoryLog log : logs) {
+            result.add(convertToLogResponse(log));
         }
+        return result;
     }
 
     // ========== HELPER METHODS ==========

@@ -8,14 +8,11 @@ import sportshop.util.DBUtil;
 public class UserDAO {
 
     private static void save(User user, boolean insert) {
-        if (user.getEmail() == null || user.getEmail().isBlank())
-            throw new IllegalArgumentException("Missing email");
-        user.setEmail(user.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
-            Long duplicates = em.createQuery("SELECT COUNT(u) FROM User u WHERE LOWER(TRIM(u.email)) = :email "
+            Long duplicates = em.createQuery("SELECT COUNT(u) FROM User u WHERE LOWER(TRIM(u.email)) = LOWER(TRIM(:email)) "
                     + "AND u.userId <> :id", Long.class)
                     .setParameter("email", user.getEmail()).setParameter("id", user.getUserId()).getSingleResult();
             if (duplicates > 0) throw new IllegalArgumentException("Email already registered");

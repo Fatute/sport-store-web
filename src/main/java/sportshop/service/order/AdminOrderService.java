@@ -44,28 +44,14 @@ public class AdminOrderService {
             throw new IllegalArgumentException("Chỉ xác nhận thu tiền COD khi hoàn tất đơn hàng");
         }
 
-        switch (currentStatus) {
-            case "PENDING":
-                if (!"CONFIRMED".equals(newStatus) && !"CANCELLED".equals(newStatus)) {
-
-                    throw new IllegalStateException("Đơn hàng chỉ có thể xác nhận hoặc hủy");
-                }
-                break;
-
-            case "CONFIRMED":
-                if (!"SHIPPING".equals(newStatus)) {
-                    throw new IllegalStateException("Đơn hàng chỉ có thể chuyển sang giao hàng");
-                }
-                break;
-
-            case "SHIPPING":
-                if (!"COMPLETED".equals(newStatus)) {
-                    throw new IllegalStateException("Đơn hàng chỉ có thể chuyển sang hoàn thành");
-                }
-                break;
-
-            default:
-                throw new IllegalStateException("Trạng thái hiện tại không hợp lệ");
+        boolean allowed = switch (currentStatus) {
+            case "PENDING" -> "CONFIRMED".equals(newStatus) || "CANCELLED".equals(newStatus);
+            case "CONFIRMED" -> "SHIPPING".equals(newStatus);
+            case "SHIPPING" -> "COMPLETED".equals(newStatus);
+            default -> false;
+        };
+        if (!allowed) {
+            throw new IllegalStateException("Không thể chuyển từ " + currentStatus + " sang " + newStatus);
         }
 
         if ("COMPLETED".equals(newStatus) && !request.confirmCod()) {
@@ -104,7 +90,7 @@ public class AdminOrderService {
         }
         if ("COMPLETED".equals(request.status())) {
             paymentService.confirmPaid(order.getOrderId());
-        } else if (!OrderDAO.updateStatus(order.getOrderId(), request.status())) {
+        } else if (!OrderDAO.updateStatus(order.getOrderId(), order.getStatus(), request.status())) {
             throw new IllegalStateException("Trạng thái đơn hàng đã thay đổi");
         }
         return detail(order.getOrderId());

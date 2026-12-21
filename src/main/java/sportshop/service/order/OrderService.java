@@ -18,7 +18,8 @@ import sportshop.model.order.Payment;
 import sportshop.model.product.ProductVariant;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 
 public class OrderService {
 
@@ -94,28 +95,9 @@ public class OrderService {
             throw new IllegalStateException("Không thể hủy đơn đã thanh toán");
         }
 
-        Map<String, Integer> quantities = new TreeMap<>();
-
-        for (OrderItem item : OrderItemDAO.findByOrderId(orderId)) {
-            quantities.merge(
-                    item.getVariantId(),
-                    item.getQuantity(),
-                    Math::addExact
-            );
-        }
-
-        List<InventoryLog> refunds = new ArrayList<>();
-
-        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
-
-            InventoryLog log = inventoryService.buildOrderRestoreLog(
-                    orderId,
-                    entry.getKey(),
-                    entry.getValue()
-            );
-
-            refunds.add(log);
-        }
+        List<OrderItem> items = OrderItemDAO.findByOrderId(orderId);
+        List<InventoryLog> refunds = inventoryService.buildOrderLogs(orderId, items, true);
+        if (refunds.isEmpty()) throw new IllegalStateException("Đơn hàng không có sản phẩm để hoàn kho");
 
         if (!OrderDAO.cancelOrder(orderId, refunds)) {
             throw new IllegalStateException("Trạng thái đơn hàng đã thay đổi");

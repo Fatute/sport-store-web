@@ -8,7 +8,7 @@ import jakarta.persistence.NoResultException;
 import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.cart.CartItem;
-import sportshop.model.cart.CartItemId;
+import sportshop.dao.cart.CartDAO;
 import sportshop.model.order.Order;
 import sportshop.model.order.OrderItem;
 import sportshop.model.order.Payment;
@@ -50,19 +50,11 @@ public class OrderDAO {
             em.persist(order);
             em.persist(payment);
             for (InventoryLog log : logs) {
-                String variantId = log.getVariantId();
-
-                CartItemId id = new CartItemId(cartId, variantId);
-
-                CartItem item = em.find(CartItem.class, id, LockModeType.PESSIMISTIC_WRITE);
-
-                if (item == null
-                        || item.getQuantity() != -(long) log.getQuantityChange()
-                        || !("ORDER:" + order.getOrderId()).equals(log.getNote())) {
-
-                    throw new IllegalStateException("Giỏ hàng hoặc thông tin xuất kho đã thay đổi");
+                CartItem item = CartDAO.findForUpdate(em, cartId, log.getVariantId());
+                if (item == null || item.getQuantity() != -(long) log.getQuantityChange()) {
+                    throw new IllegalStateException("Giỏ hàng đã thay đổi");
                 }
-                InventoryLogDAO.deductForOrder(em, log);
+                InventoryLogDAO.deductForOrder(em, order.getOrderId(), log);
                 item.getCart().getCartItems().remove(item);
             }
             trans.commit();
@@ -80,7 +72,7 @@ public class OrderDAO {
         try {
             trans.begin();
             Order current = em.find(Order.class, order.getOrderId(), LockModeType.PESSIMISTIC_WRITE);
-            if (current == null || !java.util.Objects.equals(current.getStatus(), order.getStatus()))
+            if (current == null || !Objects.equals(current.getStatus(), order.getStatus()))
                 throw new IllegalStateException("Use updateStatus to change order status");
             if ("DRAFT".equals(current.getStatus())) {
                 current.setAddressId(order.getAddressId());
@@ -222,29 +214,23 @@ public class OrderDAO {
         }
     }
 
-    public static boolean updateStatus(String orderId, String status) {
-        return updateStatus(orderId, status, List.of());
+    public static boolean updateStatus(String orderId, String oldStatus, String newStatus) {
+        return updateStatus(orderId, oldStatus, newStatus, List.of());
     }
 
-    private static boolean updateStatus(String orderId, String status, List<InventoryLog> refunds) {
-        if (orderId == null || status == null) return false;
+    public static boolean cancelOrder(String orderId, List<InventoryLog> refunds) {
+        return updateStatus(orderId, "PENDING", "CANCELLED", refunds);
+    }
+
+    private static boolean updateStatus(String orderId, String oldStatus, String status,
+                                        List<InventoryLog> refunds) {
+        if (orderId == null || oldStatus == null || status == null) return false;
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
             Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
-            if (order == null || order.getStatus() == null) {
-                trans.rollback();
-                return false;
-            }
-            boolean allowed = switch (order.getStatus()) {
-                case "DRAFT" -> status.equals("PENDING");
-                case "PENDING" -> status.equals("CANCELLED") || status.equals("CONFIRMED") || status.equals("COMPLETED");
-                case "CONFIRMED" -> status.equals("SHIPPING") || status.equals("COMPLETED");
-                case "SHIPPING" -> status.equals("COMPLETED");
-                default -> false;
-            };
-            if (!allowed) {
+            if (order == null || !oldStatus.equals(order.getStatus())) {
                 trans.rollback();
                 return false;
             }
@@ -266,18 +252,11 @@ public class OrderDAO {
 
     // Dùng giao dịch của updateStatus sau khi đã khóa đơn hàng.
     private static void restoreOrderStock(EntityManager em, Order order, List<InventoryLog> refunds) {
-        if (!"PENDING".equals(order.getStatus()) || refunds == null || refunds.isEmpty()) {
-            throw new IllegalStateException("Không đủ thông tin để hủy và hoàn kho");
+        if (refunds == null || refunds.isEmpty()) {
+            throw new IllegalStateException("Thiếu thông tin hoàn kho");
         }
-
         String orderId = order.getOrderId();
-        long paid = em.createQuery("""
-                SELECT COUNT(p) FROM Payment p
-                WHERE p.orderId = :id AND p.paymentStatus = 'PAID'
-                """, Long.class)
-                .setParameter("id", orderId)
-                .getSingleResult();
-        if (paid > 0) {
+        if (PaymentDAO.hasPaidPayment(em, orderId)) {
             throw new IllegalStateException("Không thể hủy đơn đã thanh toán");
         }
 
@@ -286,32 +265,19 @@ public class OrderDAO {
             expected.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
         }
 
-        // Mỗi biến thể phải có đúng một dòng hoàn với đủ số lượng.
-        Map<String, InventoryLog> byVariant = new TreeMap<>();
+        // Đối chiếu với đơn đã khóa trước khi ghi nhật ký hoàn kho.
         for (InventoryLog refund : refunds) {
-            String variantId = refund.getVariantId();
-            if (byVariant.containsKey(variantId)
-                    || !Objects.equals(expected.get(variantId), refund.getQuantityChange())) {
+            Integer quantity = expected.remove(refund.getVariantId());
+            if (quantity == null || !quantity.equals(refund.getQuantityChange())) {
                 throw new IllegalStateException("Dòng hoàn kho không khớp với đơn");
             }
-            byVariant.put(variantId, refund);
         }
-        if (!expected.keySet().equals(byVariant.keySet())) {
+        if (!expected.isEmpty()) {
             throw new IllegalStateException("Thiếu biến thể cần hoàn kho");
         }
-
-        // Khóa biến thể theo cùng thứ tự với lúc đặt hàng.
-        for (InventoryLog refund : byVariant.values()) {
+        for (InventoryLog refund : refunds) {
             InventoryLogDAO.restoreForOrder(em, orderId, refund);
         }
-    }
-
-    public static boolean cancelOrder(String orderId, List<InventoryLog> refunds) {
-        return updateStatus(orderId, "CANCELLED", refunds);
-    }
-
-    public static boolean cancelOrder(String orderId) {
-        return updateStatus(orderId, "CANCELLED");
     }
 
     public static Order findWithItems(String orderId) {

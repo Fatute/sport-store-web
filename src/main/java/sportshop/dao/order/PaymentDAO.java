@@ -38,7 +38,7 @@ public class PaymentDAO {
     }
 
     // Khóa đơn trước thanh toán để tránh xác nhận và hủy cùng lúc.
-    public static Payment confirmCodAndCompleteOrder(String orderId) {
+    public static Payment confirmCodAndCompleteOrder(String orderId, String expectedStatus) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -48,8 +48,8 @@ public class PaymentDAO {
             if (order == null) {
                 throw new IllegalArgumentException("Không tìm thấy đơn hàng");
             }
-            if (!"SHIPPING".equals(order.getStatus()) && !"COMPLETED".equals(order.getStatus())) {
-                throw new IllegalStateException("Đơn hàng chưa ở trạng thái được xác nhận thu tiền");
+            if (!expectedStatus.equals(order.getStatus())) {
+                throw new IllegalStateException("Trạng thái đơn hàng đã thay đổi");
             }
 
             Payment payment = em.createQuery(
@@ -189,5 +189,12 @@ public class PaymentDAO {
         } finally {
             em.close();
         }
+    }
+
+    static boolean hasPaidPayment(EntityManager em, String orderId) {
+        return em.createQuery(
+                "SELECT COUNT(p) FROM Payment p WHERE p.orderId = :id AND p.paymentStatus = 'PAID'", Long.class)
+                .setParameter("id", orderId)
+                .getSingleResult() > 0;
     }
 }

@@ -1,10 +1,7 @@
 package sportshop.service.order;
 
-import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.dao.cart.CartDAO;
 import sportshop.dao.customer.AddressDAO;
-
-import sportshop.dao.order.CouponDAO;
 import sportshop.dao.order.OrderDAO;
 import sportshop.dao.product.ProductVariantDAO;
 import sportshop.dto.order.*;
@@ -14,13 +11,14 @@ import sportshop.model.customer.Address;
 import sportshop.model.order.*;
 import sportshop.model.product.ProductVariant;
 import sportshop.service.admin.InventoryService;
+import sportshop.service.cart.CouponService;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 
 public class CheckoutService {
 
+    private final CouponService couponService = new CouponService();
     private final PaymentService paymentService;
     private final InventoryService inventoryService;
 
@@ -32,36 +30,35 @@ public class CheckoutService {
     private void validateRequest(CheckoutRequest request) {
 
         if (request == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Thiếu thông tin đặt hàng");
         }
 
-        if (request.addressId() == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+        if (request.addressId() == null || request.addressId().isBlank()) {
+            throw new IllegalArgumentException("Vui lòng chọn địa chỉ giao hàng");
         }
 
         if (request.selectedVariantIds() == null || request.selectedVariantIds().isEmpty()) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Vui lòng chọn sản phẩm cần mua");
         }
 
         if (!"COD".equalsIgnoreCase(request.paymentMethod())) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Chỉ hỗ trợ thanh toán COD");
         }
 
         if (request.note() == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Thiếu trường ghi chú");
         }
     }
 
     private Address getAddress(String customerId, String addressId) {
-        
         Address address = AddressDAO.findById(addressId);
 
         if (address == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Không tìm thấy địa chỉ giao hàng");
         }
 
         if (customerId == null || !customerId.equals(address.getCustomerId())) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Địa chỉ không thuộc khách hàng");
         }
 
         return address;
@@ -71,17 +68,17 @@ public class CheckoutService {
         Cart cart = CartDAO.findByCustomerId(customerId);
 
         if (cart == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Không tìm thấy giỏ hàng");
         }
 
         return cart;
     }
 
     private List<CartItem> getCartItems(Cart cart, List<String> variantIds) {
-        List<CartItem> cartItems = CartDAO.findItems(cart.getCartId());
+        List<CartItem> cartItems = cart.getCartItems();
 
         if (cartItems.isEmpty()) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Giỏ hàng trống");
         }
 
         List<CartItem> selectedCartItems = new ArrayList<>();
@@ -89,16 +86,12 @@ public class CheckoutService {
         for (CartItem item : cartItems) {
 
             if (variantIds.contains(item.getVariantId())) {
-                if (item.getQuantity() <= 0) {
-                    throw new IllegalArgumentException("Du lieu khong hop le!");
-                }
-
                 selectedCartItems.add(item);
             }
         }
 
         if (selectedCartItems.size() != variantIds.size()) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Sản phẩm đã chọn không khớp với giỏ hàng");
         }
 
         return selectedCartItems;
@@ -108,11 +101,15 @@ public class CheckoutService {
         ProductVariant productVariant = ProductVariantDAO.findById(variantId);
 
         if (productVariant == null) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Không tìm thấy biến thể");
+        }
+
+        if (productVariant.getProduct() == null || !productVariant.getProduct().isActive()) {
+            throw new IllegalArgumentException("Sản phẩm đã ngừng bán");
         }
 
         if (!Double.isFinite(productVariant.getPrice()) || productVariant.getPrice() <= 0) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Giá sản phẩm không hợp lệ");
         }
 
         checkStock(variantId, quantity);
@@ -122,10 +119,10 @@ public class CheckoutService {
 
     private void checkStock(String variantId, int quantity) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
+            throw new IllegalArgumentException("Số lượng sản phẩm không hợp lệ");
         }
 
-        long stock = InventoryLogDAO.getTotalQuantityChange(variantId);
+        long stock = inventoryService.getStock(variantId);
 
         if (stock <= 0) {
             throw new IllegalStateException("Sản phẩm đã hết hàng");
@@ -142,10 +139,6 @@ public class CheckoutService {
         for (CartItem item : items) {
             ProductVariant variant = variants.get(item.getVariantId());
 
-            if (variant == null) {
-                throw new IllegalArgumentException("Du lieu khong hop le!");
-            }
-
             BigDecimal price = BigDecimal.valueOf(variant.getPrice());
 
             BigDecimal quantity = BigDecimal.valueOf(item.getQuantity());
@@ -155,37 +148,6 @@ public class CheckoutService {
             subtotal = subtotal.add(lineTotal);
         }
         return subtotal;
-    }
-
-    private BigDecimal calculateDiscount(Coupon coupon, BigDecimal subtotal) {
-        BigDecimal discount = BigDecimal.ZERO;
-
-        if (coupon == null) {
-            return BigDecimal.ZERO;
-        }
-
-        Double value = coupon.getDiscountValue();
-
-        if (value == null || !Double.isFinite(value) || value <= 0) {
-            throw new IllegalArgumentException("Giá trị giảm giá không hợp lệ");
-        }
-
-        BigDecimal discountValue = BigDecimal.valueOf(value);
-
-        if ("PERCENT".equals(coupon.getDiscountType())) {
-            if (value > 100) {
-                throw new IllegalArgumentException("Phần trăm giảm giá không hợp lệ");
-            }
-            discount = subtotal.multiply(discountValue)
-                    .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
-
-        } else if ("FIXED".equals(coupon.getDiscountType())) {
-            discount = discountValue;
-        } else {
-            throw new IllegalArgumentException("Du lieu khong hop le!");
-        }
-
-        return discount.min(subtotal);
     }
 
     private BigDecimal calculateShipping(BigDecimal subtotal) {
@@ -214,10 +176,6 @@ public class CheckoutService {
         for (CartItem item : items) {
             ProductVariant variant = variants.get(item.getVariantId());
 
-            if (variant == null) {
-                throw new IllegalArgumentException("Du lieu khong hop le!");
-            }
-
             OrderItem orderItem = new OrderItem(
                     UUID.randomUUID().toString(),
                     item.getVariantId(),
@@ -231,81 +189,41 @@ public class CheckoutService {
         return order;
     }
 
-    private List<InventoryLog> buildStockLogs(Order order) {
-        Map<String, Integer> quantities = new TreeMap<>();
-
-        for (OrderItem item : order.getOrderItems()) {
-            quantities.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
-        }
-
-        List<InventoryLog> logs = new ArrayList<>();
-
-        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
-            InventoryLog log = inventoryService.buildOrderExportLog(order.getOrderId(), entry.getKey(), entry.getValue());
-
-            logs.add(log);
-        }
-
-        return logs;
+    public CheckoutResponse preview(String customerId, CheckoutRequest request) {
+        return checkout(customerId, request, false);
     }
 
-    public CheckoutResponse preview(String customerId, CheckoutRequest request) {
+    public CheckoutResponse placeOrder(String customerId, CheckoutRequest request) {
+        return checkout(customerId, request, true);
+    }
+
+    private CheckoutResponse checkout(String customerId, CheckoutRequest request, boolean placeOrder) {
         validateRequest(request);
-
-        getAddress(customerId, request.addressId());
-
+        Address address = getAddress(customerId, request.addressId());
         Cart cart = getCart(customerId);
-
         List<CartItem> items = getCartItems(cart, request.selectedVariantIds());
 
         Map<String, ProductVariant> variants = new HashMap<>();
-
         for (CartItem item : items) {
             ProductVariant variant = getProductVariant(item.getVariantId(), item.getQuantity());
             variants.put(item.getVariantId(), variant);
         }
 
         BigDecimal subtotal = calculateSubtotal(items, variants);
-        Coupon coupon = CouponDAO.findByCode(request.couponCode());
-        BigDecimal discount = calculateDiscount(coupon, subtotal);
+        Coupon coupon = couponService.findValidCoupon(request.couponCode(), null);
+        BigDecimal discount = couponService.calculateDiscount(coupon, subtotal);
         BigDecimal shipping = calculateShipping(subtotal);
         BigDecimal total = calculateTotal(subtotal, discount, shipping);
 
-        return new CheckoutResponse(null, subtotal, shipping, discount, total);
-    }
-
-    public CheckoutResponse placeOrder(String customerId, CheckoutRequest request) {
-        validateRequest(request);
-
-        Address address = getAddress(customerId, request.addressId());
-
-        Cart cart = getCart(customerId);
-
-        List<CartItem> items = getCartItems(
-                cart,
-                request.selectedVariantIds());
-
-        Map<String, ProductVariant> variants = new HashMap<>();
-
-        for (CartItem item : items) {
-
-            ProductVariant variant = getProductVariant(
-                    item.getVariantId(),
-                    item.getQuantity());
-
-                variants.put(item.getVariantId(), variant);
-            }
-
-        BigDecimal subtotal = calculateSubtotal(items, variants);
-        Coupon coupon = CouponDAO.findByCode(request.couponCode());
-        BigDecimal discount = calculateDiscount(coupon, subtotal);
-        BigDecimal shipping = calculateShipping(subtotal);
-        BigDecimal total = calculateTotal(subtotal, discount, shipping);
+        if (!placeOrder) {
+            return new CheckoutResponse(null, subtotal, shipping, discount, total);
+        }
 
         Order order = createOrder(address, items, variants, coupon, total, request.note());
 
         Payment payment = paymentService.buildCod(order);
-        OrderDAO.placeOrder(order, payment, cart.getCartId(), buildStockLogs(order));
+        List<InventoryLog> logs = inventoryService.buildOrderLogs(order.getOrderId(), order.getOrderItems(), false);
+        OrderDAO.placeOrder(order, payment, cart.getCartId(), logs);
 
         return new CheckoutResponse(order.getOrderId(), subtotal, shipping, discount, total);
     }

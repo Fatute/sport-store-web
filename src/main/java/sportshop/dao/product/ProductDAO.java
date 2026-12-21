@@ -4,6 +4,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import sportshop.model.product.Product;
+import sportshop.model.product.ProductImage;
+import sportshop.model.product.ProductVariant;
+import jakarta.persistence.LockModeType;
 import sportshop.util.DBUtil;
 
 import java.util.List;
@@ -254,6 +257,59 @@ public class ProductDAO {
             return list.isEmpty() ? null : list.get(0);
         } finally {
             em.close();
+        }
+    }
+
+    // Lưu sản phẩm, biến thể và ảnh trong cùng một giao dịch.
+    public static void saveDetails(Product product, boolean creating, List<ProductVariant> variants,
+                                   List<ProductImage> images, List<String> removedIds) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            String id = product.getProductId();
+            if (creating) {
+                em.persist(product);
+            } else {
+                Product current = em.find(Product.class, id, LockModeType.PESSIMISTIC_WRITE);
+                if (current == null) throw new IllegalStateException("Sản phẩm đã bị xóa");
+                current.setProductName(product.getProductName());
+                current.setGender(product.getGender());
+                current.setBasePrice(product.getBasePrice());
+                current.setCategory(product.getCategory());
+                current.setBrand(product.getBrand());
+            }
+
+            for (ProductVariant variant : variants) {
+                if (creating) em.persist(variant);
+                else em.merge(variant);
+            }
+            if (images != null) {
+                replaceImages(em, id, images);
+            }
+            for (String variantId : removedIds) {
+                ProductVariantDAO.deleteIfUnused(em, variantId);
+            }
+            trans.commit();
+        } catch (RuntimeException e) {
+            if (trans.isActive()) trans.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    private static void replaceImages(EntityManager em, String productId, List<ProductImage> images) {
+        List<ProductImage> oldImages = em.createQuery(
+                "SELECT i FROM ProductImage i WHERE i.productId = :id", ProductImage.class)
+                .setParameter("id", productId)
+                .getResultList();
+        for (ProductImage image : oldImages) {
+            em.remove(image);
+        }
+        em.flush();
+        for (ProductImage image : images) {
+            em.persist(image);
         }
     }
 }
