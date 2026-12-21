@@ -24,8 +24,8 @@ public class OrderService {
 
     private final InventoryService inventoryService;
 
-    public OrderService() {
-        this.inventoryService = new InventoryService();
+    public OrderService(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
     }
 
     private void validateCustomer(String customerId) {

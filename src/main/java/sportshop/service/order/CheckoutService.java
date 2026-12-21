@@ -24,9 +24,9 @@ public class CheckoutService {
     private final PaymentService paymentService;
     private final InventoryService inventoryService;
 
-    public CheckoutService(PaymentService paymentService) {
+    public CheckoutService(PaymentService paymentService, InventoryService inventoryService) {
         this.paymentService = paymentService;
-        this.inventoryService = new InventoryService();
+        this.inventoryService = inventoryService;
     }
 
     private void validateRequest(CheckoutRequest request) {
