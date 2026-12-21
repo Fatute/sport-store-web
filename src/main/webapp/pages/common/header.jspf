@@ -1,0 +1,52 @@
+<header class="site-header">
+  <div class="promo-bar">
+    <p class="promo-bar__text">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN TỪ 500.000Đ</p>
+  </div>
+  <nav aria-label="Điều hướng chính" class="nav-bar">
+    <a class="brand-logo" href="${ctx}/home">NEWSPORTS</a>
+    <ul class="nav-links">
+      <li>
+        <a class="nav-link nav-link--home" href="${ctx}/home">Trang chủ</a>
+      </li>
+      <li>
+        <a class="nav-link nav-link--men" href="${ctx}/products?cat=nam">Nam</a>
+      </li>
+      <li>
+        <a class="nav-link nav-link--women" href="${ctx}/products?cat=nu">Nữ</a>
+      </li>
+      <li>
+        <a class="nav-link nav-link--accessories" href="${ctx}/products?cat=phu-kien">Phụ kiện</a>
+      </li>
+      <li>
+        <a class="nav-link nav-link--deals" href="${ctx}/products?cat=uu-dai">Ưu đãi</a>
+      </li>
+    </ul>
+    <form action="${ctx}/products" class="header-search" id="header-search-form" method="get" role="search">
+      <img alt="" class="header-search__icon" src="${ctx}/images/icon-search.svg"/>
+      <input aria-label="Tìm sản phẩm" class="header-search__input" id="header-search-input" name="keyword" placeholder="Tìm sản phẩm..." type="search"/>
+    </form>
+    <c:choose>
+      <c:when test="${not empty sessionScope.userId or not empty sessionScope.customerId}">
+        <a class="header-login" href="${ctx}/profile">Tài khoản</a>
+      </c:when>
+      <c:otherwise>
+        <a class="header-login" href="${ctx}/login">Đăng nhập</a>
+      </c:otherwise>
+    </c:choose>
+    <a class="header-cart" href="${ctx}/cart">
+    <span class="header-cart__icon-wrap">
+    <img alt="" class="header-cart__icon" src="${ctx}/images/icon-cart.svg"/>
+    <span class="header-cart__badge" id="header-cart-badge">${empty cart ? 0 : cart.totalUnits()}</span>
+    </span>
+    <span class="header-cart__label">Giỏ hàng</span>
+    </a>
+  </nav>
+</header>
+<c:if test="${not empty error}">
+  <p class="notice" role="alert"><c:out value="${error}"/>
+  </p>
+</c:if>
+<c:if test="${not empty success}">
+  <p class="notice" role="status"><c:out value="${success}"/>
+  </p>
+</c:if>

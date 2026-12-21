@@ -1,0 +1,150 @@
+<%@ include file="/pages/common/init.jspf" %>
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Thanh toán — NEWSPORTS</title>
+    <link href="${ctx}/css/base.css" rel="stylesheet"/>
+    <link href="${ctx}/css/pages/checkout.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="${ctx}/css/pages/jsp.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <%@ include file="/pages/common/header.jspf" %>
+      <main class="page-main">
+        <section aria-labelledby="co-title" class="co-header-section">
+          <p class="co-breadcrumb">
+          <a href="${ctx}/home">Trang chủ</a>
+          /   <a href="${ctx}/cart">Giỏ hàng</a>
+          /   Thanh toán</p>
+          <h1 class="co-title" id="co-title">Hoàn tất đơn hàng của bạn</h1>
+          <p class="co-subtitle">Chỉ một bước nữa để sẵn sàng cho buổi tập tiếp theo.</p>
+          <div aria-label="Tiến trình thanh toán" class="co-stepper">
+            <span class="co-stepper__done">01  GIỎ HÀNG  ✓</span>
+            <span>—</span>
+            <span class="co-stepper__active">02  THANH TOÁN</span>
+            <span>—   03  HOÀN TẤT</span>
+          </div>
+        </section>
+        <form action="${ctx}/checkout" aria-label="Thông tin giao hàng và tóm tắt đơn hàng" class="co-main-section" method="post">
+          <div class="co-left-col">
+            <!-- 01. Shipping Info -->
+            <div class="co-card co-card--shipping-info">
+              <h2>01. Thông tin nhận hàng</h2>
+              <c:forEach var="a" items="${addresses}">
+                <label><input type="radio" name="addressId" required value="<c:out value='${a.addressId()}'/>"
+                ${(empty param.addressId ? a.isDefault() : param.addressId eq a.addressId()) ? 'checked' : ''}>
+                <c:out value="${a.recipientName()}"/> · <c:out value="${a.phone()}"/>
+                <c:out value="${a.streetAddress()}"/>, <c:out value="${a.city()}"/>
+                </label>
+              </c:forEach>
+              <a href="${ctx}/addresses">Quản lý địa chỉ giao hàng ↗</a>
+              <label>Ghi chú <textarea name="note"><c:out value="${param.note}"/>
+              </textarea>
+              </label>
+            </div>
+            <!-- 02. Shipping Method -->
+            <div class="co-card co-card--shipping-method">
+              <h2 class="co-card__title">02. Phương thức vận chuyển</h2>
+              <div class="co-radio-card co-radio-card--ship is-selected">
+                <span class="co-radio-icon-wrap">
+                <img alt="" class="co-radio-ring" src="${ctx}/images/radio-selected.svg"/>
+                <img alt="" class="co-radio-dot" src="${ctx}/images/radio-unselected-1.svg"/>
+                </span>
+                <span class="co-radio-card__title">Giao hàng tiêu chuẩn</span>
+                <span class="co-radio-card__desc">Nhận hàng trong 2–4 ngày làm việc</span>
+                <span class="co-radio-card__price" id="co-ship-method-price"></span>
+              </div>
+            </div>
+            <!-- 03. Payment Method -->
+            <div class="co-card co-card--payment">
+              <h2 class="co-card__title">03. Phương thức thanh toán</h2>
+              <label class="co-radio-card co-radio-card--pay1 is-selected" data-payment="COD">
+              <input type="radio" name="paymentMethod" value="COD" checked>
+              <span class="co-radio-card__title">Thanh toán khi nhận hàng (COD)</span>
+              <span class="co-radio-card__desc">Thanh toán bằng tiền mặt khi đơn hàng được giao đến bạn.</span>
+              </label>
+            </div>
+            <a class="co-back-link" href="${ctx}/cart">←  Quay lại giỏ hàng</a>
+          </div>
+          <!-- Right Order Summary -->
+          <aside aria-label="Đơn hàng của bạn" class="co-summary-card">
+            <div class="co-summary__head">
+              <h2 class="co-summary__title">Đơn hàng của bạn</h2>
+              <span class="co-summary__count" id="co-summary-count"></span>
+            </div>
+            <c:set var="selected" value="${paramValues.selectedVariantIds == null ? null : paramValues.selectedVariantIds.stream().toList()}"/>
+            <div class="co-summary__items" id="co-summary-items">
+              <c:forEach var="item" items="${cart.items()}">
+                <label class="jsp-row">
+                <input type="checkbox" name="selectedVariantIds" value="<c:out value='${item.variantId()}'/>"
+                ${empty paramValues.selectedVariantIds or selected.contains(item.variantId()) ? 'checked' : ''}>
+                <c:out value="${item.name()}"/> × ${item.quantity()}
+                <b><fmt:formatNumber value="${item.lineTotal()}"/> đ</b>
+                </label>
+              </c:forEach>
+              <c:if test="${empty cart.items()}">
+                Giỏ hàng trống.
+              </c:if>
+            </div>
+            <div class="co-promo-block">
+              <p class="co-promo-label">Mã ưu đãi</p>
+              <div class="co-promo-row">
+                <input aria-label="Nhập mã ưu đãi" class="co-promo-input" id="co-promo-input" name="couponCode" placeholder="Nhập mã ưu đãi" type="text" value="<c:out value='${param.couponCode}'/>"/>
+                <button class="co-promo-btn" id="co-promo-btn" name="action" type="submit" value="preview">Tính lại</button>
+              </div>
+            </div>
+            <div class="co-totals">
+              <div class="co-totals__row">
+                <span class="co-totals__label" id="co-subtotal-label">Tạm tính</span>
+                <span class="co-totals__val" id="co-subtotal-val">
+                <c:if test="${empty preview}">
+                  —
+                </c:if>
+                <c:if test="${not empty preview}">
+                  <fmt:formatNumber value="${preview.subtotal()}" maxFractionDigits="0"/> đ
+                </c:if></span>
+              </div>
+              <div class="co-totals__row">
+                <span class="co-totals__label">Phí vận chuyển</span>
+                <span class="co-totals__val" id="co-shipping-val">
+                <c:if test="${empty preview}">
+                  —
+                </c:if>
+                <c:if test="${not empty preview}">
+                  <fmt:formatNumber value="${preview.shipping()}" maxFractionDigits="0"/> đ
+                </c:if></span>
+              </div>
+              <div class="co-totals__row">
+                <span class="co-totals__label">Giảm giá</span>
+                <span class="co-totals__val" id="co-discount-val">
+                <c:if test="${empty preview}">
+                  —
+                </c:if>
+                <c:if test="${not empty preview}">
+                  <fmt:formatNumber value="${preview.discount()}" maxFractionDigits="0"/> đ
+                </c:if></span>
+              </div>
+            </div>
+            <div class="co-grand-row">
+              <span class="co-grand-label">Tổng thanh toán</span>
+              <span class="co-grand-val" id="co-grand-val">
+              <c:if test="${empty preview}">
+                —
+              </c:if>
+              <c:if test="${not empty preview}">
+                <fmt:formatNumber value="${preview.total()}" maxFractionDigits="0"/> đ
+              </c:if></span>
+            </div>
+            <p class="co-vat-note">Đã bao gồm VAT</p>
+            <button class="btn-primary co-submit-btn" id="co-submit-btn" name="action" type="submit" value="placeOrder" ${empty cart.items() or empty addresses ? "disabled" : ""}>Đặt hàng  →</button>
+            <p class="co-terms-note">Bằng việc đặt hàng, bạn đồng ý với Điều khoản mua hàng và Chính sách bảo mật của NEWSPORTS.</p>
+            <div class="co-security-box">Thông tin của bạn luôn được bảo mật</div>
+          </aside>
+        </form>
+      </main>
+      <%@ include file="/pages/common/footer.jspf" %>
+    </div>
+  </body>
+</html>

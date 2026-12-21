@@ -1,0 +1,24 @@
+<div class="sneaker-art">
+  <div class="sneaker-art__layer sneaker-art__heel-tab"><img src="${ctx}/images/sneaker-heel-tab.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__upper"><img src="${ctx}/images/sneaker-upper.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__heel-panel"><img src="${ctx}/images/sneaker-heel-panel.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__tongue"><img src="${ctx}/images/sneaker-tongue.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__midfoot-panel"><img src="${ctx}/images/sneaker-midfoot-panel.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__laces">
+    <div class="sneaker-art__laces-inner"><img src="${ctx}/images/sneaker-laces.svg" alt="">
+    </div>
+  </div>
+  <div class="sneaker-art__layer sneaker-art__toe-panel"><img src="${ctx}/images/sneaker-toe-panel.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__outsole"><img src="${ctx}/images/sneaker-outsole.svg" alt="">
+  </div>
+  <div class="sneaker-art__layer sneaker-art__midsole">
+    <div class="sneaker-art__midsole-inner"><img src="${ctx}/images/sneaker-midsole.svg" alt="">
+    </div>
+  </div>
+</div>

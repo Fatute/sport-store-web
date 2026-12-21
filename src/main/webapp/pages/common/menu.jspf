@@ -1,0 +1,4 @@
+<a href="${ctx}/profile">Hồ sơ</a>
+<a href="${ctx}/addresses">Địa chỉ</a>
+<a href="${ctx}/preferences">Sở thích</a>
+<a href="${ctx}/orders">Đơn hàng</a>

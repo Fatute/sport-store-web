@@ -1,0 +1,84 @@
+/* Các phần tử HTML thay cho những điều khiển trước đây được tạo bằng script. */
+.notice, .jsp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+.notice { width: min(92%, 1312px); margin: 24px auto; background: var(--bg-soft); }
+.notice[role="alert"] { color: var(--status-out-text); background: var(--status-out-bg); }
+.jsp-row input[type="number"] { width: 64px; }
+.jsp-row input, .jsp-row button, .jsp-btn, .pd-size-list select, .pd-qty input {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+.jsp-row button, .jsp-btn { cursor: pointer; }
+.jsp-row button:hover, .jsp-btn:hover { background: var(--brand-accent); }
+.header-cart__badge:not(:empty) { display: inline-block; }
+.catalog-image { width: 100%; height: 100%; object-fit: contain; }
+.product-card__media .catalog-image { position: static; transform: none; }
+.pd-modal-backdrop:target { display: flex; }
+.pd-qty input { width: 100%; }
+.pd-size-list select { max-width: 100%; }
+.pd-review-cards, .inv-tx-list, .rev-chart-card, .rev-cat-card, .oc-items-list { overflow: auto; }
+.jsp-data { width: 100%; margin-top: 24px; }
+.jsp-data td { padding: 8px; border-bottom: 1px solid var(--border-color); }
+.rev-chart-card, .rev-cat-card { padding: 24px; }
+.admin-head__controls { display: flex; align-items: center; gap: 10px; }
+.inv-table-toolbar .jsp-btn { position: absolute; right: 12px; top: 18px; }
+.inv-table-toolbar .inv-status-select { right: 85px; left: auto; }
+.inv-mode-btn:has(:checked), .pref-sport-card:has(:checked), .pref-cat-chip:has(:checked) {
+  border-color: var(--brand-primary);
+  background: var(--bg-soft);
+  color: var(--brand-primary);
+}
+.pref-check-box { display: none; }
+.pref-sport-card input, .pref-cat-chip input { position: absolute; right: 14px; top: 14px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
+#address { margin: 28px auto; max-width: 640px; }
+.auth-section--register, .auth-card--register { height: auto; overflow: visible; }
+#register-form {
+  position: static;
+  transform: none;
+  display: grid;
+  gap: 10px;
+  margin: 32px auto;
+  width: min(432px, 92%);
+}
+#register-form > * { position: static; transform: none; max-width: 100%; }
+#register-form .phone-field input {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+}
+.co-card--shipping-info { height: auto; display: grid; gap: 20px; padding: 24px; }
+.co-card--shipping-info a { text-decoration: underline; }
+.co-card--shipping-info textarea {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+.co-card--payment { height: 150px; }
+.co-radio-card input { margin: 20px 16px; }
+.cart-rows { overflow: auto; }
+@media (max-width: 1439px) {
+  .nav-bar, .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .nav-bar { height: auto; width: 92%; justify-content: space-between; padding: 16px 0; }
+  .nav-bar :is(.brand-logo, .nav-link, .header-login, .header-cart, .header-search) {
+    position: static;
+    transform: none;
+  }
+  .site-footer, .auth-main { width: 100%; }
+}

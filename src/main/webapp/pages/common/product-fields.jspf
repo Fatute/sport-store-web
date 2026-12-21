@@ -1,0 +1,72 @@
+<div class="stack">
+  <section class="panel stack">
+    <h2>Thông tin sản phẩm</h2>
+    <label>Tên sản phẩm *<input name="productName" placeholder="Nhập tên sản phẩm" required value="<c:out value='${product.productName()}'/>"/>
+    </label>
+    <div class="grid">
+      <label>Mã sản phẩm *<input name="productId" pattern="[A-Za-z0-9_-]+" required value="<c:out value='${product.productId()}'/>"/>
+      </label>
+      <label>Giá bán (₫) *<input min="0" name="basePrice" required type="number" value="<c:out value='${product.basePrice()}'/>"/>
+      </label>
+      <label>Danh mục *<select name="categoryId" required>
+        <c:forEach var="cat" items="${categories}">
+          <option value="<c:out value='${cat.categoryId()}'/>" ${cat.categoryId() eq product.category().categoryId() ? "selected" : ""}><c:out value="${cat.categoryName()}"/>
+          </option>
+        </c:forEach>
+      </select>
+      </label>
+      <label>Thương hiệu<input name="brandId" value="<c:out value='${product.brand().brandId()}'/>"/>
+      </label>
+    </div>
+    <label>Giới tính<select name="gender">
+      <c:forEach var="gender" items="${['NAM','NU','UNISEX']}">
+        <option value="${gender}" ${gender eq product.gender() ? 'selected' : ''}>${gender}</option>
+      </c:forEach>
+    </select>
+    </label>
+    <label>Mô tả sản phẩm<textarea name="description"></textarea>
+    </label>
+  </section>
+  <section class="panel stack">
+    <h2>Ảnh sản phẩm</h2>
+    <div class="preview">
+    </div>
+    <label>Ảnh sản phẩm · PNG, JPG tối đa 5 MB<input accept="image/png,image/jpeg" id="image" name="image" type="file"/>
+    </label>
+    <label>Trạng thái<select name="active">
+      <option value="false">Ẩn</option>
+      <option value="true" ${product.active() ? "selected" : ""}>Hiển thị</option>
+    </select>
+    </label>
+  </section>
+</div>
+<section class="panel stack">
+  <div class="bar">
+    <h2>Biến thể và tồn kho</h2>
+    <button name="action" value="addVariant" formnovalidate>+ Thêm biến thể</button>
+  </div>
+  <div class="stack" id="variants">
+    <c:forEach var="v" items="${product.variants()}">
+      <div class="grid"><input type="hidden" name="variantId" value="<c:out value='${v.variantId()}'/>">
+        <label>SKU<input name="variantSku" value="<c:out value='${v.sku()}'/>">
+        </label>
+        <label>Size<input name="variantSize" value="<c:out value='${v.size()}'/>">
+        </label>
+        <label>Màu<input name="variantColor" value="<c:out value='${v.color()}'/>">
+        </label>
+        <label>Giá<input name="variantPrice" value="<c:out value='${v.price()}'/>">
+        </label>
+      </div>
+    </c:forEach>
+    <div class="grid">
+      <label>SKU mới<input name="newSku">
+      </label>
+      <label>Size<input name="newSize">
+      </label>
+      <label>Màu<input name="newColor">
+      </label>
+      <label>Giá<input type="number" min="0" name="newPrice">
+      </label>
+    </div>
+  </div>
+</section>

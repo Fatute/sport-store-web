@@ -5,7 +5,13 @@
     <session-timeout>30</session-timeout>
   </session-config>
   <welcome-file-list>
-    <welcome-file>index.html</welcome-file>
-    <welcome-file>pages/home.html</welcome-file>
+    <welcome-file>pages/index.jsp</welcome-file>
   </welcome-file-list>
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>JSP fragments</web-resource-name>
+      <url-pattern>/pages/common/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint/>
+  </security-constraint>
 </web-app>
