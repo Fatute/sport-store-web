@@ -3,7 +3,7 @@ package sportshop.model.product;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
-import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "brands")
@@ -20,7 +20,7 @@ public class Brand implements Serializable {
 
     //FK ngược lại cho Product
     @OneToMany(mappedBy = "brand")
-    private ArrayList<Product>  products;
+    private List<Product>  products;
 
     public Brand() {
         this.brandId = "";
