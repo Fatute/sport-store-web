@@ -28,6 +28,10 @@
     <c:choose>
       <c:when test="${not empty sessionScope.userId or not empty sessionScope.customerId}">
         <a class="header-login" href="${ctx}/profile">Tài khoản</a>
+
+        <form action="${ctx}/logout" class="header-logout-form" method="post">
+          <button class="header-logout-btn" type="submit">Đăng xuất</button>
+        </form>
       </c:when>
       <c:otherwise>
         <a class="header-login" href="${ctx}/login">Đăng nhập</a>
