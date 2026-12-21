@@ -102,7 +102,7 @@ public class InventoryService {
         int delta = "IMPORT".equals(action) ? input.quantity() : -input.quantity();
         String note = input.note() == null ? "" : input.note().trim();
         InventoryLog log = buildLog(null, input.variantId(), action, delta, note);
-        ProductVariant variant = ProductVariantDAO.findById(input.variantId());
+        ProductVariant variant = ProductVariantDAO.findDetailById(input.variantId());
         if (variant == null) throw new IllegalArgumentException("Không tìm thấy biến thể");
         long stock = InventoryLogDAO.adjustStock(adminId, log);
         return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));

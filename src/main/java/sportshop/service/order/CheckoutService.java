@@ -98,7 +98,7 @@ public class CheckoutService {
     }
 
     private ProductVariant getProductVariant(String variantId, int quantity) {
-        ProductVariant productVariant = ProductVariantDAO.findById(variantId);
+        ProductVariant productVariant = ProductVariantDAO.findDetailById(variantId);
 
         if (productVariant == null) {
             throw new IllegalArgumentException("Không tìm thấy biến thể");

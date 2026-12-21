@@ -91,11 +91,7 @@ public class ProductVariantDAO {
         }
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
-            return em.createQuery(
-                    "SELECT v FROM ProductVariant v LEFT JOIN FETCH v.product WHERE v.variantId = :id",
-                    ProductVariant.class)
-                    .setParameter("id", id)
-                    .getSingleResultOrNull();
+            return em.find(ProductVariant.class, id);
         } finally {
             em.close();
         }
@@ -167,6 +163,41 @@ public class ProductVariantDAO {
                             ProductVariant.class)
                     .setParameter("size", size)
                     .setParameter("color", color)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public static ProductVariant findDetailById(String variantId) {
+        if (variantId == null || variantId.trim().isEmpty()) {
+            return null;
+        }
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            List<ProductVariant> list = em.createQuery(
+                            "SELECT v FROM ProductVariant v LEFT JOIN FETCH v.product WHERE v.variantId = :id",
+                            ProductVariant.class)
+                    .setParameter("id", variantId)
+                    .getResultList();
+            return list.isEmpty() ? null : list.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
+    public static List<ProductVariant> findByProductIds(List<String> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return List.of();
+        }
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT v FROM ProductVariant v " +
+                                    "LEFT JOIN FETCH v.product " +
+                                    "WHERE v.product.productId IN :ids ORDER BY v.variantId",
+                            ProductVariant.class)
+                    .setParameter("ids", productIds)
                     .getResultList();
         } finally {
             em.close();

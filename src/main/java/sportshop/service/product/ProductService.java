@@ -1,6 +1,8 @@
 package sportshop.service.product;
 
-import sportshop.dao.product.*;
+import sportshop.dao.product.ProductDAO;
+import sportshop.dao.product.ProductImageDAO;
+import sportshop.dao.product.ProductVariantDAO;
 import sportshop.dto.common.PageResponse;
 import sportshop.dto.product.BrandResponse;
 import sportshop.dto.product.CategoryResponse;
@@ -33,29 +35,36 @@ public class ProductService {
     public PageResponse<ProductCardResponse> listProducts(ProductQuery query) {
         int page = normalizePage(query);
         int size = normalizeSize(query);
-        validatePrices(query);
+        validatePriceRange(query);
 
-        long total = ProductQueryDAO.countProducts(query, true);
+        Double minPrice = toDoubleOrNull(query != null ? query.minPrice() : null);
+        Double maxPrice = toDoubleOrNull(query != null ? query.maxPrice() : null);
+        String keyword = query != null ? query.keyword() : null;
+        String category = query != null ? query.category() : null;
+        String brand = query != null ? query.brand() : null;
+        String sort = query != null ? query.sort() : null;
+
+        long total = ProductDAO.countByFilter(true, keyword, category, brand, minPrice, maxPrice);
         if (total == 0) {
             return new PageResponse<>(List.of(), page, size, 0);
         }
 
-        List<Product> products = ProductQueryDAO.fetchProducts(query, true, page, size);
+        List<Product> products = ProductDAO.findByFilter(
+                true, keyword, category, brand, minPrice, maxPrice, sort, page, size);
         if (products.isEmpty()) {
             return new PageResponse<>(List.of(), page, size, total);
         }
 
-        List<String> productIds = extractProductIds(products);
-        Map<String, List<ProductImage>> imagesByProduct = ProductQueryDAO.loadImagesByProducts(productIds);
+        Map<String, List<ProductImage>> imagesByProduct =
+                groupImagesByProduct(ProductImageDAO.findByProductIdsWithVariant(extractProductIds(products)));
 
         List<ProductCardResponse> items = new ArrayList<>(products.size());
         for (Product p : products) {
-            String pid = p.getProductId();
             items.add(new ProductCardResponse(
-                    pid,
+                    p.getProductId(),
                     p.getProductName(),
                     toMoney(p.getBasePrice()),
-                    pickImageUrl(imagesByProduct.getOrDefault(pid, List.of()))
+                    pickImageUrl(imagesByProduct.getOrDefault(p.getProductId(), List.of()))
             ));
         }
         return new PageResponse<>(items, page, size, total);
@@ -64,26 +73,36 @@ public class ProductService {
     PageResponse<ProductDetailResponse> listProductDetails(ProductQuery query, boolean activeOnly) {
         int page = normalizePage(query);
         int size = normalizeSize(query);
-        validatePrices(query);
+        validatePriceRange(query);
 
-        long total = ProductQueryDAO.countProducts(query, activeOnly);
+        Double minPrice = toDoubleOrNull(query != null ? query.minPrice() : null);
+        Double maxPrice = toDoubleOrNull(query != null ? query.maxPrice() : null);
+        String keyword = query != null ? query.keyword() : null;
+        String category = query != null ? query.category() : null;
+        String brand = query != null ? query.brand() : null;
+        String sort = query != null ? query.sort() : null;
+
+        long total = ProductDAO.countByFilter(activeOnly, keyword, category, brand, minPrice, maxPrice);
         if (total == 0) {
             return new PageResponse<>(List.of(), page, size, 0);
         }
 
-        List<Product> products = ProductQueryDAO.fetchProducts(query, activeOnly, page, size);
+        List<Product> products = ProductDAO.findByFilter(
+                activeOnly, keyword, category, brand, minPrice, maxPrice, sort, page, size);
         if (products.isEmpty()) {
             return new PageResponse<>(List.of(), page, size, total);
         }
 
         List<String> productIds = extractProductIds(products);
-        Map<String, List<ProductVariant>> variantsByProduct = ProductQueryDAO.loadVariantsByProducts(productIds);
-        Map<String, List<ProductImage>> imagesByProduct = ProductQueryDAO.loadImagesByProducts(productIds);
+        Map<String, List<ProductVariant>> variantsByProduct =
+                groupVariantsByProduct(ProductVariantDAO.findByProductIds(productIds));
+        Map<String, List<ProductImage>> imagesByProduct =
+                groupImagesByProduct(ProductImageDAO.findByProductIdsWithVariant(productIds));
 
         List<ProductDetailResponse> items = new ArrayList<>(products.size());
         for (Product p : products) {
             String pid = p.getProductId();
-            items.add(assembleProductDetail(
+            items.add(toProductDetailResponse(
                     p,
                     variantsByProduct.getOrDefault(pid, List.of()),
                     imagesByProduct.getOrDefault(pid, List.of())
@@ -94,12 +113,12 @@ public class ProductService {
 
     public ProductDetailResponse getProductDetail(String productId) {
         String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
-        return buildProductDetail(id, true);
+        return loadProductDetail(id, true);
     }
 
     public VariantResponse getVariant(String variantId) {
         String id = normalizeRequired(variantId, "Mã biến thể không hợp lệ");
-        ProductVariant v = ProductVariantDAO.findById(id);
+        ProductVariant v = ProductVariantDAO.findDetailById(id);
         if (v == null) {
             throw new NoSuchElementException("Không tìm thấy biến thể: " + id);
         }
@@ -125,7 +144,7 @@ public class ProductService {
         );
     }
 
-    ProductDetailResponse buildProductDetail(String productId, boolean activeOnly) {
+    ProductDetailResponse loadProductDetail(String productId, boolean activeOnly) {
         Product p = ProductDAO.findProductDetail(productId);
         if (p == null) {
             throw new NoSuchElementException("Không tìm thấy sản phẩm: " + productId);
@@ -133,15 +152,14 @@ public class ProductService {
         if (activeOnly && !p.isActive()) {
             throw new NoSuchElementException("Sản phẩm đã ngừng bán: " + productId);
         }
-
         List<ProductVariant> variants = ProductVariantDAO.findByProductId(productId);
-        List<ProductImage> images = ProductImageDAO.findByProductId(productId);
-        return assembleProductDetail(p, variants, images);
+        List<ProductImage> images = ProductImageDAO.findByProductIdWithVariant(productId);
+        return toProductDetailResponse(p, variants, images);
     }
 
-    private ProductDetailResponse assembleProductDetail(Product p,
-                                                        List<ProductVariant> variants,
-                                                        List<ProductImage> images) {
+    private ProductDetailResponse toProductDetailResponse(Product p,
+                                                          List<ProductVariant> variants,
+                                                          List<ProductImage> images) {
         Map<String, List<ProductImage>> imagesByVariant = new HashMap<>();
         List<ProductImageResponse> imageResponses = new ArrayList<>(images.size());
         for (ProductImage img : images) {
@@ -157,12 +175,12 @@ public class ProductService {
             }
         }
 
-        String fallbackProductImage = pickImageUrl(images);
+        String fallbackImage = pickImageUrl(images);
         List<VariantResponse> variantResponses = new ArrayList<>(variants.size());
         for (ProductVariant v : variants) {
             String imageUrl = pickImageUrl(imagesByVariant.getOrDefault(v.getVariantId(), List.of()));
             if (imageUrl == null) {
-                imageUrl = fallbackProductImage;
+                imageUrl = fallbackImage;
             }
             variantResponses.add(new VariantResponse(
                     v.getVariantId(),
@@ -190,9 +208,12 @@ public class ProductService {
         );
     }
 
-    private void validatePrices(ProductQuery query) {
-        BigDecimal minPrice = query != null ? query.minPrice() : null;
-        BigDecimal maxPrice = query != null ? query.maxPrice() : null;
+    private static void validatePriceRange(ProductQuery query) {
+        if (query == null) {
+            return;
+        }
+        BigDecimal minPrice = query.minPrice();
+        BigDecimal maxPrice = query.maxPrice();
         if (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Giá tối thiểu không được âm");
         }
@@ -210,6 +231,24 @@ public class ProductService {
             ids.add(p.getProductId());
         }
         return ids;
+    }
+
+    private static Map<String, List<ProductImage>> groupImagesByProduct(List<ProductImage> images) {
+        Map<String, List<ProductImage>> map = new HashMap<>();
+        for (ProductImage img : images) {
+            map.computeIfAbsent(img.getProductId(), k -> new ArrayList<>()).add(img);
+        }
+        return map;
+    }
+
+    private static Map<String, List<ProductVariant>> groupVariantsByProduct(List<ProductVariant> variants) {
+        Map<String, List<ProductVariant>> map = new HashMap<>();
+        for (ProductVariant v : variants) {
+            if (v.getProduct() != null) {
+                map.computeIfAbsent(v.getProduct().getProductId(), k -> new ArrayList<>()).add(v);
+            }
+        }
+        return map;
     }
 
     static CategoryResponse toCategoryResponse(Category c) {
@@ -233,6 +272,10 @@ public class ProductService {
     static BigDecimal toMoney(double value) {
         BigDecimal bd = BigDecimal.valueOf(value).stripTrailingZeros();
         return bd.scale() < 0 ? bd.setScale(0) : bd;
+    }
+
+    static Double toDoubleOrNull(BigDecimal value) {
+        return value == null ? null : value.doubleValue();
     }
 
     static String pickImageUrl(List<ProductImage> images) {
@@ -269,5 +312,4 @@ public class ProductService {
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
-
 }

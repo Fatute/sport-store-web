@@ -3,13 +3,19 @@ package sportshop.dao.product;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
+import jakarta.persistence.LockModeType;
+import sportshop.model.product.Brand;
+import sportshop.model.product.Category;
 import sportshop.model.product.Product;
 import sportshop.model.product.ProductImage;
 import sportshop.model.product.ProductVariant;
-import jakarta.persistence.LockModeType;
 import sportshop.util.DBUtil;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class ProductDAO {
     public static void insert(Product product) {
@@ -258,6 +264,92 @@ public class ProductDAO {
         } finally {
             em.close();
         }
+    }
+
+    public static long countByFilter(boolean activeOnly, String keyword, String categoryId,
+                                     String brandId, Double minPrice, Double maxPrice) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, params);
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            TypedQuery<Long> q = em.createQuery("SELECT COUNT(p) FROM Product p" + where, Long.class);
+            params.forEach(q::setParameter);
+            return q.getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public static List<Product> findByFilter(boolean activeOnly, String keyword, String categoryId,
+                                             String brandId, Double minPrice, Double maxPrice,
+                                             String sort, int page, int size) {
+        if (page < 1) {
+            page = 1;
+        }
+        if (size <= 0) {
+            return List.of();
+        }
+        Map<String, Object> params = new LinkedHashMap<>();
+        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, params);
+        String orderBy = resolveOrderBy(sort);
+
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            TypedQuery<Product> q = em.createQuery(
+                    "SELECT p FROM Product p " +
+                            "LEFT JOIN FETCH p.category " +
+                            "LEFT JOIN FETCH p.brand" +
+                            where + " " + orderBy,
+                    Product.class);
+            params.forEach(q::setParameter);
+            q.setFirstResult((page - 1) * size);
+            q.setMaxResults(size);
+            return q.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    // Lưu sản phẩm, biến thể và ảnh trong cùng một giao dịch (theo mẫu PaymentDAO.confirmCodAndCompleteOrder)
+    private static String buildFilterWhere(boolean activeOnly, String keyword, String categoryId,
+                                           String brandId, Double minPrice, Double maxPrice,
+                                           Map<String, Object> params) {
+        StringBuilder where = new StringBuilder(" WHERE 1 = 1");
+        if (activeOnly) {
+            where.append(" AND p.active = true");
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            where.append(" AND LOWER(p.productName) LIKE :keyword");
+            params.put("keyword", "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%");
+        }
+        if (categoryId != null && !categoryId.isBlank()) {
+            where.append(" AND p.category.categoryId = :categoryId");
+            params.put("categoryId", categoryId.trim());
+        }
+        if (brandId != null && !brandId.isBlank()) {
+            where.append(" AND p.brand.brandId = :brandId");
+            params.put("brandId", brandId.trim());
+        }
+        if (minPrice != null) {
+            where.append(" AND p.basePrice >= :minPrice");
+            params.put("minPrice", minPrice);
+        }
+        if (maxPrice != null) {
+            where.append(" AND p.basePrice <= :maxPrice");
+            params.put("maxPrice", maxPrice);
+        }
+        return where.toString();
+    }
+
+    private static String resolveOrderBy(String sort) {
+        if (sort == null) {
+            return "ORDER BY p.productId ASC";
+        }
+        return switch (sort.trim()) {
+            case "priceAsc" -> "ORDER BY p.basePrice ASC, p.productId ASC";
+            case "priceDesc" -> "ORDER BY p.basePrice DESC, p.productId ASC";
+            default -> "ORDER BY p.productId ASC";
+        };
     }
 
     // Lưu sản phẩm, biến thể và ảnh trong cùng một giao dịch.

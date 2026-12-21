@@ -37,7 +37,7 @@ public class AdminProductService {
 
     public ProductDetailResponse get(String productId) {
         String id = normalizeRequired(productId, "Mã sản phẩm không hợp lệ");
-        return productService.buildProductDetail(id, false);
+        return productService.loadProductDetail(id, false);
     }
 
     public ProductDetailResponse create(ProductRequest input) {

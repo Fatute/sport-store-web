@@ -65,7 +65,7 @@ public class CartService {
         if (variantId == null || variantId.isBlank()) {
             throw new IllegalArgumentException("Thiếu variantId");
         }
-        ProductVariant variant = ProductVariantDAO.findById(variantId);
+        ProductVariant variant = ProductVariantDAO.findDetailById(variantId);
         if (variant == null) throw new NotFoundException("Không tìm thấy biến thể: " + variantId);
         if (variant.getProduct() == null || !variant.getProduct().isActive()) {
             throw new IllegalArgumentException("Sản phẩm đã ngừng bán");
