@@ -28,6 +28,12 @@ Thumbs.db
 #db
 /db
 
+# Local test catalog, PostgreSQL fixtures and image review exports
+/src/main/webapp/images/test-products/
+/test-data/
+/NEWSPORTS-duyet-anh/
+/NEWSPORTS-duyet-anh.zip
+
 # md
 KE_HOACH_NHOM_14-20_12_2026.md
 OR_MAPPING_PLAN.md
