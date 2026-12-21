@@ -31,8 +31,19 @@
 .jsp-data td { padding: 8px; border-bottom: 1px solid var(--border-color); }
 .rev-chart-card, .rev-cat-card { padding: 24px; }
 .admin-head__controls { display: flex; align-items: center; gap: 10px; }
-.inv-table-toolbar .jsp-btn { position: absolute; right: 12px; top: 18px; }
-.inv-table-toolbar .inv-status-select { right: 85px; left: auto; }
+.inv-table-toolbar { display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.inv-table-toolbar .inv-table-toolbar__title { position: static; margin-right: auto; }
+.inv-table-toolbar .inv-status-select { position: static; width: 150px; }
+.inv-table-toolbar .inv-search-input { position: static; width: 240px; }
+.inv-table-toolbar label { font-size: 13px; }
+.inv-table-toolbar input[type=date] {
+  padding: 6px; border: 1px solid var(--border-color); border-radius: 6px;
+  color: var(--text-primary); background: var(--bg-page);
+}
+.inv-table :is(th, td) { padding: 6px 12px; }
+.inv-table :is(th, td):nth-child(n+5):nth-child(-n+7) {
+  text-align: right; font-variant-numeric: tabular-nums;
+}
 .inv-mode-btn:has(:checked), .pref-sport-card:has(:checked), .pref-cat-chip:has(:checked) {
   border-color: var(--brand-primary);
   background: var(--bg-soft);

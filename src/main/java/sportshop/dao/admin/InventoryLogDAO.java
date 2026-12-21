@@ -12,8 +12,26 @@ import sportshop.util.DBUtil;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Date;
 
 public class InventoryLogDAO {
+
+    public static class NotFoundException extends IllegalStateException {
+
+        public NotFoundException(String message) {
+            super(message);
+        }
+    }
+
+    public static class OutOfStockException extends IllegalStateException {
+
+        public OutOfStockException(String message) {
+            super(message);
+        }
+    }
+
+
+
     public static void insert(InventoryLog log) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -37,18 +55,19 @@ public class InventoryLogDAO {
             trans.begin();
             if (adminId != null) {
                 Admin admin = findAdminById(em, adminId);
-                if (admin == null) throw new IllegalStateException("NOT_FOUND: Không tìm thấy admin " + adminId);
+                if (admin == null) throw new NotFoundException("NOT_FOUND: Không tìm thấy admin " + adminId);
                 log.setAdmin(admin);
             }
             ProductVariant variant = findVariantForUpdate(em, log.getVariantId());
-            if (variant == null) throw new IllegalStateException("NOT_FOUND: Không tìm thấy biến thể " + log.getVariantId());
-            long stock = getTotalQuantityChange(em, log.getVariantId()) + log.getQuantityChange();
-            if (stock < 0) {
-                throw new IllegalStateException("OUT_OF_STOCK: Số lượng vượt tồn kho");
+            if (variant == null) throw new NotFoundException("NOT_FOUND: Không tìm thấy biến thể " + log.getVariantId());
+            long currentStock = getTotalQuantityChange(em, log.getVariantId());
+            long newStock = currentStock + log.getQuantityChange();
+            if (newStock < 0) {
+                throw new OutOfStockException("OUT_OF_STOCK: Số lượng vượt tồn kho");
             }
             insert(em, log);
             trans.commit();
-            return stock;
+            return newStock;
         } catch (RuntimeException e) {
             if (trans.isActive()) trans.rollback();
             throw e;
@@ -64,7 +83,7 @@ public class InventoryLogDAO {
     }
 
     public static ProductVariant findVariantForUpdate(EntityManager em, String variantId) {
-        return em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE);
+        return em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE); // PESSIMISTIC_WRITE dung de khoa ban ghi(kieu critical session tranh viec dung dong thoi 1 ban ghi)
     }
 
     public static Admin findAdminById(EntityManager em, String adminId) {
@@ -102,6 +121,23 @@ public class InventoryLogDAO {
             if (byVariant) query.setParameter("variantId", variantId.trim());
             if (byAction) query.setParameter("action", action.trim().toUpperCase(java.util.Locale.ROOT));
             return query.setFirstResult(Math.multiplyExact(page - 1, size)).setMaxResults(size).getResultList();
+        }
+    }
+
+    public static long countLogs(String variantId, String action) {
+        boolean byVariant = variantId != null && !variantId.isBlank();
+        boolean byAction = action != null && !action.isBlank() && !"ALL".equalsIgnoreCase(action);
+
+        String jpql = "SELECT COUNT(l) FROM InventoryLog l WHERE 1=1"
+                + (byVariant ? " AND l.variantId = :variantId" : "")
+                + (byAction ? " AND l.actionType = :action" : "");
+
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            TypedQuery<Long> query = em.createQuery(jpql, Long.class);
+
+            if (byVariant) query.setParameter("variantId", variantId.trim());
+            if (byAction) query.setParameter("action", action.trim().toUpperCase(java.util.Locale.ROOT));
+            return query.getSingleResult();
         }
     }
 
@@ -180,6 +216,21 @@ public class InventoryLogDAO {
         }
     }
 
+    public static long getTotalImported(Date start, Date end) {
+        return getImportedQuantityMap(start, end).values().stream().mapToLong(Long::longValue).sum();
+    }
+
+    public static Map<String, Long> getImportedQuantityMap(Date start, Date end) {
+        String jpql = "SELECT l.variantId, SUM(l.quantityChange) "
+                + "FROM InventoryLog l "
+                + "WHERE l.actionType = 'IMPORT' "
+                + "AND l.quantityChange > 0 "
+                + "AND l.admin IS NOT NULL "
+                + "AND l.createdAt >= :start "
+                + "AND l.createdAt < :end";
+        return quantitiesByVariant(jpql, start, end, 1);
+    }
+
     //Tong xuat kho
     public static long getTotalExported(String variantId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
@@ -188,6 +239,40 @@ public class InventoryLogDAO {
             TypedQuery<Long> q = em.createQuery(qString, Long.class);
             q.setParameter("variantId", variantId);
             return q.getSingleResult();
+        }
+    }
+
+    public static long getTotalSoldQuantity(Date start, Date end) {
+        return getSoldQuantityMap(start, end).values().stream().mapToLong(Long::longValue).sum();
+    }
+
+    public static Map<String, Long> getSoldQuantityMap(Date start, Date end) {
+        String jpql = "SELECT l.variantId, SUM(l.quantityChange) "
+                + "FROM InventoryLog l "
+                + "WHERE l.actionType = 'EXPORT' "
+                + "AND l.quantityChange < 0 "
+                + "AND l.admin IS NULL "
+                + "AND l.createdAt >= :start "
+                + "AND l.createdAt < :end "
+                + "AND EXISTS ("
+                + "SELECT o.orderId FROM Order o "
+                + "WHERE l.note = CONCAT('ORDER:', o.orderId) "
+                + "OR l.note = o.orderId"
+                + ")";
+        return quantitiesByVariant(jpql, start, end, -1);
+    }
+
+    private static Map<String, Long> quantitiesByVariant(String jpql, Date start, Date end, int sign) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            List<Object[]> rows = em.createQuery(jpql + " GROUP BY l.variantId", Object[].class)
+                    .setParameter("start", start)
+                    .setParameter("end", end)
+                    .getResultList();
+            Map<String, Long> quantities = new HashMap<>();
+            for (Object[] row : rows) {
+                quantities.put((String) row[0], sign * ((Number) row[1]).longValue());
+            }
+            return quantities;
         }
     }
 
