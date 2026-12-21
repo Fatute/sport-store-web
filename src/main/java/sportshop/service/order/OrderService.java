@@ -1,6 +1,6 @@
 package sportshop.service.order;
 
-import sportshop.dao.admin.InventoryLogDAO;
+import sportshop.service.admin.InventoryService;
 import sportshop.dao.customer.AddressDAO;
 import sportshop.dao.order.OrderDAO;
 import sportshop.dao.order.OrderItemDAO;
@@ -18,13 +18,15 @@ import sportshop.model.order.Payment;
 import sportshop.model.product.ProductVariant;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class OrderService {
+
+    private final InventoryService inventoryService;
+
+    public OrderService() {
+        this.inventoryService = new InventoryService();
+    }
 
     private void validateCustomer(String customerId) {
         if (customerId == null || customerId.isBlank()) {
@@ -81,18 +83,6 @@ public class OrderService {
                 items, order.getTotalAmount(), paymentInfo);
     }
 
-    private int outstandingQuantity(String orderId, String variantId) {
-        int remaining = 0;
-        for (InventoryLog log : InventoryLogDAO.findByVariantId(variantId)) {
-            String note = log.getNote();
-            // CheckoutService ghi mã đơn trực tiếp, InventoryService thêm tiền tố ORDER:.
-            boolean exported = "EXPORT".equals(log.getActionType())
-                    && (orderId.equals(note) || ("ORDER:" + orderId).equals(note));
-            boolean restored = "IMPORT".equals(log.getActionType()) && ("CANCEL_ORDER:" + orderId).equals(note);
-            if (exported || restored) remaining = Math.subtractExact(remaining, log.getQuantityChange());
-        }
-        return remaining;
-    }
 
     OrderDetailResponse cancelAndRestoreStock(Order order) {
         if (!"PENDING".equals(order.getStatus())) {
@@ -104,16 +94,27 @@ public class OrderService {
             throw new IllegalStateException("Không thể hủy đơn đã thanh toán");
         }
 
-        List<InventoryLog> refunds = new ArrayList<>();
-        Set<String> variants = new HashSet<>();
+        Map<String, Integer> quantities = new TreeMap<>();
+
         for (OrderItem item : OrderItemDAO.findByOrderId(orderId)) {
-            String variantId = item.getVariantId();
-            if (!variants.add(variantId)) continue;
-            int quantity = outstandingQuantity(orderId, variantId);
-            if (quantity > 0) {
-                refunds.add(new InventoryLog(UUID.randomUUID().toString(), variantId,
-                        "IMPORT", quantity, "CANCEL_ORDER:" + orderId));
-            }
+            quantities.merge(
+                    item.getVariantId(),
+                    item.getQuantity(),
+                    Math::addExact
+            );
+        }
+
+        List<InventoryLog> refunds = new ArrayList<>();
+
+        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
+
+            InventoryLog log = inventoryService.buildOrderRestoreLog(
+                    orderId,
+                    entry.getKey(),
+                    entry.getValue()
+            );
+
+            refunds.add(log);
         }
 
         if (!OrderDAO.cancelOrder(orderId, refunds)) {
