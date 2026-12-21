@@ -7,6 +7,15 @@
   <welcome-file-list>
     <welcome-file>pages/index.jsp</welcome-file>
   </welcome-file-list>
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <page-encoding>UTF-8</page-encoding>
+    </jsp-property-group>
+  </jsp-config>
+  <request-character-encoding>UTF-8</request-character-encoding>
+  <response-character-encoding>UTF-8</response-character-encoding>
   <security-constraint>
     <web-resource-collection>
       <web-resource-name>JSP fragments</web-resource-name>
