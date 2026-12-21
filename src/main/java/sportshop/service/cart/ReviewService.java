@@ -73,7 +73,7 @@ public class ReviewService {
         if (product == null) {
             throw new CartService.NotFoundException("Không tìm thấy sản phẩm: " + input.productId());
         }
-        User userRef = new UserDAO().findById(userId);
+        User userRef = UserDAO.findById(userId);
         if (userRef == null) {
             throw new CartService.NotFoundException("Không tìm thấy người dùng");
         }

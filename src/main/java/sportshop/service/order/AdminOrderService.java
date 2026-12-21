@@ -12,7 +12,6 @@ import java.util.List;
 
 public class AdminOrderService {
 
-    private final AdminDAO adminDAO = new AdminDAO();
     private final OrderService orderService;
     private final PaymentService paymentService;
 
@@ -91,7 +90,7 @@ public class AdminOrderService {
     }
 
     public OrderDetailResponse changeStatus(String adminId, OrderStatusRequest request) {
-        if (adminId == null || adminId.isBlank() || adminDAO.findById(adminId) == null) {
+        if (adminId == null || adminId.isBlank() || AdminDAO.findById(adminId) == null) {
             throw new SecurityException("Không có quyền cập nhật đơn hàng");
         }
         if (request == null) {
