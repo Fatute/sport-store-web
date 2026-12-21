@@ -13,6 +13,7 @@ import sportshop.model.cart.*;
 import sportshop.model.customer.Address;
 import sportshop.model.order.*;
 import sportshop.model.product.ProductVariant;
+import sportshop.service.admin.InventoryService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -21,9 +22,11 @@ import java.util.*;
 public class CheckoutService {
 
     private final PaymentService paymentService;
+    private final InventoryService inventoryService;
 
     public CheckoutService(PaymentService paymentService) {
         this.paymentService = paymentService;
+        this.inventoryService = new InventoryService();
     }
 
     private void validateRequest(CheckoutRequest request) {
@@ -229,18 +232,20 @@ public class CheckoutService {
     }
 
     private List<InventoryLog> buildStockLogs(Order order) {
-        List<InventoryLog> logs = new ArrayList<>();
-        for (OrderItem item : order.getOrderItems()) {
+        Map<String, Integer> quantities = new TreeMap<>();
 
-            InventoryLog log = new InventoryLog(
-                    UUID.randomUUID().toString(),
-                    item.getVariantId(),
-                    "EXPORT",
-                    - item.getQuantity(),
-                    order.getOrderId());
+        for (OrderItem item : order.getOrderItems()) {
+            quantities.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
+        }
+
+        List<InventoryLog> logs = new ArrayList<>();
+
+        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
+            InventoryLog log = inventoryService.buildOrderExportLog(order.getOrderId(), entry.getKey(), entry.getValue());
 
             logs.add(log);
         }
+
         return logs;
     }
 

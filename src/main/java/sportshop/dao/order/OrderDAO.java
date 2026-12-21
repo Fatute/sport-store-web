@@ -5,16 +5,19 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.NoResultException;
-
 import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.cart.CartItem;
 import sportshop.model.cart.CartItemId;
 import sportshop.model.order.Order;
+import sportshop.model.order.OrderItem;
 import sportshop.model.order.Payment;
 import sportshop.util.DBUtil;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
 
 public class OrderDAO {
 
@@ -48,16 +51,18 @@ public class OrderDAO {
             em.persist(payment);
             for (InventoryLog log : logs) {
                 String variantId = log.getVariantId();
+
                 CartItemId id = new CartItemId(cartId, variantId);
+
                 CartItem item = em.find(CartItem.class, id, LockModeType.PESSIMISTIC_WRITE);
-                if (item == null || item.getQuantity() != -log.getQuantityChange()) {
-                    throw new IllegalStateException("Giỏ hàng đã thay đổi");
+
+                if (item == null
+                        || item.getQuantity() != -(long) log.getQuantityChange()
+                        || !("ORDER:" + order.getOrderId()).equals(log.getNote())) {
+
+                    throw new IllegalStateException("Giỏ hàng hoặc thông tin xuất kho đã thay đổi");
                 }
-                if (InventoryLogDAO.findVariantForUpdate(em, variantId) == null
-                        || InventoryLogDAO.getTotalQuantityChange(em, variantId) < item.getQuantity()) {
-                    throw new IllegalStateException("Số lượng tồn kho không đủ");
-                }
-                InventoryLogDAO.insert(em, log);
+                InventoryLogDAO.deductForOrder(em, log);
                 item.getCart().getCartItems().remove(item);
             }
             trans.commit();
@@ -243,10 +248,12 @@ public class OrderDAO {
                 trans.rollback();
                 return false;
             }
-            order.setStatus(status);
-            for (InventoryLog refund : refunds) {
-                InventoryLogDAO.insert(em, refund);
+
+            if ("CANCELLED".equals(status)) {
+                restoreOrderStock(em, order, refunds);
             }
+
+            order.setStatus(status);
             trans.commit();
             return true;
         } catch (RuntimeException e) {
@@ -254,6 +261,48 @@ public class OrderDAO {
             throw e;
         } finally {
             em.close();
+        }
+    }
+
+    // Dùng giao dịch của updateStatus sau khi đã khóa đơn hàng.
+    private static void restoreOrderStock(EntityManager em, Order order, List<InventoryLog> refunds) {
+        if (!"PENDING".equals(order.getStatus()) || refunds == null || refunds.isEmpty()) {
+            throw new IllegalStateException("Không đủ thông tin để hủy và hoàn kho");
+        }
+
+        String orderId = order.getOrderId();
+        long paid = em.createQuery("""
+                SELECT COUNT(p) FROM Payment p
+                WHERE p.orderId = :id AND p.paymentStatus = 'PAID'
+                """, Long.class)
+                .setParameter("id", orderId)
+                .getSingleResult();
+        if (paid > 0) {
+            throw new IllegalStateException("Không thể hủy đơn đã thanh toán");
+        }
+
+        Map<String, Integer> expected = new TreeMap<>();
+        for (OrderItem item : order.getOrderItems()) {
+            expected.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
+        }
+
+        // Mỗi biến thể phải có đúng một dòng hoàn với đủ số lượng.
+        Map<String, InventoryLog> byVariant = new TreeMap<>();
+        for (InventoryLog refund : refunds) {
+            String variantId = refund.getVariantId();
+            if (byVariant.containsKey(variantId)
+                    || !Objects.equals(expected.get(variantId), refund.getQuantityChange())) {
+                throw new IllegalStateException("Dòng hoàn kho không khớp với đơn");
+            }
+            byVariant.put(variantId, refund);
+        }
+        if (!expected.keySet().equals(byVariant.keySet())) {
+            throw new IllegalStateException("Thiếu biến thể cần hoàn kho");
+        }
+
+        // Khóa biến thể theo cùng thứ tự với lúc đặt hàng.
+        for (InventoryLog refund : byVariant.values()) {
+            InventoryLogDAO.restoreForOrder(em, orderId, refund);
         }
     }
 
