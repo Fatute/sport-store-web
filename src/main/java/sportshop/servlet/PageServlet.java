@@ -13,7 +13,7 @@ import java.io.IOException;
         "/home", "/products", "/product-detail",
         "/forgot-password", "/reset-password",
         "/profile", "/preferences", "/addresses",
-        "/cart", "/checkout", "/admin/products",
+        "/cart", "/admin/products",
         "/admin/product-add", "/admin/product-edit"
 })
 public class PageServlet extends HttpServlet {
