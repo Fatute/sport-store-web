@@ -25,7 +25,7 @@
       <div class="split">
         <section class="panel stack">
           <h2>Danh sách sản phẩm</h2>
-          <form action="${ctx}/admin/products" method="get"><input aria-label="Tìm sản phẩm" id="search" name="keyword" placeholder="Tìm theo tên hoặc mã sản phẩm" type="search"/>
+          <form action="${ctx}/admin/products" method="get"><input aria-label="Tìm sản phẩm" id="search" name="keyword" placeholder="Tìm theo tên sản phẩm" type="search"/>
           </form>
           <div class="scroll">
             <table>
@@ -65,8 +65,8 @@
           </div>
           <p class="muted">Ẩn sản phẩm đã phát sinh đơn hàng để giữ lịch sử giao dịch.</p>
         </section>
-        <form action="${ctx}/admin/product-add" class="stack" enctype="multipart/form-data" id="editor" method="post">
-        <%@ include file="/pages/common/product-fields.jspf" %>
+        <form action="${ctx}/admin/product-add" class="stack" id="editor" method="post">
+          <%@ include file="/pages/common/product-fields.jspf" %>
           <div class="actions">
             <a class="btn" href="${ctx}/admin/products">Hủy</a>
             <button class="primary" name="action" value="save">Lưu sản phẩm</button>
