@@ -10,7 +10,10 @@ import sportshop.model.admin.Admin;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.product.ProductVariant;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Locale;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +26,7 @@ import java.util.UUID;
  */
 public class InventoryService {
 
+    public static final int DEFAULT_THRESHOLD = 5;
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     // ========== LẤY TỒN KHO HIỆN TẠI ==========
@@ -50,31 +54,45 @@ public class InventoryService {
         List<ProductVariant> variants = InventoryLogDAO.findAllVariantsWithProduct();
         Map<String, Long> stockMap = InventoryLogDAO.getAllStockMap();
 
-        String kw = (keyword == null) ? "" : keyword.trim().toLowerCase();
-        String stFilter = (status == null) ? "" : status.trim().toUpperCase();
-
-        List<StockResponse> result = new ArrayList<>();
-        for (ProductVariant v : variants) {
-            long stock = stockMap.getOrDefault(v.getVariantId(), 0L);
-            String productName = (v.getProduct() != null) ? v.getProduct().getProductName() : "";
-            String stockStatus = resolveStockStatus(stock, threshold);
-
-            if (!kw.isEmpty()) {
-                boolean match = v.getVariantId().toLowerCase().contains(kw)
-                        || (v.getSku() != null && v.getSku().toLowerCase().contains(kw))
-                        || productName.toLowerCase().contains(kw);
-                if (!match) {
-                    continue;
-                }
-            }
-
-            if (!stFilter.isEmpty() && !"ALL".equals(stFilter) && !stFilter.equals(stockStatus)) {
-                continue;
-            }
-
-            result.add(convertToStockResponse(v, stock, stockStatus));
+        List<StockResponse> rows = new ArrayList<>();
+        for (ProductVariant variant : variants) {
+            long stock = stockMap.getOrDefault(variant.getVariantId(), 0L);
+            rows.add(convertToStockResponse(variant, stock, resolveStockStatus(stock, threshold)));
         }
-        return result;
+        return filterStock(rows, keyword, status);
+    }
+
+    private List<StockResponse> filterStock(List<StockResponse> rows, String keyword, String status) {
+        String key = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+        String filter = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        return rows.stream()
+                .filter(v -> filter.isEmpty() || "ALL".equals(filter) || filter.equals(v.status()))
+                .filter(v -> key.isEmpty() || v.variantId().toLowerCase(Locale.ROOT).contains(key)
+                        || (v.sku() != null && v.sku().toLowerCase(Locale.ROOT).contains(key))
+                        || (v.productName() != null && v.productName().toLowerCase(Locale.ROOT).contains(key)))
+                .toList();
+    }
+
+    public record InventoryReport(List<StockResponse> variants, List<StockResponse> stocks,
+            Map<String, Long> imported, Map<String, Long> sold,
+            long totalStock, long totalImported, long totalExported, long lowStockCount) {}
+
+    public InventoryReport getInventoryReport(LocalDate from, LocalDate to, String keyword, String status) {
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new IllegalArgumentException("Khoảng ngày không hợp lệ");
+        }
+        Date start = Date.from(from.atStartOfDay(VN_ZONE).toInstant());
+        Date end = Date.from(to.plusDays(1).atStartOfDay(VN_ZONE).toInstant());
+        List<StockResponse> all = listStock(null, null, DEFAULT_THRESHOLD);
+        Map<String, Long> imported = InventoryLogDAO.getImportedQuantityMap(start, end);
+        Map<String, Long> sold = InventoryLogDAO.getSoldQuantityMap(start, end);
+
+        // Bộ lọc chỉ áp dụng cho bảng. Các chỉ số bên trên luôn tính cho toàn kho.
+        return new InventoryReport(all, filterStock(all, keyword, status), imported, sold,
+                all.stream().mapToLong(StockResponse::stock).sum(),
+                imported.values().stream().mapToLong(Long::longValue).sum(),
+                sold.values().stream().mapToLong(Long::longValue).sum(),
+                all.stream().filter(v -> v.stock() <= DEFAULT_THRESHOLD).count());
     }
 
     // ========== NHẬP / XUẤT KHO THỦ CÔNG ==========
@@ -103,9 +121,28 @@ public class InventoryService {
         String note = input.note() == null ? "" : input.note().trim();
         InventoryLog log = buildLog(null, input.variantId(), action, delta, note);
         ProductVariant variant = ProductVariantDAO.findDetailById(input.variantId());
-        if (variant == null) throw new IllegalArgumentException("Không tìm thấy biến thể");
-        long stock = InventoryLogDAO.adjustStock(adminId, log);
-        return convertToStockResponse(variant, stock, resolveStockStatus(stock, 5));
+        if (variant == null) throw new StockException("Không tìm thấy biến thể", false);
+        try {
+            long stock = InventoryLogDAO.adjustStock(adminId, log);
+            return convertToStockResponse(variant, stock, resolveStockStatus(stock, DEFAULT_THRESHOLD));
+        } catch (InventoryLogDAO.OutOfStockException e) {
+            throw new StockException("Số lượng xuất vượt tồn kho.", true);
+        } catch (InventoryLogDAO.NotFoundException e) {
+            throw new StockException("Không tìm thấy biến thể hoặc quản trị viên.", false);
+        }
+    }
+
+    public static class StockException extends IllegalStateException {
+        private final boolean outOfStock;
+
+        public StockException(String message, boolean outOfStock) {
+            super(message);
+            this.outOfStock = outOfStock;
+        }
+
+        public boolean outOfStock() {
+            return outOfStock;
+        }
     }
 
     // Sắp xếp theo mã biến thể để đặt và hủy đơn khóa kho theo cùng thứ tự.

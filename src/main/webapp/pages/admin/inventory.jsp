@@ -28,29 +28,29 @@
         <!-- Page Header -->
         <section aria-labelledby="inv-title" class="admin-head">
           <h1 class="admin-head__title" id="inv-title">Quản lý kho</h1>
-          <p class="admin-head__subtitle">Theo dõi tồn kho và quản lý nhập, xuất</p>
+          <p class="admin-head__subtitle">Tổng quan toàn kho · Tồn hiện tại và biến động trong kỳ đã chọn</p>
         </section>
         <!-- KPI Cards -->
         <section aria-label="Chỉ số kho" class="admin-kpi-section">
           <div class="admin-kpi-grid">
             <div class="admin-kpi-card admin-kpi-card--primary">
               <p class="admin-kpi-card__label">Tổng số lượng tồn</p>
-              <p class="admin-kpi-card__value" id="kpi-total-stock"><c:out value="${totalStock}" default="—"/>
+              <p class="admin-kpi-card__value" id="kpi-total-stock"><c:out value="${report.totalStock()}" default="—"/>
               </p>
             </div>
             <div class="admin-kpi-card">
               <p class="admin-kpi-card__label">Nhập trong kỳ</p>
-              <p class="admin-kpi-card__value" id="kpi-total-in"><c:out value="${totalImported}" default="—"/>
+              <p class="admin-kpi-card__value" id="kpi-total-in"><c:out value="${report.totalImported()}" default="—"/>
               </p>
             </div>
             <div class="admin-kpi-card">
               <p class="admin-kpi-card__label">Xuất bán trong kỳ</p>
-              <p class="admin-kpi-card__value" id="kpi-total-out"><c:out value="${totalExported}" default="—"/>
+              <p class="admin-kpi-card__value" id="kpi-total-out"><c:out value="${report.totalExported()}" default="—"/>
               </p>
             </div>
             <div class="admin-kpi-card">
-              <p class="admin-kpi-card__label">Cần bổ sung hàng</p>
-              <p class="admin-kpi-card__value" id="kpi-need-restock"><c:out value="${lowStockCount}" default="—"/>
+              <p class="admin-kpi-card__label">Cần bổ sung (kể cả hết hàng)</p>
+              <p class="admin-kpi-card__value" id="kpi-need-restock"><c:out value="${report.lowStockCount()}" default="—"/>
               </p>
             </div>
           </div>
@@ -60,12 +60,14 @@
           <div class="inv-table-card">
             <form action="${ctx}/admin/inventory" class="inv-table-toolbar" method="get">
               <h2 class="inv-table-toolbar__title">Tồn kho theo sản phẩm</h2>
-              <input aria-label="Tìm tên sản phẩm, mã SKU" class="inv-search-input" id="inv-search-input" name="keyword" placeholder="Tìm tên sản phẩm, mã SKU..." type="search"/>
+              <label>Từ <input type="date" name="from" value="${from}" required></label>
+              <label>Đến <input type="date" name="to" value="${to}" required></label>
+              <input value="<c:out value='${param.keyword}'/>" aria-label="Tìm tên sản phẩm, mã SKU" class="inv-search-input" id="inv-search-input" name="keyword" placeholder="Tìm tên sản phẩm, mã SKU..." type="search"/>
               <select aria-label="Lọc trạng thái" class="inv-status-select" id="inv-status-select" name="status">
                 <option value="">Tất cả</option>
-                <option value="IN_STOCK">Còn hàng</option>
-                <option value="LOW">Sắp hết</option>
-                <option value="OUT_OF_STOCK">Hết hàng</option>
+                <option value="IN_STOCK" ${param.status eq 'IN_STOCK' ? 'selected' : ''}>Còn hàng</option>
+                <option value="LOW" ${param.status eq 'LOW' ? 'selected' : ''}>Sắp hết</option>
+                <option value="OUT_OF_STOCK" ${param.status eq 'OUT_OF_STOCK' ? 'selected' : ''}>Hết hàng</option>
               </select>
               <button class="jsp-btn">Lọc</button>
             </form>
@@ -76,7 +78,9 @@
                   <th>Sản phẩm</th>
                   <th>Size</th>
                   <th>Màu</th>
-                  <th>Tồn</th>
+                  <th>Nhập trong kỳ</th>
+                  <th>Xuất bán trong kỳ</th>
+                  <th>Tồn hiện tại</th>
                   <th>Trạng thái</th>
                 </tr>
               </thead>
@@ -91,6 +95,8 @@
                     </td>
                     <td><c:out value="${v.color()}"/>
                     </td>
+                    <td><c:out value="${report.imported()[v.variantId()]}" default="0"/></td>
+                    <td><c:out value="${report.sold()[v.variantId()]}" default="0"/></td>
                     <td><c:out value="${v.stock()}"/>
                     </td>
                     <td><c:out value="${v.status()}"/>
@@ -99,23 +105,25 @@
                 </c:forEach>
                 <c:if test="${empty stocks}">
                   <tr>
-                    <td colspan="6">Chưa có dữ liệu.</td>
+                    <td colspan="8">Chưa có dữ liệu.</td>
                   </tr>
                 </c:if>
               </tbody>
             </table>
-            <p class="inv-table-foot">Đơn vị tính theo biến thể sản phẩm</p>
+            <p class="inv-table-foot">Nhập thủ công và xuất theo đơn trước hoàn trả. Bộ lọc SKU và trạng thái chỉ áp dụng cho bảng.</p>
           </div>
         </section>
         <!-- Import/Export Slip & Recent Transactions -->
         <section aria-label="Phiếu nhập xuất và lịch sử giao dịch" class="inv-bottom-section">
           <form action="${ctx}/admin/inventory" class="inv-slip-card" method="post">
+            <input type="hidden" name="csrf" value="${sessionScope.inventoryToken}">
             <h2 class="inv-card-title">Tạo phiếu nhập / xuất</h2>
             <label class="inv-mode-btn inv-mode-btn--in" id="inv-mode-in"><input type="radio" name="action" value="IMPORT" checked>↓  Nhập kho</label>
             <label class="inv-mode-btn inv-mode-btn--out" id="inv-mode-out"><input type="radio" name="action" value="EXPORT" >↑  Xuất kho</label>
             <label class="inv-form-label inv-lbl-sku" for="inv-slip-sku">Sản phẩm / SKU</label>
             <select class="inv-form-control inv-ctrl-sku" id="inv-slip-sku" name="variantId" required>
-              <c:forEach var="v" items="${stocks}">
+              <option value="">Chọn biến thể</option>
+              <c:forEach var="v" items="${report.variants()}">
                 <option value="<c:out value='${v.variantId()}'/>"><c:out value="${v.sku()}"/> · <c:out value="${v.productName()}"/>
                 </option>
               </c:forEach>

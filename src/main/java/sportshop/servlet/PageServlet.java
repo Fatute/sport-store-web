@@ -13,10 +13,8 @@ import java.io.IOException;
         "/home", "/products", "/product-detail",
         "/forgot-password", "/reset-password",
         "/profile", "/preferences", "/addresses",
-        "/cart", "/checkout", "/orders", "/order-detail", "/order-complete",
-        "/admin/orders", "/admin/order-detail", "/admin/products",
-        "/admin/product-add", "/admin/product-edit",
-        "/admin/inventory", "/admin/revenue"
+        "/cart", "/checkout", "/admin/products",
+        "/admin/product-add", "/admin/product-edit"
 })
 public class PageServlet extends HttpServlet {
     @Override
