@@ -25,6 +25,7 @@
           </div>
         </section>
         <form id="select-items" method="get" action="${ctx}/checkout">
+          <input type="hidden" name="from" value="cart">
         </form>
         <section aria-label="Danh sách sản phẩm và tóm tắt đơn hàng" class="cart-main-section">
           <div class="cart-left-col">
@@ -36,7 +37,7 @@
                 <c:forEach var="item" items="${cart.items()}">
                   <div class="jsp-row">
                     <label><input type="checkbox" name="selectedVariantIds" form="select-items"
-                    value="<c:out value='${item.variantId()}'/>" checked>
+                    value="<c:out value='${item.variantId()}'/>" ${empty error ? 'checked' : ''}>
                     <c:out value="${item.name()}"/> · <c:out value="${item.size()}"/> · <c:out value="${item.color()}"/>
                     </label>
                     <form action="${ctx}/cart" method="post">

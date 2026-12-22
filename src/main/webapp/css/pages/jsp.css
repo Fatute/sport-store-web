@@ -81,7 +81,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
   border: 1px solid var(--border-color);
   border-radius: 6px;
 }
-.co-card--payment { height: 150px; }
+.co-card--payment { height: 220px; }
+.co-card--payment .co-radio-card--pay2 { height: 62px; }
+.co-card--payment .co-radio-card:has(input:checked) {
+  border-color: var(--brand-primary);
+  background: var(--bg-soft);
+}
+.co-card--payment .co-radio-card:has(input:disabled) { opacity: .65; cursor: not-allowed; }
 .co-radio-card input { margin: 20px 16px; }
 .cart-rows { overflow: auto; }
 @media (max-width: 1439px) {

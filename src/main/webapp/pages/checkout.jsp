@@ -60,10 +60,17 @@
             <!-- 03. Payment Method -->
             <div class="co-card co-card--payment">
               <h2 class="co-card__title">03. Phương thức thanh toán</h2>
-              <label class="co-radio-card co-radio-card--pay1 is-selected" data-payment="COD">
-              <input type="radio" name="paymentMethod" value="COD" checked>
+              <c:set var="qrSelected" value="${qrEnabled and param.paymentMethod eq 'VIETQR'}"/>
+              <label class="co-radio-card co-radio-card--pay1" data-payment="COD">
+              <input type="radio" name="paymentMethod" value="COD" ${qrSelected ? '' : 'checked'}>
               <span class="co-radio-card__title">Thanh toán khi nhận hàng (COD)</span>
               <span class="co-radio-card__desc">Thanh toán bằng tiền mặt khi đơn hàng được giao đến bạn.</span>
+              </label>
+              <label class="co-radio-card co-radio-card--pay2">
+                <input type="radio" name="paymentMethod" value="VIETQR"
+                       ${qrSelected ? 'checked' : ''} ${qrEnabled ? '' : 'disabled'}>
+                <span class="co-radio-card__title">Chuyển khoản qua VietQR</span>
+                <span class="co-radio-card__desc">${qrEnabled ? 'Quét mã bằng ứng dụng ngân hàng sau khi đặt hàng.' : 'Tạm thời chưa khả dụng. Vui lòng chọn COD.'}</span>
               </label>
             </div>
             <a class="co-back-link" href="${ctx}/cart">←  Quay lại giỏ hàng</a>
@@ -74,12 +81,11 @@
               <h2 class="co-summary__title">Đơn hàng của bạn</h2>
               <span class="co-summary__count" id="co-summary-count"></span>
             </div>
-            <c:set var="selected" value="${paramValues.selectedVariantIds == null ? null : paramValues.selectedVariantIds.stream().toList()}"/>
             <div class="co-summary__items" id="co-summary-items">
               <c:forEach var="item" items="${cart.items()}">
                 <label class="jsp-row">
                 <input type="checkbox" name="selectedVariantIds" value="<c:out value='${item.variantId()}'/>"
-                ${empty paramValues.selectedVariantIds or selected.contains(item.variantId()) ? 'checked' : ''}>
+                       ${selectedIds.contains(item.variantId()) ? 'checked' : ''}>
                 <c:out value="${item.name()}"/> × ${item.quantity()}
                 <b><fmt:formatNumber value="${item.lineTotal()}"/> đ</b>
                 </label>

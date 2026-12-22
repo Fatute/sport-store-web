@@ -2,6 +2,7 @@ package sportshop.service.order;
 
 import sportshop.dao.admin.AdminDAO;
 import sportshop.dao.order.OrderDAO;
+import sportshop.dao.order.PaymentDAO;
 import sportshop.dto.order.OrderDetailResponse;
 import sportshop.dto.order.OrderStatusRequest;
 import sportshop.dto.order.OrderSummaryResponse;
@@ -31,7 +32,7 @@ public class AdminOrderService {
         return order;
     }
 
-    private void validateStatusChange(Order order, OrderStatusRequest request) {
+    private void validateStatusChange(Order order, OrderStatusRequest request, boolean qr) {
         String currentStatus = order.getStatus();
         String newStatus = request.status();
         if (newStatus == null || newStatus.isBlank()) {
@@ -54,7 +55,13 @@ public class AdminOrderService {
             throw new IllegalStateException("Không thể chuyển từ " + currentStatus + " sang " + newStatus);
         }
 
-        if ("COMPLETED".equals(newStatus) && !request.confirmCod()) {
+        if (request.confirmTransfer() && (!qr || !"CONFIRMED".equals(newStatus))) {
+            throw new IllegalStateException("Chỉ xác nhận chuyển khoản khi xác nhận đơn VietQR.");
+        }
+        if (qr && "CONFIRMED".equals(newStatus) && !request.confirmTransfer()) {
+            throw new IllegalStateException("Hãy đối chiếu giao dịch và xác nhận đã nhận đủ tiền.");
+        }
+        if (!qr && "COMPLETED".equals(newStatus) && !request.confirmCod()) {
             throw new IllegalStateException(
                     "Vui lòng xác nhận đã thu tiền COD"
             );
@@ -83,12 +90,18 @@ public class AdminOrderService {
             throw new IllegalArgumentException("Thiếu yêu cầu cập nhật đơn hàng");
         }
         Order order = getOrder(request.orderId());
-        validateStatusChange(order, request);
+        var payment = PaymentDAO.findByOrderId(order.getOrderId());
+        boolean qr = payment != null && VietQr.METHOD.equals(payment.getPaymentMethod());
+        validateStatusChange(order, request, qr);
 
         if ("CANCELLED".equals(request.status())) {
             return orderService.cancelAndRestoreStock(order);
         }
-        if ("COMPLETED".equals(request.status())) {
+        if (qr && "CONFIRMED".equals(request.status())) {
+            PaymentDAO.confirmTransferAndOrder(order.getOrderId());
+        } else if (qr && !"PAID".equals(payment.getPaymentStatus())) {
+            throw new IllegalStateException("Chưa xác nhận chuyển khoản.");
+        } else if (!qr && "COMPLETED".equals(request.status())) {
             paymentService.confirmPaid(order.getOrderId());
         } else if (!OrderDAO.updateStatus(order.getOrderId(), order.getStatus(), request.status())) {
             throw new IllegalStateException("Trạng thái đơn hàng đã thay đổi");

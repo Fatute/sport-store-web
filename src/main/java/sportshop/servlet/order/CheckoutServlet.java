@@ -1,6 +1,6 @@
 package sportshop.servlet.order;
 
-import com.sun.codemodel.JCatchBlock;
+import sportshop.service.order.VietQr;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -56,7 +56,8 @@ public class CheckoutServlet extends HttpServlet {
             } else if ("placeOrder".equals(action)) {
                 CheckoutResponse result = checkoutService.placeOrder(customerId, input);
 
-                response.sendRedirect(request.getContextPath() + "/order-complete?orderId=" + result.orderId());
+                String page = VietQr.METHOD.equals(input.paymentMethod()) ? "/payment-qr" : "/order-complete";
+                response.sendRedirect(request.getContextPath() + page + "?orderId=" + result.orderId());
             } else {
                 response.sendError(400);
             }
@@ -77,12 +78,35 @@ public class CheckoutServlet extends HttpServlet {
 
             return;
         }
-
         String customerId = session.getAttribute("customerId").toString();
+
+        String from = request.getParameter("from");
+        String[] Ids = request.getParameterValues("selectedVariantIds");
+
+        if ("cart".equals(from) && Ids == null) {
+            session.setAttribute("cartError", "Vui lòng chọn ít nhất một sản phẩm để thanh toán.");
+
+            response.sendRedirect(request.getContextPath() + "/cart");
+
+            return;
+        }
+
         showCheckout(request, response, customerId);
     }
 
     private void showCheckout(HttpServletRequest request, HttpServletResponse response, String customerId) throws IOException, ServletException {
+        String[] ids = request.getParameterValues("selectedVariantIds");
+
+        List<String> selectedIds;
+
+        if (ids == null) {
+            selectedIds = List.of();
+        } else {
+            selectedIds = Arrays.asList(ids);
+        }
+
+        request.setAttribute("selectedIds", selectedIds);
+        request.setAttribute("qrEnabled", VietQr.enabled());
         request.setAttribute("cart", cartService.getCart(customerId));
         request.setAttribute("addresses", addressService.list(customerId));
 

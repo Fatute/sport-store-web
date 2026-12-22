@@ -41,16 +41,16 @@ public class PaymentService {
             throw new IllegalStateException("Đơn hàng đã có thanh toán");
         }
 
-        Payment payment = buildCod(savedOrder);
+        Payment payment = buildPayment(savedOrder, "COD");
         PaymentDAO.insert(payment);
         return payment;
     }
 
-    Payment buildCod(Order savedOrder) {
+    Payment buildPayment(Order savedOrder, String method) {
         Payment payment = new Payment(
                 UUID.randomUUID().toString(),
                 savedOrder.getOrderId(),
-                "COD",
+                method,
                 null,
                 "UNPAID",
                 null

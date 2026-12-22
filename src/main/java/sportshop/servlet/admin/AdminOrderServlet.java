@@ -66,7 +66,8 @@ public class AdminOrderServlet extends HttpServlet {
         String status = request.getParameter("status");
         boolean confirmCod = Boolean.parseBoolean(request.getParameter("confirmCod"));
 
-        OrderStatusRequest input = new OrderStatusRequest(orderId, status, confirmCod);
+        boolean confirmTransfer = Boolean.parseBoolean(request.getParameter("confirmTransfer"));
+        OrderStatusRequest input = new OrderStatusRequest(orderId, status, confirmCod, confirmTransfer);
 
         try {
 
