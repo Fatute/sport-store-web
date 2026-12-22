@@ -10,11 +10,9 @@ import java.io.IOException;
 
 // Chỉ hiển thị giao diện. Khi viết Servlet nghiệp vụ, chuyển URL tương ứng sang Servlet đó.
 @WebServlet({
-        "/home", "/products", "/product-detail",
         "/forgot-password", "/reset-password",
         "/profile", "/preferences", "/addresses",
-        "/cart", "/checkout", "/admin/products",
-        "/admin/product-add", "/admin/product-edit"
+        "/cart"
 })
 public class PageServlet extends HttpServlet {
     @Override
