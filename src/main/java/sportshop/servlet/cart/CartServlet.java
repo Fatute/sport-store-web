@@ -1,105 +1,71 @@
 package sportshop.servlet.cart;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import sportshop.dto.cart.CartItemRequest;
 import sportshop.dto.cart.CartResponse;
 import sportshop.service.cart.CartService;
 
 import java.io.IOException;
 
-@WebServlet("/api/cart")
+@WebServlet("/cart")
 public class CartServlet extends HttpServlet {
-    private final CartService cartService = new CartService();
+    private final CartService cartService= new CartService();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String customerId = getCustomerId(req);
-        if (customerId == null) {
-            writeError(resp, 401, "UNAUTHORIZED", "Chưa đăng nhập");
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("customerId") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
-        CartResponse data = cartService.getCart(customerId);
-        writeJson(resp, 200, data);
+
+        String customerId = (String)session.getAttribute("customerId");
+        CartResponse cart = cartService.getCart(customerId);
+        request.setAttribute("cart", cart);
+        request.getRequestDispatcher("/pages/cart.jsp").forward(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String customerId = getCustomerId(req);
-        if (customerId == null) {
-            writeError(resp, 401, "UNAUTHORIZED", "Chưa đăng nhập");
+    protected void doPost(HttpServletRequest request,HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("customerId") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
+
+        String customerId = (String)session.getAttribute("customerId");
+        String action = request.getParameter("action");
+        String variantId = request.getParameter("variantId");
+
         try {
-            CartItemRequest body = readJson(req, CartItemRequest.class);
-            CartResponse data = cartService.addToCart(customerId, body.variantId(), body.quantity());
-            writeJson(resp, 200, data);
+            if (action.equals("add")) {
+                int quantity = Integer.parseInt((request.getParameter("quantity")));
+                cartService.addToCart(customerId, variantId, quantity);
+            } else if (action.equals("update")) {
+                int quantity = Integer.parseInt((request.getParameter("quantity")));
+                cartService.updateQuantity(customerId, variantId, quantity);
+            } else if (action.equals("remove")) {
+                cartService.removeFromCart(customerId, variantId);
+            }
+            response.sendRedirect(request.getContextPath() + "/cart");
+
         } catch (CartService.OutOfStockException e) {
-            writeError(resp, 409, "OUT_OF_STOCK", e.getMessage());
+            response.sendError(409);
         } catch (CartService.NotFoundException e) {
-            writeError(resp, 404, "NOT_FOUND", e.getMessage());
+            response.sendError(404);
+        } catch (SecurityException e) {
+            response.sendError(403);
         } catch (IllegalArgumentException e) {
-            writeError(resp, 400, "BAD_REQUEST", e.getMessage());
+            response.sendError(400);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendError(500);
         }
-    }
-
-    @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String customerId = getCustomerId(req);
-        if (customerId == null) {
-            writeError(resp, 401, "UNAUTHORIZED", "Chưa đăng nhập");
-            return;
-        }
-        try {
-            CartItemRequest body = readJson(req, CartItemRequest.class);
-            CartResponse data = cartService.updateQuantity(customerId, body.variantId(), body.quantity());
-            writeJson(resp, 200, data);
-        } catch (CartService.OutOfStockException e) {
-            writeError(resp, 409, "OUT_OF_STOCK", e.getMessage());
-        } catch (CartService.NotFoundException e) {
-            writeError(resp, 404, "NOT_FOUND", e.getMessage());
-        } catch (IllegalArgumentException e) {
-            writeError(resp, 400, "BAD_REQUEST", e.getMessage());
-        }
-    }
-
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String customerId = getCustomerId(req);
-        if (customerId == null) {
-            writeError(resp, 401, "UNAUTHORIZED", "Chưa đăng nhập");
-            return;
-        }
-        try {
-            String variantId = req.getParameter("variantId");
-            CartResponse data = cartService.removeFromCart(customerId, variantId);
-            writeJson(resp, 200, data);
-        } catch (IllegalArgumentException e) {
-            writeError(resp, 400, "BAD_REQUEST", e.getMessage());
-        }
-    }
-
-    private String getCustomerId(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        return (session == null) ? null : (String) session.getAttribute("customerId");
-    }
-
-    private <T> T readJson(HttpServletRequest req, Class<T> clazz) throws IOException {
-        // TODO: dùng JsonUtil của TV01 (Gson) để parse req.getReader()
-        throw new UnsupportedOperationException("Chưa gắn JsonUtil");
-    }
-
-    private void writeJson(HttpServletResponse resp, int status, Object data) throws IOException {
-        resp.setStatus(status);
-        resp.setContentType("application/json;charset=UTF-8");
-        // TODO: dùng JsonUtil.toJson(data) ghi ra resp.getWriter()
-    }
-
-    private void writeError(HttpServletResponse resp, int status, String code, String message) throws IOException {
-        // TODO: trả ErrorResponse(code, message) của TV01
-        writeJson(resp, status, java.util.Map.of("code", code, "message", message));
     }
 }

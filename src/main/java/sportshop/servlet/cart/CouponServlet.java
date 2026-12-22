@@ -1,5 +1,6 @@
 package sportshop.servlet.cart;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,28 +11,44 @@ import sportshop.dto.cart.DiscountResponse;
 import sportshop.service.cart.CouponService;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
-@WebServlet("/api/coupons/validate")
+@WebServlet("/coupon")
 public class CouponServlet extends HttpServlet {
     private final CouponService couponService = new CouponService();
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession session = req.getSession(false);
-        String customerId = (session == null) ? null : (String) session.getAttribute("customerId");
-        if (customerId == null) {
-            resp.setStatus(401);
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException,IOException {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("customerId") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
+
+        String customerId = (String)session.getAttribute("customerId");
+        String couponCode = request.getParameter("couponCode");
+        String[] variantIdParams = request.getParameterValues("selectedVariantIds");
+        List<String> selectedVariantIds = new ArrayList<>();
+        if (variantIdParams != null) {
+            for (String id : variantIdParams) {
+                selectedVariantIds.add(id);
+            }
+        }
+
         try {
-            CouponRequest body = null; // TODO: parse JSON bằng JsonUtil
-            DiscountResponse data = couponService.validate(customerId, body);
-            resp.setStatus(200);
-            resp.setContentType("application/json;charset=UTF-8");
-            // TODO: ghi JSON data
+            DiscountResponse discount = couponService.validate(
+                    customerId,
+                    new CouponRequest(couponCode, selectedVariantIds)
+            );
+            session.setAttribute("discount", discount);
+            response.sendRedirect(request.getContextPath() + "/cart");
         } catch (IllegalArgumentException e) {
-            resp.setStatus(400);
-            // TODO: ghi ErrorResponse(e.getMessage(), ...)
+            response.sendError(400);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendError(500);
         }
     }
 }
