@@ -546,3 +546,27 @@ h4 {
   opacity: 1;
   transform: translateY(0);
 }
+
+.header-logout-form {
+  position: absolute;
+  left: 1500px;
+  top: 18px;
+  margin: 0;
+}
+
+.header-logout-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #173f35;
+  border-radius: 6px;
+  background: #173f35;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.header-logout-btn:hover {
+  background: #245e4c;
+}

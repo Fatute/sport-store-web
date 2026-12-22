@@ -16,6 +16,13 @@
         <section aria-labelledby="register-title" class="auth-section--register">
           <form action="${ctx}/register" class="auth-card auth-card--register" id="register-form" method="post">
             <h1 class="auth-card__title" id="register-title">Tạo tài khoản</h1>
+
+            <c:if test="${not empty error}">
+              <p class="auth-error" role="alert" data-error-code="<c:out value='${errorCode}'/>">
+                <c:out value="${error}"/>
+              </p>
+            </c:if>
+
             <label class="auth-field__label reg-label-name" for="reg-name">Họ và tên</label>
             <input autocomplete="name" class="auth-field__input reg-input-name" id="reg-name" name="fullName" placeholder="Nhập họ và tên của bạn" required type="text"/>
             <label class="auth-field__label reg-label-email" for="reg-email">Email</label>
@@ -30,8 +37,6 @@
             <input class="auth-checkbox reg-terms-check" id="reg-terms" name="terms" required type="checkbox"/>
             <label class="reg-terms-text1" for="reg-terms">Tôi đồng ý với Điều khoản sử dụng và</label>
             <span class="reg-terms-text2">Chính sách bảo mật của NEWSPORTS.</span>
-            <p class="auth-error reg-error" id="reg-error" role="alert">
-            </p>
             <button class="btn-primary auth-submit reg-submit" type="submit">Tạo tài khoản  →</button>
             <div class="reg-switch">
               <span class="login-switch__muted">Đã có tài khoản?</span>
