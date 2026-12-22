@@ -11,8 +11,7 @@ import java.io.IOException;
 // Chỉ hiển thị giao diện. Khi viết Servlet nghiệp vụ, chuyển URL tương ứng sang Servlet đó.
 @WebServlet({
         "/forgot-password", "/reset-password",
-        "/profile", "/preferences", "/addresses",
-        "/cart"
+        "/profile", "/preferences", "/addresses"
 })
 public class PageServlet extends HttpServlet {
     @Override
