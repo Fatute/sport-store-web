@@ -1,5 +1,6 @@
 package sportshop.servlet.cart;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -7,81 +8,72 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import sportshop.dto.cart.ReviewCreateRequest;
 import sportshop.dto.cart.ReviewPageResponse;
-import sportshop.dto.cart.ReviewResponse;
 import sportshop.dto.cart.ReviewUpdateRequest;
 import sportshop.service.cart.CartService;
 import sportshop.service.cart.ReviewService;
 
 import java.io.IOException;
 
-@WebServlet("/api/reviews")
+@WebServlet("/review")
 public class ReviewServlet extends HttpServlet {
     private final ReviewService reviewService = new ReviewService();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String productId = req.getParameter("productId");
-        ReviewPageResponse data = reviewService.list(productId);
-        resp.setStatus(200);
-        resp.setContentType("application/json;charset=UTF-8");
-        // TODO: ghi JSON data
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String userId = getUserId(req);
-        if (userId == null) { resp.setStatus(401); return; }
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         try {
-            ReviewCreateRequest body = null; // TODO: parse JSON bằng JsonUtil
-            ReviewResponse data = reviewService.add(userId, body);
-            resp.setStatus(201);
-            resp.setContentType("application/json;charset=UTF-8");
-            // TODO: ghi JSON data
-        } catch (CartService.NotFoundException e) {
-            resp.setStatus(404);
+            String productId = request.getParameter("productId");
+            ReviewPageResponse reviewPage = reviewService.list(productId);
+            request.setAttribute("reviewPage", reviewPage);
+            request.getRequestDispatcher("/pages/product-detail.jsp").forward(request, response);
         } catch (IllegalArgumentException e) {
-            resp.setStatus(400);
+            response.sendError(400);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendError(500);
         }
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String userId = getUserId(req);
-        if (userId == null) { resp.setStatus(401); return; }
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("customerId") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+
+        String userId = (String)session.getAttribute("userId");
+        String action = request.getParameter("action");
+        String productId = request.getParameter("productId");
+
         try {
-            ReviewUpdateRequest body = null; // TODO: parse JSON bằng JsonUtil
-            ReviewResponse data = reviewService.update(userId, body);
-            resp.setStatus(200);
-            resp.setContentType("application/json;charset=UTF-8");
-            // TODO: ghi JSON data
+            if (action.equals("add")) {
+                int rating = Integer.parseInt(request.getParameter("rating"));
+                String comment = request.getParameter("comment");
+                reviewService.add(userId,new ReviewCreateRequest(productId,rating,comment));
+            } else if (action.equals("update")) {
+                String reviewId = request.getParameter("reviewId");
+                int rating = Integer.parseInt(request.getParameter("rating"));
+                String comment = request.getParameter("comment");
+                reviewService.update(userId,new ReviewUpdateRequest(reviewId,rating,comment));
+            } else if (action.equals("delete")) {
+                String reviewId = request.getParameter("reviewId");
+                reviewService.delete(userId,reviewId);
+            } else {
+                throw new IllegalArgumentException("Action không hợp lệ");
+            }
+
+            response.sendRedirect(request.getContextPath() + "/product?id=" + productId);
+        } catch (CartService.NotFoundException e) {
+            response.sendError(404);
         } catch (SecurityException e) {
-            resp.setStatus(403);
-        } catch (CartService.NotFoundException e) {
-            resp.setStatus(404);
+            response.sendError(403);
         } catch (IllegalArgumentException e) {
-            resp.setStatus(400);
+            response.sendError(400);
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendError(500);
         }
-    }
-
-    @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String userId = getUserId(req);
-        if (userId == null) { resp.setStatus(401); return; }
-        try {
-            String reviewId = req.getParameter("reviewId");
-            reviewService.delete(userId, reviewId);
-            resp.setStatus(204);
-        } catch (SecurityException e) {
-            resp.setStatus(403);
-        } catch (CartService.NotFoundException e) {
-            resp.setStatus(404);
-        } catch (IllegalArgumentException e) {
-            resp.setStatus(400);
-        }
-    }
-
-    private String getUserId(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        return (session == null) ? null : (String) session.getAttribute("userId");
     }
 }
