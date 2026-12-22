@@ -22,7 +22,7 @@
         <h1>Chỉnh sửa sản phẩm</h1>
         <a class="btn" href="${ctx}/admin/products">← Danh sách sản phẩm</a>
       </div>
-      <form action="${ctx}/admin/product-edit" class="stack" enctype="multipart/form-data" id="editor" method="post">
+      <form action="${ctx}/admin/product-edit" class="stack" id="editor" method="post">
         <%@ include file="/pages/common/product-fields.jspf" %>
         <div class="actions">
           <a class="btn" href="${ctx}/admin/products">Hủy</a>

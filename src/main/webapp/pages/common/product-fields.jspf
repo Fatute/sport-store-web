@@ -1,72 +1,91 @@
-<div class="stack">
-  <section class="panel stack">
-    <h2>Thông tin sản phẩm</h2>
-    <label>Tên sản phẩm *<input name="productName" placeholder="Nhập tên sản phẩm" required value="<c:out value='${product.productName()}'/>"/>
+<%-- Khi trả lại form sau POST, ưu tiên dữ liệu admin vừa nhập. --%>
+<input type="hidden" name="csrf" value="${sessionScope.productFormToken}">
+<c:if test="${not empty product}">
+  <input type="hidden" name="productId" value="<c:out value='${product.productId()}'/>">
+</c:if>
+<c:if test="${not empty error}">
+  <p role="alert" class="panel"><c:out value="${error}"/></p>
+</c:if>
+<section class="panel stack">
+  <h2>Thông tin sản phẩm</h2>
+  <c:choose>
+    <c:when test="${empty product}">
+      <p class="muted">Hệ thống tự tạo mã và bật bán sản phẩm sau khi lưu.</p>
+    </c:when>
+    <c:otherwise>
+      <p>Mã sản phẩm <strong><c:out value="${product.productId()}"/></strong> · ${product.active() ? 'Đang bán' : 'Ngừng bán'}</p>
+    </c:otherwise>
+  </c:choose>
+  <label>Tên sản phẩm *
+    <input name="productName" required placeholder="Nhập tên sản phẩm"
+           value="<c:out value='${submitted ? param.productName : product.productName()}'/>">
+  </label>
+  <div class="grid">
+    <label>Giá bán (₫) *
+      <input type="number" name="basePrice" min="0" step="any" required
+             value="<c:out value='${submitted ? param.basePrice : product.basePrice()}'/>">
     </label>
-    <div class="grid">
-      <label>Mã sản phẩm *<input name="productId" pattern="[A-Za-z0-9_-]+" required value="<c:out value='${product.productId()}'/>"/>
-      </label>
-      <label>Giá bán (₫) *<input min="0" name="basePrice" required type="number" value="<c:out value='${product.basePrice()}'/>"/>
-      </label>
-      <label>Danh mục *<select name="categoryId" required>
+    <label>Giới tính *
+      <select name="gender" required>
+        <c:set var="selectedGender" value="${submitted ? param.gender : product.gender()}"/>
+        <option value="">Chọn giới tính</option>
+        <c:forEach var="g" items="${['NAM','NU','UNISEX']}">
+          <option value="${g}" ${selectedGender eq g ? 'selected' : ''}>${g eq 'NAM' ? 'Nam' : (g eq 'NU' ? 'Nữ' : 'Unisex')}</option>
+        </c:forEach>
+      </select>
+    </label>
+    <label>Danh mục *
+      <select name="categoryId" required>
+        <c:set var="categoryChoice" value="${submitted ? param.categoryId : product.category().categoryId()}"/>
+        <option value="">Chọn danh mục</option>
         <c:forEach var="cat" items="${categories}">
-          <option value="<c:out value='${cat.categoryId()}'/>" ${cat.categoryId() eq product.category().categoryId() ? "selected" : ""}><c:out value="${cat.categoryName()}"/>
+          <option value="<c:out value='${cat.categoryId()}'/>" ${categoryChoice eq cat.categoryId() ? 'selected' : ''}>
+            <c:out value="${cat.categoryName()}"/>
           </option>
         </c:forEach>
       </select>
-      </label>
-      <label>Thương hiệu<input name="brandId" value="<c:out value='${product.brand().brandId()}'/>"/>
-      </label>
-    </div>
-    <label>Giới tính<select name="gender">
-      <c:forEach var="gender" items="${['NAM','NU','UNISEX']}">
-        <option value="${gender}" ${gender eq product.gender() ? 'selected' : ''}>${gender}</option>
-      </c:forEach>
-    </select>
     </label>
-    <label>Mô tả sản phẩm<textarea name="description"></textarea>
+    <label>Thương hiệu *
+      <select name="brandId" required>
+        <c:set var="brandChoice" value="${submitted ? param.brandId : product.brand().brandId()}"/>
+        <option value="">Chọn thương hiệu</option>
+        <c:forEach var="b" items="${brands}">
+          <option value="<c:out value='${b.brandId()}'/>" ${brandChoice eq b.brandId() ? 'selected' : ''}>
+            <c:out value="${b.brandName()}"/>
+          </option>
+        </c:forEach>
+      </select>
     </label>
-  </section>
-  <section class="panel stack">
-    <h2>Ảnh sản phẩm</h2>
-    <div class="preview">
-    </div>
-    <label>Ảnh sản phẩm · PNG, JPG tối đa 5 MB<input accept="image/png,image/jpeg" id="image" name="image" type="file"/>
-    </label>
-    <label>Trạng thái<select name="active">
-      <option value="false">Ẩn</option>
-      <option value="true" ${product.active() ? "selected" : ""}>Hiển thị</option>
-    </select>
-    </label>
-  </section>
-</div>
-<section class="panel stack">
-  <div class="bar">
-    <h2>Biến thể và tồn kho</h2>
-    <button name="action" value="addVariant" formnovalidate>+ Thêm biến thể</button>
   </div>
-  <div class="stack" id="variants">
-    <c:forEach var="v" items="${product.variants()}">
-      <div class="grid"><input type="hidden" name="variantId" value="<c:out value='${v.variantId()}'/>">
-        <label>SKU<input name="variantSku" value="<c:out value='${v.sku()}'/>">
+  <label>Đường dẫn ảnh đại diện
+    <input name="imageUrl" placeholder="https://example.com/anh.jpg"
+           value="<c:out value='${submitted ? param.imageUrl : thumbnail}'/>">
+  </label>
+  <p class="muted">Dùng URL HTTP(S) hoặc đường dẫn từ gốc máy chủ bắt đầu bằng /. Để trống khi sửa để giữ ảnh cũ.</p>
+</section>
+<section class="panel stack">
+  <h2>Biến thể sản phẩm</h2>
+  <p class="muted">Nhập ít nhất một biến thể. Có thể bỏ trống cả dòng mới. Nhập tồn kho tại trang Quản lý kho.</p>
+  <c:forEach var="i" begin="0" end="${variantCount - 1}">
+    <c:set var="v" value="${submitted or empty product ? null : product.variants()[i]}"/>
+    <div class="stack">
+      <strong>Biến thể ${i + 1}</strong>
+      <input type="hidden" name="variantId" value="<c:out value='${submitted ? paramValues.variantId[i] : v.variantId()}'/>">
+      <div class="grid">
+        <label>SKU
+          <input name="variantSku" value="<c:out value='${submitted ? paramValues.variantSku[i] : v.sku()}'/>">
         </label>
-        <label>Size<input name="variantSize" value="<c:out value='${v.size()}'/>">
+        <label>Size
+          <input name="variantSize" value="<c:out value='${submitted ? paramValues.variantSize[i] : v.size()}'/>">
         </label>
-        <label>Màu<input name="variantColor" value="<c:out value='${v.color()}'/>">
+        <label>Màu
+          <input name="variantColor" value="<c:out value='${submitted ? paramValues.variantColor[i] : v.color()}'/>">
         </label>
-        <label>Giá<input name="variantPrice" value="<c:out value='${v.price()}'/>">
+        <label>Giá (₫)
+          <input name="variantPrice" type="number" min="0" step="any" value="<c:out value='${submitted ? paramValues.variantPrice[i] : v.price()}'/>">
         </label>
       </div>
-    </c:forEach>
-    <div class="grid">
-      <label>SKU mới<input name="newSku">
-      </label>
-      <label>Size<input name="newSize">
-      </label>
-      <label>Màu<input name="newColor">
-      </label>
-      <label>Giá<input type="number" min="0" name="newPrice">
-      </label>
     </div>
-  </div>
+  </c:forEach>
+  <button type="submit" name="action" value="addVariant" formnovalidate>+ Thêm biến thể</button>
 </section>

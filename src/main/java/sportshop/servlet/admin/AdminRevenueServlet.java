@@ -19,7 +19,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 @WebServlet("/admin/revenue")
-public class RevenueServlet extends HttpServlet {
+public class AdminRevenueServlet extends HttpServlet {
     private final StatisticsService statisticsService = new StatisticsService();
     private static final int DEFAULT_LIMIT = 5; // Số sản phẩm bán chạy cần hiển thị.
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
