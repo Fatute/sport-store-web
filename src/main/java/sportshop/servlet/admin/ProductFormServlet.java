@@ -4,6 +4,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import sportshop.dto.product.*;
 import sportshop.service.product.AdminProductService;
 import sportshop.service.product.CatalogService;
@@ -33,7 +34,7 @@ abstract class ProductFormServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        var session = req.getSession();
+        HttpSession session = req.getSession();
         if (session.getAttribute(TOKEN) == null) {
             session.setAttribute(TOKEN, UUID.randomUUID().toString());
         }
@@ -71,8 +72,8 @@ abstract class ProductFormServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        var session = req.getSession(false);
-        if (session == null || !(session.getAttribute(TOKEN) instanceof String token)
+        HttpSession session = req.getSession(false);
+        if (session == null || !(session.getAttribute(TOKEN) instanceof String token) // vua kiem tra vua khai bao bien token = session.getAttribute(TOKEN)
                 || !token.equals(req.getParameter("csrf"))) {
             resp.sendError(403);
             return;
@@ -107,8 +108,8 @@ abstract class ProductFormServlet extends HttpServlet {
             if (!Set.of("NAM", "NU", "UNISEX").contains(gender)) {
                 throw new IllegalArgumentException("Giới tính không hợp lệ.");
             }
-            var variants = readVariants(req, current, skus);
-            var input = new ProductRequest(
+            List<VariantRequest> variants = readVariants(req, current, skus);
+            ProductRequest input = new ProductRequest(
                     required(req.getParameter("productName"), "Tên sản phẩm"),
                     gender, price(req.getParameter("basePrice"), "Giá bán"),
                     required(req.getParameter("categoryId"), "Danh mục"),
@@ -126,6 +127,7 @@ abstract class ProductFormServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/products");
     }
 
+    //Kiểm tra dữ liệu bắt buộc và loại bỏ khoảng trắng ở đầu, cuối chuỗi
     protected static String required(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " không được để trống.");
@@ -160,7 +162,9 @@ abstract class ProductFormServlet extends HttpServlet {
         // Service có thể xóa biến thể bị bỏ sót. Chỉ lưu khi form chứa đủ mã hiện có.
         Set<String> remaining = new HashSet<>();
         if (current != null) {
-            current.variants().forEach(v -> remaining.add(v.variantId()));
+            for (VariantResponse variant : current.variants()) {
+                remaining.add(variant.variantId());
+            }
         }
         List<VariantRequest> variants = new ArrayList<>();
         for (int i = 0; i < skus.length; i++) {
@@ -185,8 +189,21 @@ abstract class ProductFormServlet extends HttpServlet {
 
     private static String thumbnail(ProductDetailResponse current) {
         if (current == null) return "";
-        return current.images().stream().filter(ProductImageResponse::thumbnail)
-                .map(ProductImageResponse::imageUrl).findFirst().orElse("");
+        for (ProductImageResponse image : current.images()) {
+            if (image.thumbnail()) {
+                return Objects.requireNonNull(image.imageUrl());
+            }
+        }
+        return "";
+    }
+
+    private static String findSku(String variantId, List<VariantRequest> variants) {
+        for (VariantRequest variant : variants) {
+            if (variantId.equals(variant.variantId())) {
+                return Objects.requireNonNull(variant.sku());
+            }
+        }
+        throw new IllegalArgumentException("Không tìm thấy biến thể của ảnh.");
     }
 
     private static List<ProductImageRequest> readImages(String value, ProductDetailResponse current,
@@ -213,13 +230,11 @@ abstract class ProductFormServlet extends HttpServlet {
         List<ProductImageRequest> images = new ArrayList<>();
         images.add(new ProductImageRequest(null, url, true));
         if (current != null) {
-            for (var old : current.images()) {
+            for (ProductImageResponse old : current.images()) {
                 if (old.thumbnail() && old.variantId() == null) continue;
                 String sku = null;
                 if (old.variantId() != null) {
-                    sku = variants.stream().filter(v -> old.variantId().equals(v.variantId()))
-                            .map(VariantRequest::sku).findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy biến thể của ảnh."));
+                    sku = findSku(old.variantId(), variants);
                 }
                 images.add(new ProductImageRequest(sku, old.imageUrl(), false));
             }

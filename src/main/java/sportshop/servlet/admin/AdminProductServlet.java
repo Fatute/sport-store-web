@@ -56,7 +56,6 @@ public class AdminProductServlet extends HttpServlet {
         // Chia số thực rồi làm tròn lên để tính cả trang cuối chưa đủ PAGE_SIZE sản phẩm.
         long totalPages = (long) Math.ceil((double) result.total() / result.size());
 
-        // Vẫn cho phép trang 1 hiển thị danh sách rỗng khi không có kết quả.
         if (page > 1 && page > totalPages) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND,
                     "Trang sản phẩm không tồn tại.");

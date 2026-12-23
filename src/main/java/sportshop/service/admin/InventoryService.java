@@ -65,12 +65,19 @@ public class InventoryService {
     private List<StockResponse> filterStock(List<StockResponse> rows, String keyword, String status) {
         String key = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
         String filter = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
-        return rows.stream()
-                .filter(v -> filter.isEmpty() || "ALL".equals(filter) || filter.equals(v.status()))
-                .filter(v -> key.isEmpty() || v.variantId().toLowerCase(Locale.ROOT).contains(key)
-                        || (v.sku() != null && v.sku().toLowerCase(Locale.ROOT).contains(key))
-                        || (v.productName() != null && v.productName().toLowerCase(Locale.ROOT).contains(key)))
-                .toList();
+        List<StockResponse> result = new ArrayList<>();
+        for (StockResponse item : rows) {
+            boolean matchesStatus = filter.isEmpty() || "ALL".equals(filter) || filter.equals(item.status());
+            if (!matchesStatus) {
+                continue;
+            }
+            if (key.isEmpty() || item.variantId().toLowerCase(Locale.ROOT).contains(key)
+                    || (item.sku() != null && item.sku().toLowerCase(Locale.ROOT).contains(key))
+                    || (item.productName() != null && item.productName().toLowerCase(Locale.ROOT).contains(key))) {
+                result.add(item);
+            }
+        }
+        return List.copyOf(result);
     }
 
     public record InventoryReport(List<StockResponse> variants, List<StockResponse> stocks,
@@ -88,11 +95,26 @@ public class InventoryService {
         Map<String, Long> sold = InventoryLogDAO.getSoldQuantityMap(start, end);
 
         // Bộ lọc chỉ áp dụng cho bảng. Các chỉ số bên trên luôn tính cho toàn kho.
+        long totalStock = 0;
+        long lowStockCount = 0;
+        for (StockResponse item : all) {
+            totalStock += item.stock();
+            if (item.stock() <= DEFAULT_THRESHOLD) {
+                lowStockCount++;
+            }
+        }
+
+        long totalImported = 0;
+        for (long quantity : imported.values()) {
+            totalImported += quantity;
+        }
+        long totalExported = 0;
+        for (long quantity : sold.values()) {
+            totalExported += quantity;
+        }
+
         return new InventoryReport(all, filterStock(all, keyword, status), imported, sold,
-                all.stream().mapToLong(StockResponse::stock).sum(),
-                imported.values().stream().mapToLong(Long::longValue).sum(),
-                sold.values().stream().mapToLong(Long::longValue).sum(),
-                all.stream().filter(v -> v.stock() <= DEFAULT_THRESHOLD).count());
+                totalStock, totalImported, totalExported, lowStockCount);
     }
 
     // ========== NHẬP / XUẤT KHO THỦ CÔNG ==========
@@ -149,7 +171,11 @@ public class InventoryService {
     public List<InventoryLog> buildOrderLogs(String orderId, List<OrderItem> items, boolean restore) {
         Map<String, Integer> quantities = new TreeMap<>();
         for (OrderItem item : items) {
-            quantities.merge(item.getVariantId(), item.getQuantity(), Math::addExact);
+            String variantId = item.getVariantId();
+            int previousQuantity = quantities.getOrDefault(variantId, 0);
+            // Gộp các dòng cùng biến thể, vẫn kiểm tra tràn số khi cộng.
+            int totalQuantity = Math.addExact(previousQuantity, item.getQuantity());
+            quantities.put(variantId, totalQuantity);
         }
         List<InventoryLog> logs = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : quantities.entrySet()) {

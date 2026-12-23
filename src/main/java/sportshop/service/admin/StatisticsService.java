@@ -119,8 +119,15 @@ public class StatisticsService {
 
             LocalDate date = paidAt.toLocalDate();
 
-            orderCount.merge(date, 1L, Long::sum);
-            revenueByDate.merge(date, amount, BigDecimal::add);
+            long count = orderCount.getOrDefault(date, 0L);
+            orderCount.put(date, count + 1);
+
+            BigDecimal dailyRevenue = revenueByDate.get(date);
+            if (dailyRevenue == null) {
+                revenueByDate.put(date, amount);
+            } else {
+                revenueByDate.put(date, dailyRevenue.add(amount));
+            }
         }
 
         List<DailyRevenueResponse> result = new ArrayList<>();
