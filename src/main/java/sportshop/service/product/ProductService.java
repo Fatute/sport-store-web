@@ -22,9 +22,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 public class ProductService {
     public static final int DEFAULT_PAGE = 1;
@@ -33,6 +35,10 @@ public class ProductService {
     private final InventoryService inventoryService = new InventoryService();
 
     public PageResponse<ProductCardResponse> listProducts(ProductQuery query) {
+        return listProducts(query, false);
+    }
+
+    public PageResponse<ProductCardResponse> listProducts(ProductQuery query, boolean availableOnly) {
         int page = normalizePage(query);
         int size = normalizeSize(query);
         validatePriceRange(query);
@@ -44,17 +50,114 @@ public class ProductService {
         String brand = query != null ? query.brand() : null;
         String sort = query != null ? query.sort() : null;
 
-        long total = ProductDAO.countByFilter(true, keyword, category, brand, minPrice, maxPrice);
+        List<String> allowedProductIds = null;
+        if (availableOnly) {
+            allowedProductIds = ProductDAO.findAvailableProductIds();
+            if (allowedProductIds.isEmpty()) {
+                return new PageResponse<>(List.of(), page, size, 0);
+            }
+        }
+
+        long total = ProductDAO.countByFilter(true, keyword, category, brand, minPrice, maxPrice, allowedProductIds);
         if (total == 0) {
             return new PageResponse<>(List.of(), page, size, 0);
         }
 
         List<Product> products = ProductDAO.findByFilter(
-                true, keyword, category, brand, minPrice, maxPrice, sort, page, size);
+                true, keyword, category, brand, minPrice, maxPrice, allowedProductIds, sort, page, size);
         if (products.isEmpty()) {
             return new PageResponse<>(List.of(), page, size, total);
         }
 
+        return new PageResponse<>(toProductCards(products), page, size, total);
+    }
+
+    // Trả về danh sách thẻ sản phẩm đang bán theo đúng thứ tự danh sách mã truyền vào (dùng cho Bán chạy thực tế).
+    public List<ProductCardResponse> listActiveCardsByIds(List<String> orderedIds) {
+        if (orderedIds == null || orderedIds.isEmpty()) {
+            return List.of();
+        }
+        List<Product> activeProducts = ProductDAO.findActiveByIds(orderedIds);
+        if (activeProducts.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Product> byId = new HashMap<>();
+        for (Product p : activeProducts) {
+            byId.put(p.getProductId(), p);
+        }
+        List<Product> ordered = new ArrayList<>();
+        for (String id : orderedIds) {
+            Product p = byId.get(id);
+            if (p != null) {
+                ordered.add(p);
+            }
+        }
+        return toProductCards(ordered);
+    }
+
+    // Ưu tiên sản phẩm đang bán thuộc thương hiệu hoặc danh mục khớp sở thích của khách hàng.
+    public List<ProductCardResponse> listRecommendedProducts(List<String> brandIds,
+                                                             List<String> categoryIds,
+                                                             int limit) {
+        if (limit <= 0) {
+            return List.of();
+        }
+        Set<String> favBrands = new HashSet<>();
+        if (brandIds != null) {
+            for (String b : brandIds) {
+                if (b != null && !b.isBlank()) {
+                    favBrands.add(b.trim().toLowerCase());
+                }
+            }
+        }
+        Set<String> favCategories = new HashSet<>();
+        if (categoryIds != null) {
+            for (String c : categoryIds) {
+                if (c != null && !c.isBlank()) {
+                    favCategories.add(c.trim().toLowerCase());
+                }
+            }
+        }
+        if (favBrands.isEmpty() && favCategories.isEmpty()) {
+            return List.of();
+        }
+
+        List<Product> allActive = ProductDAO.findActiveWithCategoryAndBrand();
+        List<Product> bothMatch = new ArrayList<>();
+        List<Product> brandMatch = new ArrayList<>();
+        List<Product> categoryMatch = new ArrayList<>();
+
+        for (Product p : allActive) {
+            boolean matchesBrand = p.getBrand() != null
+                    && p.getBrand().getBrandId() != null
+                    && favBrands.contains(p.getBrand().getBrandId().trim().toLowerCase());
+            boolean matchesCategory = p.getCategory() != null
+                    && p.getCategory().getCategoryId() != null
+                    && favCategories.contains(p.getCategory().getCategoryId().trim().toLowerCase());
+
+            if (matchesBrand && matchesCategory) {
+                bothMatch.add(p);
+            } else if (matchesBrand) {
+                brandMatch.add(p);
+            } else if (matchesCategory) {
+                categoryMatch.add(p);
+            }
+        }
+
+        List<Product> prioritized = new ArrayList<>();
+        prioritized.addAll(bothMatch);
+        prioritized.addAll(brandMatch);
+        prioritized.addAll(categoryMatch);
+        if (prioritized.size() > limit) {
+            prioritized = prioritized.subList(0, limit);
+        }
+        return toProductCards(prioritized);
+    }
+
+    private List<ProductCardResponse> toProductCards(List<Product> products) {
+        if (products == null || products.isEmpty()) {
+            return List.of();
+        }
         Map<String, List<ProductImage>> imagesByProduct =
                 groupImagesByProduct(ProductImageDAO.findByProductIdsWithVariant(extractProductIds(products)));
 
@@ -67,7 +170,7 @@ public class ProductService {
                     pickImageUrl(imagesByProduct.getOrDefault(p.getProductId(), List.of()))
             ));
         }
-        return new PageResponse<>(items, page, size, total);
+        return items;
     }
 
     PageResponse<ProductDetailResponse> listProductDetails(ProductQuery query, boolean activeOnly) {

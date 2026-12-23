@@ -24,43 +24,88 @@
             <h2>Bộ lọc</h2>
             <a href="${ctx}/products">Xóa bộ lọc</a>
           </div>
-          <label>Tìm sản phẩm<input name="keyword" placeholder="Tên sản phẩm" type="search" value="<c:out value='${param.keyword}'/>"/>
+          <label>Tìm sản phẩm
+            <input name="keyword" placeholder="Tên sản phẩm" type="search" value="<c:out value='${selectedKeyword}'/>"/>
           </label>
-          <label>Danh mục<select name="cat">
-            <option value="">Tất cả</option>
-            <option value="nam">Nam</option>
-            <option value="nu">Nữ</option>
-            <option value="phu-kien">Phụ kiện</option>
-            <option value="uu-dai">Ưu đãi</option>
-            <option value="runner">Giày thể thao</option>
-            <option value="dryfit">Quần áo</option>
-            <option value="court">Dụng cụ</option>
-          </select>
+          <label>Danh mục
+            <select name="cat">
+              <option value="">Tất cả</option>
+              <c:forEach var="c" items="${categories}">
+                <option value="<c:out value='${c.categoryId()}'/>" ${selectedCategory eq c.categoryId() ? 'selected' : ''}>
+                  <c:out value="${c.categoryName()}"/>
+                </option>
+              </c:forEach>
+            </select>
           </label>
-          <label>Khoảng giá<select name="price">
-            <option value="">Tất cả</option>
-            <option value="low">Dưới 500.000đ</option>
-            <option value="mid">500.000đ – 1.000.000đ</option>
-            <option value="high">Trên 1.000.000đ</option>
-          </select>
+          <label>Thương hiệu
+            <select name="brand">
+              <option value="">Tất cả</option>
+              <c:forEach var="b" items="${brands}">
+                <option value="<c:out value='${b.brandId()}'/>" ${selectedBrand eq b.brandId() ? 'selected' : ''}>
+                  <c:out value="${b.brandName()}"/>
+                </option>
+              </c:forEach>
+            </select>
           </label>
-          <label class="actions"><input name="available" type="checkbox"/> Còn hàng</label>
-          <button class="primary">Áp dụng bộ lọc</button>
+          <label>Khoảng giá
+            <select name="price">
+              <option value="">Tất cả</option>
+              <option value="low" ${selectedPrice eq 'low' ? 'selected' : ''}>Dưới 500.000đ</option>
+              <option value="mid" ${selectedPrice eq 'mid' ? 'selected' : ''}>500.000đ – 1.000.000đ</option>
+              <option value="high" ${selectedPrice eq 'high' ? 'selected' : ''}>Trên 1.000.000đ</option>
+            </select>
+          </label>
+          <label class="actions">
+            <input name="available" type="checkbox" value="true" ${selectedAvailable ? 'checked' : ''}/> Còn hàng
+          </label>
+          <button class="primary" type="submit">Áp dụng bộ lọc</button>
         </form>
         <section class="stack">
-          <div class="bar"><b aria-live="polite" id="count">
-            <c:if test="${products != null}">
-              ${products.size()} sản phẩm
-            </c:if></b>
-            <select aria-label="Sắp xếp" form="filters" id="sort" name="sort">
-              <option value="">Thứ tự đề xuất</option>
-              <option value="asc">Giá tăng dần</option>
-              <option value="desc">Giá giảm dần</option>
-            </select>
+          <div class="bar">
+            <b aria-live="polite" id="count">${empty totalProducts ? 0 : totalProducts} sản phẩm</b>
+            <div class="actions">
+              <select aria-label="Sắp xếp" form="filters" id="sort" name="sort">
+                <option value="">Thứ tự đề xuất</option>
+                <option value="asc" ${selectedSort eq 'asc' or selectedSort eq 'priceAsc' ? 'selected' : ''}>Giá tăng dần</option>
+                <option value="desc" ${selectedSort eq 'desc' or selectedSort eq 'priceDesc' ? 'selected' : ''}>Giá giảm dần</option>
+              </select>
+              <button form="filters" type="submit">Sắp xếp</button>
+            </div>
           </div>
-          <div class="cards"><c:set var="cards" value="${products}"/>
+          <div class="cards">
+            <c:set var="cards" value="${products}"/>
             <%@ include file="/pages/common/cards.jspf" %>
           </div>
+          <%-- Giữ nguyên toàn bộ điều kiện lọc khi chuyển trang. --%>
+          <c:if test="${totalPages > 1}">
+            <nav class="actions" aria-label="Phân trang sản phẩm">
+              <c:if test="${currentPage > 1}">
+                <c:url var="prevUrl" value="/products">
+                  <c:param name="page" value="${currentPage - 1}"/>
+                  <c:if test="${not empty selectedKeyword}"><c:param name="keyword" value="${selectedKeyword}"/></c:if>
+                  <c:if test="${not empty selectedCategory}"><c:param name="cat" value="${selectedCategory}"/></c:if>
+                  <c:if test="${not empty selectedBrand}"><c:param name="brand" value="${selectedBrand}"/></c:if>
+                  <c:if test="${not empty selectedPrice}"><c:param name="price" value="${selectedPrice}"/></c:if>
+                  <c:if test="${selectedAvailable}"><c:param name="available" value="true"/></c:if>
+                  <c:if test="${not empty selectedSort}"><c:param name="sort" value="${selectedSort}"/></c:if>
+                </c:url>
+                <a class="btn" href="<c:out value='${prevUrl}'/>">Trang trước</a>
+              </c:if>
+              <span>Trang ${currentPage} / ${totalPages}</span>
+              <c:if test="${currentPage < totalPages}">
+                <c:url var="nextUrl" value="/products">
+                  <c:param name="page" value="${currentPage + 1}"/>
+                  <c:if test="${not empty selectedKeyword}"><c:param name="keyword" value="${selectedKeyword}"/></c:if>
+                  <c:if test="${not empty selectedCategory}"><c:param name="cat" value="${selectedCategory}"/></c:if>
+                  <c:if test="${not empty selectedBrand}"><c:param name="brand" value="${selectedBrand}"/></c:if>
+                  <c:if test="${not empty selectedPrice}"><c:param name="price" value="${selectedPrice}"/></c:if>
+                  <c:if test="${selectedAvailable}"><c:param name="available" value="true"/></c:if>
+                  <c:if test="${not empty selectedSort}"><c:param name="sort" value="${selectedSort}"/></c:if>
+                </c:url>
+                <a class="btn" href="<c:out value='${nextUrl}'/>">Trang sau</a>
+              </c:if>
+            </nav>
+          </c:if>
         </section>
       </div>
     </main>

@@ -28,19 +28,32 @@
             <div aria-hidden="true" class="hero-visual__sneaker">
               <%@ include file="/pages/common/sneaker.jspf" %>
             </div>
-            <a class="hero-floating-tag" href="${ctx}/product-detail?productId=pace-runner-01">
-            <p class="hero-floating-tag__name">PACE RUNNER 01</p>
-            <p class="hero-floating-tag__desc">Êm từng bước. Nhẹ từng nhịp.</p>
-            </a>
+            <c:choose>
+              <c:when test="${not empty heroProduct}">
+                <c:url var="heroProductUrl" value="/product-detail">
+                  <c:param name="productId" value="${heroProduct.productId()}"/>
+                </c:url>
+                <a class="hero-floating-tag" href="${heroProductUrl}">
+                  <p class="hero-floating-tag__name"><c:out value="${heroProduct.productName()}"/></p>
+                  <p class="hero-floating-tag__desc"><fmt:formatNumber value="${heroProduct.basePrice()}" maxFractionDigits="0"/> đ</p>
+                </a>
+              </c:when>
+              <c:otherwise>
+                <a class="hero-floating-tag" href="${ctx}/products">
+                  <p class="hero-floating-tag__name">NEWSPORTS 2026</p>
+                  <p class="hero-floating-tag__desc">Khám phá toàn bộ sản phẩm</p>
+                </a>
+              </c:otherwise>
+            </c:choose>
           </div>
         </section>
-        <!-- Section 1: Sản phẩm bán chạy -->
+        <!-- Section 1: Bán chạy thực tế hoặc Sản phẩm nổi bật -->
         <section aria-labelledby="title-bestseller" class="home-section" id="section-bestseller">
           <div class="home-section__header">
-            <h2 class="home-section__title" id="title-bestseller">Sản phẩm bán chạy</h2>
-            <p class="home-section__subtitle">Những lựa chọn được yêu thích nhất tại NEWSPORTS.</p>
+            <h2 class="home-section__title" id="title-bestseller">${hasRealBestsellers ? 'Sản phẩm bán chạy' : 'Sản phẩm nổi bật'}</h2>
+            <p class="home-section__subtitle">${hasRealBestsellers ? 'Những lựa chọn có lượt mua nhiều nhất tại NEWSPORTS.' : 'Những lựa chọn nổi bật đang có tại NEWSPORTS.'}</p>
             <div class="row-actions">
-              <a class="show-all" href="${ctx}/products?group=bestseller">Xem tất cả ↗</a>
+              <a class="show-all" href="${ctx}/products">Xem tất cả ↗</a>
             </div>
           </div>
           <div class="product-grid">
@@ -48,14 +61,14 @@
             <%@ include file="/pages/common/cards.jspf" %>
           </div>
         </section>
-        <!-- Section 2: Sản phẩm được quan tâm -->
+        <!-- Section 2: Gợi ý theo sở thích hoặc Sản phẩm nổi bật -->
         <section aria-labelledby="title-for-you" class="home-section" id="section-for-you">
           <div class="home-section__header">
-            <h2 class="home-section__title" id="title-for-you">Sản phẩm được quan tâm</h2>
-            <p class="home-section__subtitle" id="home-prefs-subtitle">Ưu tiên cho bạn yêu chạy bộ và tập luyện.</p>
+            <h2 class="home-section__title" id="title-for-you">${hasPersonalizedRecommendations ? 'Gợi ý dành cho bạn' : 'Sản phẩm được quan tâm'}</h2>
+            <p class="home-section__subtitle" id="home-prefs-subtitle">${hasPersonalizedRecommendations ? 'Ưu tiên theo thương hiệu và bộ môn bạn đã chọn.' : 'Khám phá sản phẩm nổi bật hoặc thiết lập sở thích riêng.'}</p>
             <div class="row-actions">
               <a href="${ctx}/preferences">Điều chỉnh sở thích ↗</a>
-              <a class="show-all" href="${ctx}/products?group=for-you">Xem tất cả ↗</a>
+              <a class="show-all" href="${ctx}/products">Xem tất cả ↗</a>
             </div>
           </div>
           <div class="product-grid">
@@ -69,7 +82,7 @@
             <h2 class="home-section__title" id="title-other">Sản phẩm khác</h2>
             <p class="home-section__subtitle">Khám phá thêm trang bị cho những trải nghiệm mới.</p>
             <div class="row-actions">
-              <a class="show-all" href="${ctx}/products?group=other">Xem tất cả ↗</a>
+              <a class="show-all" href="${ctx}/products">Xem tất cả ↗</a>
             </div>
           </div>
           <div class="product-grid">
