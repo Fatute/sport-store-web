@@ -1,0 +1,12 @@
+<input aria-label="Tìm đơn hàng" id="keyword" name="keyword" placeholder="Tìm mã đơn…" type="search"
+       value="<c:out value='${param.keyword}'/>">
+<select aria-label="Trạng thái" id="status" name="status">
+  <option value="">Tất cả trạng thái</option>
+  <option value="PENDING" ${param.status eq 'PENDING' ? 'selected' : ''}>Chờ xác nhận</option>
+  <option value="CONFIRMED" ${param.status eq 'CONFIRMED' ? 'selected' : ''}>Đã xác nhận</option>
+  <option value="SHIPPING" ${param.status eq 'SHIPPING' ? 'selected' : ''}>Đang giao</option>
+  <option value="COMPLETED" ${param.status eq 'COMPLETED' ? 'selected' : ''}>Hoàn tất</option>
+  <option value="CANCELLED" ${param.status eq 'CANCELLED' ? 'selected' : ''}>Đã hủy</option>
+</select>
+<input type="month" name="month" aria-label="Tháng đặt hàng" value="<c:out value='${param.month}'/>">
+<button class="primary">Lọc</button>

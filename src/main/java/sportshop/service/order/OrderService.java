@@ -18,8 +18,10 @@ import sportshop.model.order.Payment;
 import sportshop.model.product.ProductVariant;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class OrderService {
 
@@ -105,10 +107,19 @@ public class OrderService {
         return toDetailResponse(OrderDAO.findById(orderId));
     }
 
-    public List<OrderSummaryResponse> listOrders(String customerId) {
+    public List<OrderSummaryResponse> listOrders(String customerId, String keyword, String status, String month) {
         validateCustomer(customerId);
+        return filterOrders(OrderDAO.findByCustomerId(customerId), keyword, status, month);
+    }
+
+    List<OrderSummaryResponse> filterOrders(List<Order> orders, String keyword, String status, String month) {
+        String key = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+        YearMonth period = month == null || month.isBlank() ? null : YearMonth.parse(month);
         List<OrderSummaryResponse> result = new ArrayList<>();
-        for (Order order : OrderDAO.findByCustomerId(customerId)) {
+        for (Order order : orders) {
+            if (!order.getOrderId().toLowerCase(Locale.ROOT).contains(key)) continue;
+            if (status != null && !status.isBlank() && !status.equals(order.getStatus())) continue;
+            if (period != null && !period.equals(YearMonth.from(order.getCreatedAt()))) continue;
             result.add(toSummaryResponse(order));
         }
         return result;

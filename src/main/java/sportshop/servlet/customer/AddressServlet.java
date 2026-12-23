@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 
 @WebServlet("/addresses")
 public class AddressServlet extends HttpServlet {
@@ -39,26 +40,16 @@ public class AddressServlet extends HttpServlet {
         String customerId = getCustomerId(request, response);
         if (customerId == null) return;
 
-        String action = request.getParameter("action");
-        String addressId = request.getParameter("addressId");
-
-        // Chuyển từ checkout sang trang địa chỉ
-        if ("openFromCheckout".equals(action)) {
-            HttpSession session = request.getSession();
-
-            session.setAttribute("draftItems",
-                    request.getParameterValues("selectedVariantIds"));
-            session.setAttribute("draftNote",
-                    request.getParameter("note"));
-            session.setAttribute("draftCoupon",
-                    request.getParameter("couponCode"));
-            session.setAttribute("draftPayment",
-                    request.getParameter("paymentMethod"));
-
-            response.sendRedirect(
-                    request.getContextPath() + "/addresses?from=checkout");
+        HttpSession session = request.getSession(false);
+        String token = (String) session.getAttribute("addressCsrf");
+        if (token == null || !token.equals(request.getParameter("csrf"))) {
+            response.sendError(403);
             return;
         }
+        session.removeAttribute("addressCsrf");
+
+        String action = request.getParameter("action");
+        String addressId = request.getParameter("addressId");
 
         try {
             // Xóa địa chỉ
@@ -109,6 +100,8 @@ public class AddressServlet extends HttpServlet {
 
             response.sendRedirect(page);
 
+        } catch (SecurityException e) {
+            response.sendError(403);
         } catch (IllegalArgumentException | IllegalStateException e) {
             request.setAttribute("error", e.getMessage());
 
@@ -158,6 +151,7 @@ public class AddressServlet extends HttpServlet {
             form = new AddressResponse("", "", "", "", "", false);
         }
 
+        request.getSession().setAttribute("addressCsrf", UUID.randomUUID().toString());
         request.setAttribute("addresses", addresses);
         request.setAttribute("addressForm", form);
 

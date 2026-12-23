@@ -27,8 +27,13 @@ public class OrderCancelServlet extends HttpServlet {
             return;
         }
 
+        String token = (String) session.getAttribute("orderCsrf");
+        if (token == null || !token.equals(request.getParameter("csrf"))) {
+            response.sendError(403);
+            return;
+        }
         String customerId = (String) session.getAttribute("customerId");
-        String orderId = (String) request.getParameter("orderId");
+        String orderId = request.getParameter("orderId");
 
         try {
             orderService.cancel(customerId, orderId);
@@ -40,7 +45,7 @@ public class OrderCancelServlet extends HttpServlet {
             response.sendError(403);
         } catch (IllegalStateException e) {
             request.setAttribute("error", e.getMessage());
-            request.setAttribute("orders", orderService.listOrders(customerId));
+            request.setAttribute("orders", orderService.listOrders(customerId, null, null, null));
             request.getRequestDispatcher("/pages/order.jsp").forward(request, response);
         }
     }
