@@ -18,17 +18,24 @@
       <div class="bar">
         <h1>Quên mật khẩu</h1>
       </div>
-      <form action="${ctx}/forgot-password" class="panel stack recovery" id="forgot" method="post">
-        <h2>Hướng dẫn khôi phục qua OTP</h2>
-        <label>Email<input name="email" placeholder="ban@example.com" required type="email"/>
-        </label>
-        <button formnovalidate="" id="send" name="action" type="submit" value="send">Gửi mã OTP</button>
-        <label>Mã OTP<input inputmode="numeric" maxlength="6" name="otp" pattern="[0-9]{6}" placeholder="Nhập mã OTP 6 chữ số" required/>
-        </label>
-        <button class="primary" name="action" value="verify">Xác nhận OTP →</button>
+      <section class="panel stack recovery">
+        <c:if test="${otpRequested}">
+          <form action="${ctx}/forgot-password" class="stack" method="post">
+            <input type="hidden" name="csrf" value="${sessionScope.recoveryToken}">
+            <input type="hidden" name="action" value="verify">
+            <label>Mã OTP<input autocomplete="one-time-code" inputmode="numeric" maxlength="6" name="otp" pattern="[0-9]{6}" placeholder="Nhập mã OTP 6 chữ số" required/></label>
+            <small>Mã có hiệu lực 5 phút. Hoàn tất đặt lại mật khẩu trong cùng trình duyệt.</small>
+            <button class="primary">Xác nhận OTP →</button>
+          </form>
+        </c:if>
+        <form action="${ctx}/forgot-password" class="stack" method="post">
+          <input type="hidden" name="csrf" value="${sessionScope.recoveryToken}">
+          <input type="hidden" name="action" value="send">
+          <label>Email<input name="email" autocomplete="email" maxlength="150" placeholder="ban@example.com" required type="email"/></label>
+          <button>${otpRequested ? 'Gửi mã mới sau 60 giây' : 'Gửi mã OTP'}</button>
+        </form>
         <a href="${ctx}/login">← Quay lại đăng nhập</a>
-        <small>Không còn truy cập được email? Liên hệ hello@pacesport.vn để được hỗ trợ.</small>
-      </form>
+      </section>
     </main>
     <%@ include file="/pages/common/footer.jspf" %>
   </body>

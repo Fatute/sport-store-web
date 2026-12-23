@@ -19,15 +19,15 @@
         <h1>Đặt lại mật khẩu</h1>
       </div>
       <form action="${ctx}/reset-password" class="panel stack recovery" id="reset" method="post">
-        <label>Mật khẩu mới<input autocomplete="new-password" minlength="12" name="newPassword" required type="password"/>
+        <input type="hidden" name="csrf" value="${sessionScope.recoveryToken}">
+        <label>Mật khẩu mới<input autocomplete="new-password" minlength="12" maxlength="128" name="newPassword" required type="password"/>
         </label>
-        <small>Dùng ít nhất 12 ký tự và không trùng mật khẩu cũ.</small>
+        <small>Dùng từ 12 đến 128 ký tự và không trùng mật khẩu cũ.</small>
         <label>Xác nhận mật khẩu mới<input autocomplete="new-password" name="repeat" required type="password"/>
         </label>
         <button class="primary">Lưu mật khẩu mới →</button>
         <a href="${ctx}/forgot-password">← Quay lại xác thực OTP</a>
         <a href="${ctx}/login">Đăng nhập</a>
-        <input type="hidden" name="token" value="<c:out value='${param.token}'/>">
       </form>
     </main>
     <%@ include file="/pages/common/footer.jspf" %>
