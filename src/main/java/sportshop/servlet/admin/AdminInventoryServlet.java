@@ -20,7 +20,7 @@ public class AdminInventoryServlet extends HttpServlet {
     private final InventoryService inventoryService = new InventoryService();
 
     private String getAdminId(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession session = req.getSession(false);
+        HttpSession session = req.getSession(false); //ko co thi tra ve null
         if (session == null || !(session.getAttribute("userId") instanceof String id) || id.isBlank()) {
             // Chưa đăng nhập hoặc hết phiên thì chuyển về trang đăng nhập.
             resp.sendRedirect(req.getContextPath() + "/login");
@@ -64,7 +64,8 @@ public class AdminInventoryServlet extends HttpServlet {
             from = today.withDayOfMonth(1);
             to = today;
         }
-        var report = inventoryService.getInventoryReport(from, to, req.getParameter("keyword"),
+        InventoryService.InventoryReport report = inventoryService.getInventoryReport(
+                from, to, req.getParameter("keyword"),
                 req.getParameter("status"));
         req.setAttribute("from", from);
         req.setAttribute("to", to);
@@ -88,7 +89,8 @@ public class AdminInventoryServlet extends HttpServlet {
             return;
         }
         try {
-            var input = new StockAdjustmentRequest(req.getParameter("variantId"), req.getParameter("action"),
+            StockAdjustmentRequest input = new StockAdjustmentRequest(
+                    req.getParameter("variantId"), req.getParameter("action"),
                     Integer.parseInt(req.getParameter("quantity")), req.getParameter("note"));
             inventoryService.adjustStock(adminId, input);
         } catch (IllegalArgumentException e) {
