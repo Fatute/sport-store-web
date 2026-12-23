@@ -28,15 +28,25 @@ public class AddressService {
         Customer customer = getCustomer(customerId);
         validateRequest(request);
 
-        Address address;
         boolean isNew = addressId == null || addressId.isBlank();
+
+        Address address;
 
         if (isNew) {
             address = new Address();
-            address.setAddressId(UUID.randomUUID().toString());
-            address.setCustomer(customer);
         } else {
             address = findOwnedAddress(customerId, addressId);
+
+            // Địa chỉ đã có đơn thì tạo bản mới để giữ đơn cũ
+            if (AddressDAO.isUsedInOrder(addressId)) {
+                address = new Address();
+                isNew = true;
+            }
+        }
+
+        if (isNew) {
+            address.setAddressId(UUID.randomUUID().toString());
+            address.setCustomer(customer);
         }
 
         address.setRecipientName(request.recipientName().trim());

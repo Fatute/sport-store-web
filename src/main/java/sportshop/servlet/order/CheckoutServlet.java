@@ -94,23 +94,44 @@ public class CheckoutServlet extends HttpServlet {
         showCheckout(request, response, customerId);
     }
 
-    private void showCheckout(HttpServletRequest request, HttpServletResponse response, String customerId) throws IOException, ServletException {
+    private void showCheckout(HttpServletRequest request,
+                              HttpServletResponse response,
+                              String customerId)
+            throws IOException, ServletException {
+
         String[] ids = request.getParameterValues("selectedVariantIds");
 
-        List<String> selectedIds;
+        String note = request.getParameter("note");
+        String coupon = request.getParameter("couponCode");
+        String payment = request.getParameter("paymentMethod");
 
-        if (ids == null) {
-            selectedIds = List.of();
-        } else {
-            selectedIds = Arrays.asList(ids);
+        // Lấy lại thông tin sau khi thêm địa chỉ
+        if ("1".equals(request.getParameter("resume"))) {
+
+            HttpSession session = request.getSession(false);
+
+            if (session != null) {
+                ids = (String[]) session.getAttribute("draftItems");
+                note = (String) session.getAttribute("draftNote");
+                coupon = (String) session.getAttribute("draftCoupon");
+                payment = (String) session.getAttribute("draftPayment");
+            }
         }
 
+        List<String> selectedIds =
+                ids == null ? List.of() : Arrays.asList(ids);
+
         request.setAttribute("selectedIds", selectedIds);
+        request.setAttribute("checkoutNote", note);
+        request.setAttribute("checkoutCoupon", coupon);
+        request.setAttribute("checkoutPayment", payment);
+
         request.setAttribute("qrEnabled", VietQr.enabled());
         request.setAttribute("cart", cartService.getCart(customerId));
         request.setAttribute("addresses", addressService.list(customerId));
 
-        request.getRequestDispatcher("/pages/checkout.jsp").forward(request, response);
+        request.getRequestDispatcher("/pages/checkout.jsp")
+                .forward(request, response);
     }
 
     private CheckoutRequest getCheckoutRequest(HttpServletRequest request) {
