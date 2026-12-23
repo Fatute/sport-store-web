@@ -72,7 +72,7 @@
               <p class="oc-payment__total-val" id="oc-total-val"><fmt:formatNumber value="${order.total()}" maxFractionDigits="0"/> đ</p>
               <p class="oc-payment__vat">Đã bao gồm VAT</p>
               <div class="oc-payment__cod-box">
-                <p class="oc-payment__cod-title" id="oc-pay-box-title">Thanh toán khi nhận hàng (COD)</p>
+                <p class="oc-payment__cod-title" id="oc-pay-box-title">${order.payment().paymentMethod() eq 'VIETQR' ? 'Chuyển khoản VietQR' : 'Thanh toán khi nhận hàng (COD)'}</p>
                 <p class="oc-payment__cod-desc" id="oc-pay-box-desc"><c:out value="${order.payment().paymentStatus()}"/>
                 </p>
               </div>

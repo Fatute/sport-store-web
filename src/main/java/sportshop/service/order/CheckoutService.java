@@ -41,8 +41,9 @@ public class CheckoutService {
             throw new IllegalArgumentException("Vui lòng chọn sản phẩm cần mua");
         }
 
-        if (!"COD".equalsIgnoreCase(request.paymentMethod())) {
-            throw new IllegalArgumentException("Chỉ hỗ trợ thanh toán COD");
+        if (!"COD".equalsIgnoreCase(request.paymentMethod())
+                && !(VietQr.METHOD.equals(request.paymentMethod()) && VietQr.enabled())) {
+            throw new IllegalArgumentException("Phương thức thanh toán chưa khả dụng. Vui lòng chọn COD.");
         }
 
         if (request.note() == null) {
@@ -214,6 +215,8 @@ public class CheckoutService {
         BigDecimal discount = couponService.calculateDiscount(coupon, subtotal);
         BigDecimal shipping = calculateShipping(subtotal);
         BigDecimal total = calculateTotal(subtotal, discount, shipping);
+        boolean qr = VietQr.METHOD.equals(request.paymentMethod());
+        if (qr) VietQr.amount(total);
 
         if (!placeOrder) {
             return new CheckoutResponse(null, subtotal, shipping, discount, total);
@@ -221,7 +224,7 @@ public class CheckoutService {
 
         Order order = createOrder(address, items, variants, coupon, total, request.note());
 
-        Payment payment = paymentService.buildCod(order);
+        Payment payment = paymentService.buildPayment(order, qr ? VietQr.METHOD : "COD");
         List<InventoryLog> logs = inventoryService.buildOrderLogs(order.getOrderId(), order.getOrderItems(), false);
         OrderDAO.placeOrder(order, payment, cart.getCartId(), logs);
 

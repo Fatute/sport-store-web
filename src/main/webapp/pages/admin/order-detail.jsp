@@ -44,7 +44,12 @@
                     <option value="COMPLETED">Hoàn tất</option>
                   </c:if>
                 </select>
-                <c:if test="${order.status() eq 'SHIPPING'}">
+                <c:if test="${order.status() eq 'PENDING' and order.payment().paymentMethod() eq 'VIETQR'}">
+                  <label><input type="checkbox" name="confirmTransfer" value="true">
+                    Đã đối chiếu và nhận đủ tiền cho NS<c:out value="${order.orderId().replace('-', '').toUpperCase()}"/>
+                  </label>
+                </c:if>
+                <c:if test="${order.status() eq 'SHIPPING' and order.payment().paymentMethod() eq 'COD'}">
                   <label><input type="checkbox" name="confirmCod" value="true" required> Đã thu COD</label>
                 </c:if>
                 <button class="primary">Cập nhật</button>

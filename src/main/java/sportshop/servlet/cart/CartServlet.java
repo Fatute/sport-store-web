@@ -24,6 +24,13 @@ public class CartServlet extends HttpServlet {
             return;
         }
 
+        String error = (String) session.getAttribute("cartError");
+
+        if (error != null) {
+            request.setAttribute("error", error);
+            session.removeAttribute("cartError");
+        }
+
         String customerId = (String)session.getAttribute("customerId");
         CartResponse cart = cartService.getCart(customerId);
         request.setAttribute("cart", cart);

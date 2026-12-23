@@ -19,6 +19,11 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        if (session != null && Boolean.TRUE.equals(session.getAttribute("passwordReset"))) {
+            session.removeAttribute("passwordReset");
+            req.setAttribute("success", "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
+        }
         req.getRequestDispatcher("/pages/login.jsp").forward(req, resp);
     }
 

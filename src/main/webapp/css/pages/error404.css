@@ -1,0 +1,27 @@
+.not-found {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 48px 20px;
+  gap: 14px;
+}
+.not-found h1 { font-size: clamp(24px, 4vw, 36px); }
+.not-found h1 span {
+  display: block;
+  font-size: clamp(100px, 18vw, 184px);
+  letter-spacing: -.07em;
+  line-height: 1;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+.not-found p { color: var(--text-secondary); }
+.not-found a {
+  margin-top: 12px;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  background: var(--brand-accent);
+}
+.not-found a:hover { background: var(--brand-accent-hover); }

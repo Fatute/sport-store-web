@@ -39,6 +39,14 @@ public class PaymentDAO {
 
     // Khóa đơn trước thanh toán để tránh xác nhận và hủy cùng lúc.
     public static Payment confirmCodAndCompleteOrder(String orderId, String expectedStatus) {
+        return confirmPayment(orderId, expectedStatus, "COD", "COMPLETED");
+    }
+
+    public static Payment confirmTransferAndOrder(String orderId) {
+        return confirmPayment(orderId, "PENDING", "VIETQR", "CONFIRMED");
+    }
+
+    private static Payment confirmPayment(String orderId, String expectedStatus, String method, String nextStatus) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -58,8 +66,8 @@ public class PaymentDAO {
                     .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                     .getSingleResultOrNull();
 
-            if (payment == null || !"COD".equals(payment.getPaymentMethod())) {
-                throw new IllegalStateException("Không tìm thấy thanh toán COD của đơn hàng");
+            if (payment == null || !method.equals(payment.getPaymentMethod())) {
+                throw new IllegalStateException("Phương thức thanh toán không khớp");
             }
             if ("UNPAID".equals(payment.getPaymentStatus())) {
                 applyStatus(payment, "PAID");
@@ -67,7 +75,7 @@ public class PaymentDAO {
                 throw new IllegalStateException("Trạng thái thanh toán không hợp lệ");
             }
 
-            order.setStatus("COMPLETED");
+            order.setStatus(nextStatus);
             trans.commit();
             return payment;
         } catch (RuntimeException e) {

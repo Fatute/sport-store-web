@@ -1,0 +1,32 @@
+.transfer {
+  width: min(800px, 92%);
+  margin: auto;
+  padding: 48px 0;
+  line-height: 1.5;
+}
+.transfer-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  align-items: center;
+  gap: 28px;
+  padding: clamp(16px, 4vw, 36px);
+  margin: 24px 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+}
+.transfer figure { text-align: center; }
+.transfer img { max-width: 100%; height: auto; margin: 0 auto 12px; }
+.transfer strong { font-size: clamp(24px, 4vw, 36px); }
+.transfer dt, .transfer figcaption { color: var(--text-secondary); font-size: 14px; }
+.transfer dt { margin-top: 12px; }
+.transfer dd { font-weight: 600; overflow-wrap: anywhere; }
+.transfer > a {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 14px 22px;
+  border-radius: 8px;
+  background: var(--brand-accent);
+  color: #141414;
+  font-weight: 600;
+}
