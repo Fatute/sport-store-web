@@ -1,9 +1,6 @@
 package sportshop.service.customer;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import sportshop.util.PasswordUtil;
 
 import sportshop.dao.admin.AdminDAO;
 import sportshop.dao.customer.CustomerDAO;
@@ -43,7 +40,7 @@ public class AuthService {
             throw new IllegalStateException("Email đã được sử dụng");
         }
 
-        String passwordHash = hashPassword(password);
+        String passwordHash = PasswordUtil.hashPassword(password);
 
         Customer customer = new Customer(
                 UUID.randomUUID().toString(),
@@ -75,7 +72,7 @@ public class AuthService {
         }
 
         User user = UserDAO.findByEmail(email);
-        if (user == null || !verifyPassword(password, user.getPasswordHash())) {
+        if (user == null || !PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
             throw new SecurityException("Email hoặc mật khẩu không đúng");
         }
 
@@ -131,25 +128,4 @@ public class AuthService {
         return normalized.isBlank() ? null : normalized;
     }
 
-    private String hashPassword(String password) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Không hỗ trợ thuật toán SHA-256", e);
-        }
-    }
-
-    private boolean verifyPassword(String password, String passwordHash) {
-        if (password == null || passwordHash == null) {
-            return false;
-        }
-
-        String inputHash = hashPassword(password);
-        return MessageDigest.isEqual(
-                inputHash.getBytes(StandardCharsets.US_ASCII),
-                passwordHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII)
-        );
-    }
 }
