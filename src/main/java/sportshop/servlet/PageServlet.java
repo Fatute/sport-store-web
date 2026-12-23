@@ -10,11 +10,11 @@ import java.io.IOException;
 
 // Chỉ hiển thị giao diện. Khi viết Servlet nghiệp vụ, chuyển URL tương ứng sang Servlet đó.
 @WebServlet({
-        "/profile", "/preferences", "/addresses"
+        "/profile", "/preferences"
 })
 public class PageServlet extends HttpServlet {
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String path = request.getServletPath();
         String view = "/pages" + path + ".jsp";

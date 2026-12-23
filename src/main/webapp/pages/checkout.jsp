@@ -39,8 +39,18 @@
                 <c:out value="${a.streetAddress()}"/>, <c:out value="${a.city()}"/>
                 </label>
               </c:forEach>
-              <a href="${ctx}/addresses">Quản lý địa chỉ giao hàng ↗</a>
-              <label>Ghi chú <textarea name="note"><c:out value="${param.note}"/>
+              <button type="submit"
+                      formaction="${ctx}/addresses"
+                      formmethod="post"
+                      formnovalidate
+                      name="action"
+                      value="openFromCheckout">
+                  + Thêm địa chỉ
+              </button>
+              <label>
+                  Ghi chú
+                  <textarea name="note"><c:out value="${checkoutNote}"/></textarea>
+              </label>
               </textarea>
               </label>
             </div>
@@ -60,7 +70,8 @@
             <!-- 03. Payment Method -->
             <div class="co-card co-card--payment">
               <h2 class="co-card__title">03. Phương thức thanh toán</h2>
-              <c:set var="qrSelected" value="${qrEnabled and param.paymentMethod eq 'VIETQR'}"/>
+              <c:set var="qrSelected"
+                     value="${qrEnabled and checkoutPayment eq 'VIETQR'}"/>
               <label class="co-radio-card co-radio-card--pay1" data-payment="COD">
               <input type="radio" name="paymentMethod" value="COD" ${qrSelected ? '' : 'checked'}>
               <span class="co-radio-card__title">Thanh toán khi nhận hàng (COD)</span>
@@ -97,7 +108,7 @@
             <div class="co-promo-block">
               <p class="co-promo-label">Mã ưu đãi</p>
               <div class="co-promo-row">
-                <input aria-label="Nhập mã ưu đãi" class="co-promo-input" id="co-promo-input" name="couponCode" placeholder="Nhập mã ưu đãi" type="text" value="<c:out value='${param.couponCode}'/>"/>
+                <input aria-label="Nhập mã ưu đãi" class="co-promo-input" id="co-promo-input" name="couponCode" placeholder="Nhập mã ưu đãi" type="text" value="<c:out value='${checkoutCoupon}'/>"/>
                 <button class="co-promo-btn" id="co-promo-btn" name="action" type="submit" value="preview">Tính lại</button>
               </div>
             </div>
