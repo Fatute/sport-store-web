@@ -1,20 +1,16 @@
 package sportshop.servlet.order;
 
-import jakarta.persistence.Id;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import sportshop.dto.order.OrderSummaryResponse;
 import sportshop.service.admin.InventoryService;
-import sportshop.service.order.CheckoutService;
 import sportshop.service.order.OrderService;
-import sportshop.service.order.PaymentService;
 
 import java.io.IOException;
-import java.util.List;
+import java.time.format.DateTimeParseException;
 
 @WebServlet("/orders")
 public class OrderServlet extends HttpServlet {
@@ -33,9 +29,13 @@ public class OrderServlet extends HttpServlet {
         }
 
         String customerId = (String) session.getAttribute("customerId");
-        List<OrderSummaryResponse> orders = orderService.listOrders(customerId);
-
-        request.setAttribute("orders", orders);
+        try {
+            request.setAttribute("orders", orderService.listOrders(customerId, request.getParameter("keyword"),
+                    request.getParameter("status"), request.getParameter("month")));
+        } catch (DateTimeParseException e) {
+            response.setStatus(400);
+            request.setAttribute("error", "Tháng đặt hàng không hợp lệ.");
+        }
 
         request.getRequestDispatcher("/pages/order.jsp").forward(request, response);
     }

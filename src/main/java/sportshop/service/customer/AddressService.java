@@ -137,6 +137,10 @@ public class AddressService {
         if (isBlank(request.city())) {
             throw new IllegalArgumentException("Thành phố không được để trống");
         }
+        if (request.recipientName().length() > 150 || request.phone().length() > 20
+                || request.streetAddress().length() > 255 || request.city().length() > 100) {
+            throw new IllegalArgumentException("Thông tin nhận hàng vượt quá độ dài cho phép.");
+        }
     }
 
     private boolean isBlank(String value) {

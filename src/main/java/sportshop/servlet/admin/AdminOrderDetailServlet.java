@@ -13,6 +13,7 @@ import sportshop.service.order.OrderService;
 import sportshop.service.order.PaymentService;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @WebServlet("/admin/order-detail")
 public class AdminOrderDetailServlet extends HttpServlet {
@@ -46,7 +47,9 @@ public class AdminOrderDetailServlet extends HttpServlet {
 
         try {
             OrderDetailResponse order = adminOrderService.detail(orderId);
-
+            if (session.getAttribute("orderCsrf") == null) {
+                session.setAttribute("orderCsrf", UUID.randomUUID().toString());
+            }
             request.setAttribute("order", order);
 
             request.getRequestDispatcher("/pages/admin/order-detail.jsp").forward(request, response);
