@@ -27,6 +27,25 @@
 .pd-qty input { width: 100%; }
 .pd-size-list select { max-width: 100%; }
 .pd-review-cards, .inv-tx-list, .rev-chart-card, .rev-cat-card, .oc-items-list { overflow: auto; }
+.pd-review-item {
+  width: min(500px, 100%);
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  display: grid;
+  gap: 8px;
+}
+.pd-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pd-review-actions details[open] { width: 100%; }
+.pd-review-actions details form { margin-top: 8px; }
+.pd-review-actions summary { list-style: none; display: inline-block; }
 .jsp-data { width: 100%; margin-top: 24px; }
 .jsp-data td { padding: 8px; border-bottom: 1px solid var(--border-color); }
 .rev-chart-card, .rev-cat-card { padding: 24px; }
@@ -91,11 +110,5 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
 .co-radio-card input { margin: 20px 16px; }
 .cart-rows { overflow: auto; }
 @media (max-width: 1439px) {
-  .nav-bar, .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-  .nav-bar { height: auto; width: 92%; justify-content: space-between; padding: 16px 0; }
-  .nav-bar :is(.brand-logo, .nav-link, .header-login, .header-cart, .header-search) {
-    position: static;
-    transform: none;
-  }
   .site-footer, .auth-main { width: 100%; }
 }

@@ -23,17 +23,7 @@
       </div>
       <section class="panel stack">
         <form action="${ctx}/admin/orders" class="bar" method="get">
-          <input aria-label="Tìm đơn hàng" id="keyword" name="keyword" placeholder="Tìm mã đơn…" type="search" value="<c:out value='${param.keyword}'/>"/>
-          <select aria-label="Trạng thái" id="status" name="status">
-            <option value="">Tất cả trạng thái</option>
-            <option value="PENDING">Chờ xác nhận</option>
-            <option value="CONFIRMED">Đã xác nhận</option>
-            <option value="SHIPPING">Đang giao</option>
-            <option value="COMPLETED">Hoàn tất</option>
-            <option value="CANCELLED">Đã hủy</option>
-          </select>
-          <input type="month" name="month" aria-label="Tháng đặt hàng">
-          <button class="primary">Lọc</button>
+          <%@ include file="/pages/common/order-filters.jspf" %>
         </form>
         <div class="scroll">
           <table>
@@ -69,7 +59,7 @@
               </c:forEach>
               <c:if test="${empty orders}">
                 <tr>
-                  <td colspan="6">Chưa có dữ liệu.</td>
+                  <td colspan="6">Không có đơn hàng phù hợp.</td>
                 </tr>
               </c:if>
             </tbody>

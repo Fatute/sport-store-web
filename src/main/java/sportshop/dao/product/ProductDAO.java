@@ -11,6 +11,7 @@ import sportshop.model.product.ProductImage;
 import sportshop.model.product.ProductVariant;
 import sportshop.util.DBUtil;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -268,8 +269,18 @@ public class ProductDAO {
 
     public static long countByFilter(boolean activeOnly, String keyword, String categoryId,
                                      String brandId, Double minPrice, Double maxPrice) {
+        return countByFilter(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, null);
+    }
+
+    public static long countByFilter(boolean activeOnly, String keyword, String categoryId,
+                                     String brandId, Double minPrice, Double maxPrice,
+                                     Collection<String> allowedProductIds) {
+        if (allowedProductIds != null && allowedProductIds.isEmpty()) {
+            return 0L;
+        }
         Map<String, Object> params = new LinkedHashMap<>();
-        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, params);
+        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice,
+                allowedProductIds, params);
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             TypedQuery<Long> q = em.createQuery("SELECT COUNT(p) FROM Product p" + where, Long.class);
@@ -283,14 +294,25 @@ public class ProductDAO {
     public static List<Product> findByFilter(boolean activeOnly, String keyword, String categoryId,
                                              String brandId, Double minPrice, Double maxPrice,
                                              String sort, int page, int size) {
+        return findByFilter(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, null, sort, page, size);
+    }
+
+    public static List<Product> findByFilter(boolean activeOnly, String keyword, String categoryId,
+                                             String brandId, Double minPrice, Double maxPrice,
+                                             Collection<String> allowedProductIds,
+                                             String sort, int page, int size) {
         if (page < 1) {
             page = 1;
         }
         if (size <= 0) {
             return List.of();
         }
+        if (allowedProductIds != null && allowedProductIds.isEmpty()) {
+            return List.of();
+        }
         Map<String, Object> params = new LinkedHashMap<>();
-        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice, params);
+        String where = buildFilterWhere(activeOnly, keyword, categoryId, brandId, minPrice, maxPrice,
+                allowedProductIds, params);
         String orderBy = resolveOrderBy(sort);
 
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
@@ -310,16 +332,70 @@ public class ProductDAO {
         }
     }
 
-    // Lưu sản phẩm, biến thể và ảnh trong cùng một giao dịch (theo mẫu PaymentDAO.confirmCodAndCompleteOrder)
+    // Lấy các mã sản phẩm đang có ít nhất một biến thể còn tồn kho > 0 (dùng để lọc trước khi phân trang).
+    public static List<String> findAvailableProductIds() {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            List<String> inStockVariantIds = em.createQuery(
+                    "SELECT l.variantId FROM InventoryLog l " +
+                            "GROUP BY l.variantId " +
+                            "HAVING SUM(l.quantityChange) > 0",
+                    String.class).getResultList();
+            if (inStockVariantIds.isEmpty()) {
+                return List.of();
+            }
+            return em.createQuery(
+                    "SELECT DISTINCT v.product.productId FROM ProductVariant v " +
+                            "WHERE v.variantId IN :variantIds",
+                    String.class)
+                    .setParameter("variantIds", inStockVariantIds)
+                    .getResultList();
+        }
+    }
+
+    // Lấy danh sách sản phẩm đang bán kèm danh mục và thương hiệu theo danh sách mã sản phẩm.
+    public static List<Product> findActiveByIds(Collection<String> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return List.of();
+        }
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery(
+                    "SELECT p FROM Product p " +
+                            "LEFT JOIN FETCH p.category " +
+                            "LEFT JOIN FETCH p.brand " +
+                            "WHERE p.active = true AND p.productId IN :ids",
+                    Product.class)
+                    .setParameter("ids", productIds)
+                    .getResultList();
+        }
+    }
+
+    // Lấy toàn bộ sản phẩm đang bán kèm danh mục và thương hiệu (dùng cho gợi ý trang chủ).
+    public static List<Product> findActiveWithCategoryAndBrand() {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return em.createQuery(
+                    "SELECT p FROM Product p " +
+                            "LEFT JOIN FETCH p.category " +
+                            "LEFT JOIN FETCH p.brand " +
+                            "WHERE p.active = true ORDER BY p.productId ASC",
+                    Product.class).getResultList();
+        }
+    }
+
+    // Xây dựng mệnh đề WHERE chung cho bộ lọc sản phẩm.
     private static String buildFilterWhere(boolean activeOnly, String keyword, String categoryId,
                                            String brandId, Double minPrice, Double maxPrice,
+                                           Collection<String> allowedProductIds,
                                            Map<String, Object> params) {
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
         if (activeOnly) {
             where.append(" AND p.active = true");
         }
+        if (allowedProductIds != null) {
+            where.append(" AND p.productId IN :allowedIds");
+            params.put("allowedIds", allowedProductIds);
+        }
         if (keyword != null && !keyword.isBlank()) {
-            where.append(" AND LOWER(p.productName) LIKE :keyword");
+            where.append(" AND (LOWER(p.productName) LIKE :keyword OR LOWER(p.productId) LIKE :keyword)");
             params.put("keyword", "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%");
         }
         if (categoryId != null && !categoryId.isBlank()) {

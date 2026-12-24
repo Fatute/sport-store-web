@@ -111,4 +111,15 @@ public class AddressDAO {
             em.close();
         }
     }
+
+    public static boolean isUsedInOrder(String addressId) {
+        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
+            return !em.createQuery(
+                            "SELECT o.orderId FROM Order o WHERE o.addressId = :id")
+                    .setParameter("id", addressId)
+                    .setMaxResults(1)
+                    .getResultList()
+                    .isEmpty();
+        }
+    }
 }

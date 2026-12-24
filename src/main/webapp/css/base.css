@@ -84,7 +84,7 @@ h4 {
 }
 
 .page-main {
-  width: var(--container-width);
+  width: min(100%, var(--container-width));
   margin: 0 auto;
   flex: 1 0 auto;
 }
@@ -113,16 +113,16 @@ h4 {
 }
 
 .nav-bar {
-  width: var(--container-width);
-  height: 72px;
+  width: min(100%, var(--container-width));
+  min-height: 72px;
   margin: 0 auto;
-  position: relative;
+  padding: 12px clamp(16px, 4.45vw, 64px);
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 24px);
 }
 
 .brand-logo {
-  position: absolute;
-  left: 64px;
-  top: 14px;
   font-size: 30px;
   font-weight: 700;
   font-style: italic;
@@ -132,14 +132,15 @@ h4 {
 }
 
 .nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 20px);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .nav-link {
-  position: absolute;
-  top: 26px;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
@@ -153,17 +154,10 @@ h4 {
   opacity: 0.78;
 }
 
-.nav-link--home { left: 320px; }
-.nav-link--men { left: 439px; }
-.nav-link--women { left: 504px; }
-.nav-link--accessories { left: 561px; }
-.nav-link--deals { left: 673px; }
-
 .header-search {
-  position: absolute;
-  left: 831px;
-  top: 14px;
-  width: 262px;
+  flex: 1 1 160px;
+  min-width: 120px;
+  max-width: 262px;
   height: 44px;
   background-color: var(--bg-soft);
   border-radius: 7px;
@@ -182,6 +176,7 @@ h4 {
 
 .header-search__input {
   width: 100%;
+  min-width: 0;
   border: none;
   outline: none;
   background: transparent;
@@ -196,9 +191,6 @@ h4 {
 }
 
 .header-login {
-  position: absolute;
-  left: 1122px;
-  top: 26px;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
@@ -211,9 +203,6 @@ h4 {
 }
 
 .header-cart {
-  position: absolute;
-  left: 1260px;
-  top: 24px;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -548,9 +537,6 @@ h4 {
 }
 
 .header-logout-form {
-  position: absolute;
-  left: 1500px;
-  top: 18px;
   margin: 0;
 }
 
@@ -569,4 +555,17 @@ h4 {
 
 .header-logout-btn:hover {
   background: #245e4c;
+}
+
+@media (max-width: 1050px) {
+  .nav-bar { flex-wrap: wrap; }
+  .nav-links { order: 1; width: 100%; flex-wrap: wrap; }
+  .header-search { margin-left: auto; }
+}
+
+@media (max-width: 600px) {
+  .nav-bar { gap: 10px 14px; }
+  .brand-logo { font-size: 24px; }
+  .header-search { order: 2; flex-basis: 100%; max-width: none; margin-left: 0; }
+  .header-cart__label { display: none; }
 }
