@@ -10,7 +10,7 @@ import java.io.IOException;
 
 // Chỉ hiển thị giao diện. Khi viết Servlet nghiệp vụ, chuyển URL tương ứng sang Servlet đó.
 @WebServlet({
-        "/profile", "/preferences"
+        "/preferences"
 })
 public class PageServlet extends HttpServlet {
     @Override
