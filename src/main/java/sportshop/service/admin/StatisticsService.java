@@ -77,10 +77,12 @@ public class StatisticsService {
         List<DailyRevenueResponse> days = revenueByDay(from, to);
 
         long paidOrders = 0;
+        BigDecimal receivedAmount = BigDecimal.ZERO;
         BigDecimal revenue = BigDecimal.ZERO;
 
         for (DailyRevenueResponse day : days) {
             paidOrders += day.paidOrders();
+            receivedAmount = receivedAmount.add(day.receivedAmount());
             revenue = revenue.add(day.revenue());
         }
 
@@ -88,6 +90,7 @@ public class StatisticsService {
                 from,
                 to,
                 paidOrders,
+                receivedAmount,
                 revenue,
                 days
         );
@@ -104,6 +107,7 @@ public class StatisticsService {
         List<Object[]> rows = StatisticsDAO.getPaidOrderRows(start, end);
 
         Map<LocalDate, Long> orderCount = new HashMap<>();
+        Map<LocalDate, BigDecimal> receivedByDate = new HashMap<>();
         Map<LocalDate, BigDecimal> revenueByDate = new HashMap<>();
 
         Set<String> paidOrderIds = new HashSet<>();
@@ -119,14 +123,11 @@ public class StatisticsService {
 
             LocalDate date = paidAt.toLocalDate();
 
-            long count = orderCount.getOrDefault(date, 0L);
-            orderCount.put(date, count + 1);
-
-            BigDecimal dailyRevenue = revenueByDate.get(date);
-            if (dailyRevenue == null) {
-                revenueByDate.put(date, amount);
-            } else {
-                revenueByDate.put(date, dailyRevenue.add(amount));
+            orderCount.merge(date, 1L, Long::sum);
+            receivedByDate.merge(date, amount, BigDecimal::add);
+            // Đơn hoàn tất sau ngày thu vẫn được tính về ngày thu ban đầu.
+            if ("COMPLETED".equals(row[3])) {
+                revenueByDate.merge(date, amount, BigDecimal::add);
             }
         }
 
@@ -145,6 +146,7 @@ public class StatisticsService {
             result.add(new DailyRevenueResponse(
                     date,
                     paidOrders,
+                    receivedByDate.getOrDefault(date, BigDecimal.ZERO),
                     revenue
             ));
         }

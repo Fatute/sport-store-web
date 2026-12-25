@@ -1,5 +1,18 @@
 /* NEWSPORTS — Admin Revenue Analytics Page (07 · Admin · Thống kê doanh thu) */
 
+.admin-kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-kpi-card {
+  width: auto;
+}
+
+.rev-chart-card .jsp-data tr > :nth-child(n+2) {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .rev-note {
   margin-top: 6px;
   font-size: 13px;
