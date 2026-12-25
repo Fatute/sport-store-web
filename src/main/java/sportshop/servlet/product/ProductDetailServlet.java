@@ -16,6 +16,7 @@ import sportshop.dto.product.VariantResponse;
 import sportshop.model.product.Review;
 import sportshop.service.cart.ReviewService;
 import sportshop.service.product.ProductService;
+import sportshop.util.CsrfToken;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -113,6 +114,10 @@ public class ProductDetailServlet extends HttpServlet {
         req.setAttribute("ratingCounts", ratingCounts);
         req.setAttribute("ratingPercents", ratingPercents);
         req.setAttribute("relatedProducts", relatedProducts);
+        HttpSession session = req.getSession(false);
+        if (session != null && session.getAttribute("customerId") instanceof String id && !id.isBlank()) {
+            req.setAttribute("csrfToken", CsrfToken.getOrCreate(session));
+        }
         req.getRequestDispatcher("/pages/product-detail.jsp").forward(req, resp);
     }
 

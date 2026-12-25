@@ -88,6 +88,7 @@
               </p>
 
               <form action="${ctx}/cart" class="pd-buy-form" method="post">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"/>
                 <label class="pd-field">
                   <span class="pd-field__label">Biến thể (Size · Màu · Giá)</span>
                   <select class="pd-select" name="variantId" aria-label="Biến thể" required ${hasAvailableVariant ? '' : 'disabled'}>
