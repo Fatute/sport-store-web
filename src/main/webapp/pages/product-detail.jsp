@@ -85,10 +85,15 @@
             </div>
             <h2 class="pd-reviews__title" id="pd-reviews-heading">Phản hồi khách hàng</h2>
             <p class="pd-reviews__count" id="pd-reviews-count-head">${empty reviews ? 0 : reviews.count()} đánh giá</p>
-            <a class="btn-secondary pd-reviews__write-btn" href="#pd-review-modal" id="pd-write-review-btn">Viết đánh giá</a>
+            <div class="pd-reviews__write-btn" style="display: flex; gap: 12px; align-items: center; width: auto;">
+              <a class="btn-secondary" href="#pd-review-modal" id="pd-write-review-btn">Viết đánh giá</a>
+              <a href="${ctx}/reviews?productId=<c:out value='${product.productId()}'/>" class="btn-secondary">
+                Xem trang đánh giá
+              </a>
+            </div>
             <div class="pd-reviews-layout">
               <div class="pd-rating-summary">
-                <p class="pd-rating-summary__score" id="pd-summary-score"><c:out value="${reviews.averageRating()}"/>
+                <p class="pd-rating-summary__score" id="pd-summary-score"><fmt:formatNumber value="${reviews.averageRating()}" maxFractionDigits="1"/>
                 </p>
                 <p class="pd-rating-summary__count" id="pd-summary-count">${empty reviews ? 0 : reviews.count()} đánh giá</p>
               </div>
@@ -102,6 +107,7 @@
                 <c:if test="${empty reviews.items()}">
                   Chưa có đánh giá.
                 </c:if>
+
               </div>
             </div>
           </section>
@@ -166,6 +172,7 @@
           <textarea id="rv-body" name="comment" placeholder="Chia sẻ cảm nhận khi sử dụng..." required rows="3"></textarea>
           <button class="btn-primary" style="height: 44px;" type="submit">Gửi đánh giá</button>
           <input type="hidden" name="productId" value="<c:out value='${product.productId()}'/>">
+          <input type="hidden" name="action" value="add" />
         </form>
       </div>
     </div>
