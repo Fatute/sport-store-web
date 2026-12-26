@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import sportshop.dto.order.OrderDetailResponse;
 import sportshop.service.admin.InventoryService;
 import sportshop.service.order.AdminOrderService;
+import sportshop.service.order.VietQr;
 import sportshop.service.order.OrderService;
 import sportshop.service.order.PaymentService;
 
@@ -51,6 +52,9 @@ public class AdminOrderDetailServlet extends HttpServlet {
                 session.setAttribute("orderCsrf", UUID.randomUUID().toString());
             }
             request.setAttribute("order", order);
+            if (order.payment() != null && VietQr.METHOD.equals(order.payment().paymentMethod())) {
+                request.setAttribute("transferReference", VietQr.reference(order.orderId()));
+            }
 
             request.getRequestDispatcher("/pages/admin/order-detail.jsp").forward(request, response);
         } catch (IllegalArgumentException e) {

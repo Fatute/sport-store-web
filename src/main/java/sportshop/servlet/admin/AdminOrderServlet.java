@@ -10,6 +10,7 @@ import sportshop.dto.order.OrderDetailResponse;
 import sportshop.dto.order.OrderStatusRequest;
 import sportshop.service.admin.InventoryService;
 import sportshop.service.order.AdminOrderService;
+import sportshop.service.order.VietQr;
 import sportshop.service.order.OrderService;
 import sportshop.service.order.PaymentService;
 
@@ -92,6 +93,9 @@ public class AdminOrderServlet extends HttpServlet {
             request.setAttribute("error", e.getMessage());
             OrderDetailResponse order = adminOrderService.detail(orderId);
             request.setAttribute("order", order);
+            if (order.payment() != null && VietQr.METHOD.equals(order.payment().paymentMethod())) {
+                request.setAttribute("transferReference", VietQr.reference(order.orderId()));
+            }
 
             request.getRequestDispatcher("/pages/admin/order-detail.jsp").forward(request, response);
         }

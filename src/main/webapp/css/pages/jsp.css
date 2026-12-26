@@ -105,8 +105,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
   border: 1px solid var(--border-color);
   border-radius: 6px;
 }
-.co-card--payment { height: 220px; }
-.co-card--payment .co-radio-card--pay2 { height: 62px; }
 .co-card--payment .co-radio-card:has(input:checked) {
   border-color: var(--brand-primary);
   background: var(--bg-soft);

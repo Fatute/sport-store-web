@@ -1,0 +1,124 @@
+/* Trang quét mã */
+.transfer-status {
+  width: fit-content;
+  margin: 0 auto 24px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #fffbeb;
+  color: #854d0e;
+  text-align: center;
+  font-weight: 600;
+}
+.transfer-card figure { max-width: 100%; }
+.transfer-reference { line-height: 1.55; }
+.transfer-actions a:focus-visible, .cancel-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .transfer { width: 100%; box-sizing: border-box; padding: 0 12px; margin: 24px auto; }
+  .transfer-actions a { width: 100%; text-align: center; box-sizing: border-box; }
+}
+
+/* Đối chiếu giao dịch */
+
+.admin-transfer-reference {
+  display: inline-block;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  user-select: all;
+}
+
+.admin-transfer-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-transfer-confirm input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+
+/* Chi tiết đơn hàng của khách và trang đối chiếu của quản trị viên */
+.payment-pending, .payment-success, .payment-cancelled {
+  padding: 16px 20px;
+  border: 1px solid;
+  border-radius: 10px;
+  line-height: 1.55;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.payment-pending { color: #854d0e; background: #fffbeb; border-color: #fcd34d; }
+.payment-success { color: #166534; background: #f0fdf4; border-color: #86efac; }
+.payment-cancelled { color: #991b1b; background: #fef2f2; border-color: #fca5a5; }
+:is(.payment-pending, .payment-success, .payment-cancelled) p { margin: 6px 0 0; }
+.admin-transfer-reference { margin-top: 6px; box-sizing: border-box; }
+.cancel-order-form { display: grid; gap: 12px; justify-items: end; max-width: 100%; }
+.order-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 100%;
+}
+.order-action-buttons > :is(.btn, .cancel-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 16px;
+  line-height: 1.4;
+  border-radius: 7px;
+}
+@media (max-width: 480px) {
+  .cancel-order-form, .order-action-buttons { width: 100%; }
+  .order-action-buttons > :is(.btn, .cancel-btn) { flex: 1 1 125px; padding-inline: 8px; }
+}
+.cancel-confirm { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cancel-confirm input, .admin-transfer-confirm input { flex: 0 0 17px; height: 17px; margin: 0; }
+.cancel-order-form .cancel-btn {
+  background: #fff;
+  color: #b91c1c;
+  border: 1px solid #b91c1c;
+  cursor: pointer;
+}
+.cancel-order-form .cancel-btn:hover { background: #fef2f2; }
+
+/* Để mô tả phương thức thanh toán xuống dòng mà không bị cắt. */
+.co-card--payment {
+  height: auto;
+  display: grid;
+  gap: 12px;
+  padding: 20px 23px;
+  box-sizing: border-box;
+}
+.co-card--payment .co-card__title,
+.co-card--payment .co-radio-card,
+.co-card--payment .co-radio-card__title,
+.co-card--payment .co-radio-card__desc { position: static; }
+.co-card--payment .co-radio-card {
+  width: 100%;
+  height: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+.co-card--payment .co-radio-card input { grid-row: 1 / 3; margin: 0; align-self: center; }
+.co-card--payment .co-radio-card__desc { line-height: 1.5; }

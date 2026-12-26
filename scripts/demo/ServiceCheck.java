@@ -20,6 +20,7 @@ import sportshop.service.customer.AuthService;
 import sportshop.service.order.CheckoutService;
 import sportshop.service.order.OrderService;
 import sportshop.service.order.PaymentService;
+import sportshop.service.order.VietQr;
 import sportshop.service.product.AdminProductService;
 import sportshop.service.product.CatalogService;
 import sportshop.util.*;
@@ -103,10 +104,26 @@ class ServiceCheck {
         var placed = checkout.placeOrder(uid, request);
         check(cart.getCart(uid).totalUnits() == 0 && inventory.getStock(variant) == 8);
         var orders = new OrderService(inventory);
-        orders.cancel(uid, placed.orderId());
+        orders.cancel(uid, placed.orderId(), false);
         check(inventory.getStock(variant) == 10);
-        expectFailure(() -> orders.cancel(uid, placed.orderId()));
+        expectFailure(() -> orders.cancel(uid, placed.orderId(), false));
         check(inventory.getStock(variant) == 10);
         System.out.println("PASS: product, cart, checkout rollback, place order and cancel once");
+
+        if (VietQr.enabled()) {
+            cart.addToCart(uid, variant, 2);
+            var qr = checkout.placeOrder(uid, new CheckoutRequest(
+                    address.addressId(), List.of(variant), VietQr.METHOD, null, ""));
+            String id = qr.orderId();
+            String url = VietQr.image(id, qr.total());
+            check(url.contains("?amount=" + qr.total().toBigIntegerExact()
+                    + "&addInfo=" + VietQr.reference(id)));
+            expectFailure(() -> orders.cancel(uid, id, false));
+            check("PENDING".equals(OrderDAO.findById(id).getStatus()) && inventory.getStock(variant) == 8);
+            orders.cancel(uid, id, true);
+            check("CANCELLED".equals(OrderDAO.findById(id).getStatus()) && inventory.getStock(variant) == 10);
+            expectFailure(() -> PaymentDAO.confirmTransferAndOrder(id));
+            System.out.println("PASS: VietQR amount, reference, cancellation, stock and late confirmation");
+        }
     }
 }

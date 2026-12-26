@@ -8,6 +8,7 @@
     <link href="${ctx}/css/base.css" rel="stylesheet"/>
     <link href="${ctx}/css/pages/store.css" rel="stylesheet"/>
     <link rel="stylesheet" href="${ctx}/css/pages/jsp.css">
+    <link rel="stylesheet" href="${ctx}/css/pages/vietqr.css">
   </head>
   <body>
     <%@ include file="/pages/common/header.jspf" %>
@@ -28,6 +29,14 @@
       <c:if test="${not empty order}">
         <section class="stack" id="detail">
           <%@ include file="/pages/common/order-info.jspf" %>
+          <c:if test="${not empty transferReference and order.status() eq 'PENDING'}">
+            <section class="payment-pending">
+              <strong>Đối chiếu chuyển khoản VietQR</strong>
+              <p>Số tiền cần nhận <strong><fmt:formatNumber value="${order.total()}" maxFractionDigits="0"/> đ</strong></p>
+              <p>Nội dung chuyển khoản</p>
+              <strong class="admin-transfer-reference"><c:out value="${transferReference}"/></strong>
+            </section>
+          </c:if>
           <div class="actions" id="controls">
             <c:if test="${order.status() eq 'PENDING' or order.status() eq 'CONFIRMED' or order.status() eq 'SHIPPING'}">
               <form action="${ctx}/admin/orders" method="post">
@@ -46,8 +55,8 @@
                   </c:if>
                 </select>
                 <c:if test="${order.status() eq 'PENDING' and order.payment().paymentMethod() eq 'VIETQR'}">
-                  <label><input type="checkbox" name="confirmTransfer" value="true">
-                    Đã đối chiếu và nhận đủ tiền cho NS<c:out value="${order.orderId().replace('-', '').toUpperCase()}"/>
+                  <label class="admin-transfer-confirm"><input type="checkbox" name="confirmTransfer" value="true">
+                    Tôi đã đối chiếu giao dịch và nhận đủ tiền.
                   </label>
                 </c:if>
                 <c:if test="${order.status() eq 'SHIPPING' and order.payment().paymentMethod() eq 'COD'}">

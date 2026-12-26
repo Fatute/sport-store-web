@@ -87,14 +87,13 @@ public class OrderService {
     }
 
 
-    OrderDetailResponse cancelAndRestoreStock(Order order) {
+    OrderDetailResponse cancelAndRestoreStock(Order order, Payment payment) {
         if (!"PENDING".equals(order.getStatus())) {
             throw new IllegalStateException("Chỉ được hủy đơn đang chờ xác nhận");
         }
         String orderId = order.getOrderId();
-        Payment payment = PaymentDAO.findByOrderId(orderId);
-        if (payment != null && "PAID".equals(payment.getPaymentStatus())) {
-            throw new IllegalStateException("Không thể hủy đơn đã thanh toán");
+        if (payment == null || !"UNPAID".equals(payment.getPaymentStatus())) {
+            throw new IllegalStateException("Chỉ có thể hủy đơn chưa thanh toán.");
         }
 
         List<OrderItem> items = OrderItemDAO.findByOrderId(orderId);
@@ -129,7 +128,12 @@ public class OrderService {
         return toDetailResponse(getCustomerOrder(customerId, orderId));
     }
 
-    public OrderDetailResponse cancel(String customerId, String orderId) {
-        return cancelAndRestoreStock(getCustomerOrder(customerId, orderId));
+    public OrderDetailResponse cancel(String customerId, String orderId, boolean confirmUnpaid) {
+        Order order = getCustomerOrder(customerId, orderId);
+        Payment payment = PaymentDAO.findByOrderId(order.getOrderId());
+        if (payment != null && VietQr.METHOD.equals(payment.getPaymentMethod()) && !confirmUnpaid) {
+            throw new IllegalStateException("Vui lòng xác nhận bạn chưa chuyển khoản trước khi hủy đơn.");
+        }
+        return cancelAndRestoreStock(order, payment);
     }
 }

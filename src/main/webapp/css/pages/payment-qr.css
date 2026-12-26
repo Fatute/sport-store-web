@@ -1,32 +1,154 @@
 .transfer {
-  width: min(800px, 92%);
-  margin: auto;
-  padding: 48px 0;
-  line-height: 1.5;
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
 }
+
+.transfer h1 {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
 .transfer-card {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  display: flex;
   align-items: center;
-  gap: 28px;
-  padding: clamp(16px, 4vw, 36px);
-  margin: 24px 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+  justify-content: center;
+  gap: 40px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
 }
-.transfer figure { text-align: center; }
-.transfer img { max-width: 100%; height: auto; margin: 0 auto 12px; }
-.transfer strong { font-size: clamp(24px, 4vw, 36px); }
-.transfer dt, .transfer figcaption { color: var(--text-secondary); font-size: 14px; }
-.transfer dt { margin-top: 12px; }
-.transfer dd { font-weight: 600; overflow-wrap: anywhere; }
-.transfer > a {
-  display: inline-block;
-  margin-top: 24px;
-  padding: 14px 22px;
-  border-radius: 8px;
-  background: var(--brand-accent);
-  color: #141414;
+
+.transfer-card figure {
+  margin: 0;
+  text-align: center;
+}
+
+.transfer-card img {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+}
+
+.transfer-card figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.transfer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.transfer-info h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.transfer-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: #dc2626;
+  margin-bottom: 20px;
+}
+
+.transfer-info dl {
+  margin: 0;
+}
+
+.transfer-info dt {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.transfer-info dd {
+  margin: 5px 0 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.transfer-reference {
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 15px;
+}
+
+.transfer-note {
+  margin-top: 24px;
+  padding: 20px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+}
+
+.transfer-note h3 {
+  margin-top: 0;
+}
+
+.transfer-note li {
+  margin-bottom: 8px;
+}
+
+.transfer-note p {
+  color: #b45309;
+  margin-bottom: 0;
+}
+
+.transfer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.transfer-btn,
+.transfer-btn-secondary {
+  padding: 12px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.transfer-btn {
+  background: #111827;
+  color: white;
+}
+
+.transfer-btn:hover {
+  background: #374151;
+}
+
+.transfer-btn-secondary {
+  background: white;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+
+.transfer-btn-secondary:hover {
+  background: #f3f4f6;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .transfer-card {
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .transfer-info {
+    width: 100%;
+  }
+
+  .transfer-amount {
+    font-size: 24px;
+  }
 }
