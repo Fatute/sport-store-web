@@ -53,6 +53,7 @@ public class ReviewService {
                 .map(r -> new ReviewResponse(
                         r.getReviewId(),
                         r.getProduct().getProductId(),
+                        r.getUser().getUserId(),
                         r.getUser().getFullName(),
                         r.getRating(),
                         r.getComment()
@@ -90,6 +91,7 @@ public class ReviewService {
         return new ReviewResponse(
                 review.getReviewId(),
                 product.getProductId(),
+                review.getUser().getUserId(),
                 review.getUser().getFullName(),
                 review.getRating(),
                 review.getComment()
@@ -110,6 +112,7 @@ public class ReviewService {
         return new ReviewResponse(
                 review.getReviewId(),
                 review.getProduct().getProductId(),
+                review.getUser().getUserId(),
                 review.getUser().getFullName(),
                 review.getRating(),
                 review.getComment()

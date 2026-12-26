@@ -192,11 +192,17 @@
                 </c:otherwise>
               </c:choose>
             </div>
-
-            <div class="pd-reviews-summary">
-              <div class="pd-score-box">
-                <p class="pd-score-box__num" id="pd-summary-score">
-                  <fmt:formatNumber value="${empty reviews ? 0 : reviews.averageRating()}" maxFractionDigits="1"/>
+            <h2 class="pd-reviews__title" id="pd-reviews-heading">Phản hồi khách hàng</h2>
+            <p class="pd-reviews__count" id="pd-reviews-count-head">${empty reviews ? 0 : reviews.count()} đánh giá</p>
+            <div class="pd-reviews__write-btn" style="display: flex; gap: 12px; align-items: center; width: auto;">
+              <a class="btn-secondary" href="#pd-review-modal" id="pd-write-review-btn">Viết đánh giá</a>
+              <a href="${ctx}/reviews?productId=<c:out value='${product.productId()}'/>" class="btn-secondary">
+                Xem trang đánh giá
+              </a>
+            </div>
+            <div class="pd-reviews-layout">
+              <div class="pd-rating-summary">
+                <p class="pd-rating-summary__score" id="pd-summary-score"><fmt:formatNumber value="${reviews.averageRating()}" maxFractionDigits="1"/>
                 </p>
                 <p class="pd-score-box__stars">★★★★★</p>
                 <p class="pd-score-box__count" id="pd-summary-count">${empty reviews ? 0 : reviews.count()} đánh giá</p>
@@ -211,6 +217,10 @@
                     <span class="pd-bar-row__count">${ratingCounts[star]}</span>
                   </div>
                 </c:forEach>
+                <c:if test="${empty reviews.items()}">
+                  Chưa có đánh giá.
+                </c:if>
+
               </div>
             </div>
 
@@ -305,6 +315,19 @@
             <button class="btn-primary pd-review-save" type="submit">Gửi đánh giá</button>
           </form>
         </div>
+        <form action="${ctx}/reviews" class="pd-review-form" id="pd-review-form" method="post">
+          <select id="rv-stars" name="rating">
+            <option value="5">5 sao — Rất hài lòng</option>
+            <option value="4">4 sao — Hài lòng</option>
+            <option value="3">3 sao — Bình thường</option>
+            <option value="2">2 sao — Chưa tốt</option>
+            <option value="1">1 sao — Không hài lòng</option>
+          </select>
+          <textarea id="rv-body" name="comment" placeholder="Chia sẻ cảm nhận khi sử dụng..." required rows="3"></textarea>
+          <button class="btn-primary" style="height: 44px;" type="submit">Gửi đánh giá</button>
+          <input type="hidden" name="productId" value="<c:out value='${product.productId()}'/>">
+          <input type="hidden" name="action" value="add" />
+        </form>
       </div>
     </c:if>
   </body>
