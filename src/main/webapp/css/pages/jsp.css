@@ -70,6 +70,11 @@
 }
 .pref-check-box { display: none; }
 .pref-sport-card input, .pref-cat-chip input { position: absolute; right: 14px; top: 14px; }
+.pref-sports-section { height: 430px; }
+.pref-cats-section { height: auto; min-height: 156px; padding-bottom: 24px; }
+.pref-cats-row { position: static; padding: 79px 64px 0; flex-wrap: wrap; }
+.pref-sport-card { cursor: pointer; }
+.pref-cat-chip { display: flex; align-items: center; padding: 0 38px 0 14px; cursor: pointer; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
 #address { margin: 28px auto; max-width: 640px; }
 .auth-section--register, .auth-card--register { height: auto; overflow: visible; }
