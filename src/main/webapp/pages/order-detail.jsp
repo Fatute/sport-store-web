@@ -32,6 +32,7 @@
                 <a class="btn" href="${qrUrl}">Xem mã VietQR</a>
               </c:if>
               <form action="${ctx}/orders/cancel" method="post">
+                <input type="hidden" name="csrf" value="${sessionScope.orderCsrf}">
                 <input type="hidden" name="orderId" value="<c:out value='${order.orderId()}'/>">
                 <button>Hủy đơn hàng</button>
               </form>

@@ -1,5 +1,46 @@
 /* NEWSPORTS — Admin Revenue Analytics Page (07 · Admin · Thống kê doanh thu) */
 
+.admin-kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-kpi-card {
+  width: auto;
+}
+
+.rev-chart-card .jsp-data tr > :nth-child(n+2) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rev-note {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rev-charts-section .jsp-data {
+  margin-top: 12px;
+}
+
+.rev-charts-section .jsp-data th {
+  padding: 8px;
+  text-align: left;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.rev-charts-section .jsp-data tr > :last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rev-table-card .rev-table th,
+.rev-table-card .rev-table td {
+  padding: 0 19px;
+}
+
 .rev-charts-section {
   width: 1440px;
   height: 310px;
@@ -9,13 +50,13 @@
 }
 
 .rev-chart-card {
-  width: 826px;
+  flex: 1;
+  min-width: 0;
   height: 294px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   position: relative;
-  flex-shrink: 0;
 }
 
 .rev-card-title {

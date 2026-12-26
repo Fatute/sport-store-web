@@ -8,7 +8,6 @@ import sportshop.dto.order.OrderStatusRequest;
 import sportshop.dto.order.OrderSummaryResponse;
 import sportshop.model.order.Order;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AdminOrderService {
@@ -68,14 +67,8 @@ public class AdminOrderService {
         }
     }
 
-    public List<OrderSummaryResponse> list(String status) {
-        List<Order> orders = status == null || status.isBlank()
-                ? OrderDAO.findAll() : OrderDAO.findByStatus(status.trim());
-        List<OrderSummaryResponse> result = new ArrayList<>();
-        for (Order order : orders) {
-            result.add(orderService.toSummaryResponse(order));
-        }
-        return result;
+    public List<OrderSummaryResponse> list(String keyword, String status, String month) {
+        return orderService.filterOrders(OrderDAO.findAll(), keyword, status, month);
     }
 
     public OrderDetailResponse detail(String orderId) {

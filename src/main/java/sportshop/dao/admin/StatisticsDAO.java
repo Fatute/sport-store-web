@@ -14,8 +14,8 @@ public class StatisticsDAO {
 
     public static List<Object[]> getPaidOrderRows(LocalDateTime start, LocalDateTime end) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT p.paidAt, o.orderId, o.totalAmount FROM Payment p JOIN p.order o "
-                    + "WHERE o.status = 'COMPLETED' AND p.paymentStatus = 'PAID' "
+            return em.createQuery("SELECT p.paidAt, o.orderId, o.totalAmount, o.status FROM Payment p JOIN p.order o "
+                    + "WHERE p.paymentStatus = 'PAID' "
                     + "AND p.paidAt >= :start AND p.paidAt < :end ORDER BY p.paidAt", Object[].class)
                     .setParameter("start", start).setParameter("end", end).getResultList();
         }

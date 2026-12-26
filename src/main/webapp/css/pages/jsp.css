@@ -115,11 +115,5 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
 .co-radio-card input { margin: 20px 16px; }
 .cart-rows { overflow: auto; }
 @media (max-width: 1439px) {
-  .nav-bar, .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-  .nav-bar { height: auto; width: 92%; justify-content: space-between; padding: 16px 0; }
-  .nav-bar :is(.brand-logo, .nav-link, .header-login, .header-cart, .header-search) {
-    position: static;
-    transform: none;
-  }
   .site-footer, .auth-main { width: 100%; }
 }

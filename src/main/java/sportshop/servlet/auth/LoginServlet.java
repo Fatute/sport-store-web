@@ -19,6 +19,14 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        HttpSession session = req.getSession(false);
+
+        if (session != null && Boolean.TRUE.equals(session.getAttribute("passwordReset"))) {
+            session.removeAttribute("passwordReset");
+            req.setAttribute("success", "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
+        }
+
         req.getRequestDispatcher("/pages/login.jsp").forward(req, resp);
     }
 
@@ -34,7 +42,7 @@ public class LoginServlet extends HttpServlet {
         try {
             UserResponse user = authService.login(email, password);
 
-            // Hủy session cũ để tránh giữ dữ liệu của tài khoản trước đó.
+            // Hủy session cũ sau khi xác thực thành công.
             HttpSession oldSession = req.getSession(false);
             if (oldSession != null) {
                 oldSession.invalidate();
@@ -48,10 +56,14 @@ public class LoginServlet extends HttpServlet {
                 session.setAttribute("customerId", user.userId());
             }
 
-            resp.sendRedirect(req.getContextPath() + "/home");
+            if ("ADMIN".equals(user.role())) {
+                resp.sendRedirect(req.getContextPath() + "/admin/products");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/home");
+            }
 
         } catch (SecurityException e) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             req.setAttribute("errorCode", "UNAUTHORIZED");
             req.setAttribute("error", e.getMessage());
             req.getRequestDispatcher("/pages/login.jsp").forward(req, resp);

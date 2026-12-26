@@ -97,6 +97,10 @@ public class UserDAO {
     }
 
     public static boolean updatePassword(String userId, String newPasswordHash) {
+        return updatePassword(userId, null, newPasswordHash);
+    }
+
+    public static boolean updatePassword(String userId, String expectedHash, String newPasswordHash) {
         if (userId == null || newPasswordHash == null) return false;
 
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
@@ -107,6 +111,14 @@ public class UserDAO {
             if (user == null) {
                 trans.rollback();
                 return false;
+            }
+            // Một phiên khác có thể đã đổi mật khẩu sau khi gửi OTP.
+            if (expectedHash != null) {
+                em.refresh(user, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+                if (!expectedHash.equals(user.getPasswordHash())) {
+                    trans.rollback();
+                    return false;
+                }
             }
             user.setPasswordHash(newPasswordHash);
             trans.commit();

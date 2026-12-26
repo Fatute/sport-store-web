@@ -14,6 +14,7 @@ import sportshop.service.customer.PreferenceOptions;
 import sportshop.service.customer.ProfileService;
 import sportshop.service.product.CatalogService;
 import sportshop.service.product.ProductService;
+import sportshop.util.CsrfToken;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,11 +22,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 
 @WebServlet("/preferences")
 public class PreferencesServlet extends HttpServlet {
-    private static final String CSRF_SESSION_KEY = "preferencesCsrfToken";
     private static final int PREVIEW_LIMIT = 4;
 
     private final ProfileService profileService = new ProfileService();
@@ -68,7 +67,7 @@ public class PreferencesServlet extends HttpServlet {
         req.setAttribute("preferences", preferences);
         req.setAttribute("brands", brands);
         req.setAttribute("recommendations", recommendations);
-        req.setAttribute("csrfToken", getOrCreateCsrfToken(session));
+        req.setAttribute("csrfToken", CsrfToken.getOrCreate(session));
         req.getRequestDispatcher("/pages/preferences.jsp").forward(req, resp);
     }
 
@@ -88,10 +87,8 @@ public class PreferencesServlet extends HttpServlet {
             return;
         }
 
-        // Kiểm tra token CSRF đơn giản gắn theo phiên đăng nhập.
-        String expectedToken = (String) session.getAttribute(CSRF_SESSION_KEY);
-        String submittedToken = req.getParameter("csrfToken");
-        if (expectedToken == null || submittedToken == null || !expectedToken.equals(submittedToken)) {
+        // Kiểm tra token CSRF dùng chung toàn dự án.
+        if (!CsrfToken.isValid(req)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Yêu cầu không hợp lệ (thiếu hoặc sai CSRF token).");
             return;
         }
@@ -164,15 +161,5 @@ public class PreferencesServlet extends HttpServlet {
             return id;
         }
         return null;
-    }
-
-    private String getOrCreateCsrfToken(HttpSession session) {
-        Object existing = session.getAttribute(CSRF_SESSION_KEY);
-        if (existing instanceof String token && !token.isBlank()) {
-            return token;
-        }
-        String token = UUID.randomUUID().toString();
-        session.setAttribute(CSRF_SESSION_KEY, token);
-        return token;
     }
 }

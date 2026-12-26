@@ -31,6 +31,7 @@
           <div class="actions" id="controls">
             <c:if test="${order.status() eq 'PENDING' or order.status() eq 'CONFIRMED' or order.status() eq 'SHIPPING'}">
               <form action="${ctx}/admin/orders" method="post">
+                <input type="hidden" name="csrf" value="${sessionScope.orderCsrf}">
                 <input type="hidden" name="orderId" value="<c:out value='${order.orderId()}'/>">
                 <select name="status" aria-label="Trạng thái mới">
                   <c:if test="${order.status() eq 'PENDING'}">
