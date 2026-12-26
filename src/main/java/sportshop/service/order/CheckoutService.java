@@ -41,13 +41,17 @@ public class CheckoutService {
             throw new IllegalArgumentException("Vui lòng chọn sản phẩm cần mua");
         }
 
+        if (request.note() == null) {
+            throw new IllegalArgumentException("Thiếu trường ghi chú");
+        }
+
+        if (request.note().length() > 255) {
+            throw new IllegalArgumentException("Ghi chú không được vượt quá 255 ký tự.");
+        }
+
         if (!"COD".equalsIgnoreCase(request.paymentMethod())
                 && !(VietQr.METHOD.equals(request.paymentMethod()) && VietQr.enabled())) {
             throw new IllegalArgumentException("Phương thức thanh toán chưa khả dụng. Vui lòng chọn COD.");
-        }
-
-        if (request.note() == null) {
-            throw new IllegalArgumentException("Thiếu trường ghi chú");
         }
     }
 

@@ -1,0 +1,445 @@
+NEWSPORTS  |  25/12/2026  |  233f8fe
+Trích kết quả chạy. Tài khoản và mã đơn chỉ thuộc DB thử tạm.
+Các dòng bên dưới đã lược bớt tiêu đề, đường dẫn, mã phiên và thông tin liên hệ.
+
+Build git
+---------
+[INFO] Compiling 137 source files with javac [debug target 21] to target\classes
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-25T09:32:16+07:00
+
+H2 git
+------
+PASS: registration + login
+PASS: COD and order completion
+PASS: product, cart, checkout rollback, place order and cancel once
+
+Build live
+----------
+[INFO] Compiling 137 source files with javac [debug target 21] to target\classes
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-25T09:32:32+07:00
+
+H2 live
+-------
+PASS: registration + login
+PASS: COD and order completion
+PASS: product, cart, checkout rollback, place order and cancel once
+
+Cấu hình Git và lỗi nhập thiếu action
+-------------------------------------
+jakarta.persistence.PersistenceException: No Persistence provider for EntityManager named sportshopPU
+java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "action" is null
+java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "action" is null
+
+Tài khoản, phân quyền và tồn đầu kỳ
+-----------------------------------
+GET /git/home 500 HTTP Status 500 – Internal Server Error HTTP Status 500 – Internal Server Error Type Exception Report Message Servlet execution threw an exception Description T
+GET home 200
+GET products 200
+GET products?keyword=GD1 200
+GET product-detail?productId=P85 200
+GET product-detail?productId=GD1-P 200
+GET product-detail?productId=missing 404
+GET cart 302 /sport/login
+GET login 200
+GET register 200
+GET forgot-password 200
+GET reset-password 302 /sport/forgot-password
+GET no-such-page 404
+POST register 302 /sport/home
+POST logout 302 /sport/home
+GET cart 302 /sport/login
+POST login 302 /sport/home
+POST register 409
+POST register 302 /sport/home
+POST login 302 /sport/home
+GET admin/orders 403
+GET admin/orders 200
+GET admin/products 403
+GET admin/products 200
+GET admin/product-add 403
+GET admin/product-add 200
+GET admin/product-edit?productId=P01 403
+GET admin/product-edit?productId=P01 200
+GET admin/inventory 403
+GET admin/inventory 200
+GET admin/revenue 403
+GET admin/revenue 200
+GET home 200
+GET profile 405
+GET preferences 405
+GET addresses 200
+GET cart 200
+GET orders 200
+GET checkout 200
+POST profile 200
+POST preferences 200
+profile Test usera||0|0
+GET addresses 200
+POST addresses 302 /sport/addresses
+GET admin/revenue?from=2026-12-25&to=2026-12-25 200
+KPI ['0 đ', '0'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ13.911.000 đ']
+POST cart 409
+POST cart 409
+stock GD1-V1|10 basket
+GET admin/inventory 200
+POST admin/inventory 302 /sport/admin/inventory
+GET product-detail?productId=GD1-P 200
+GD1-V1|10 GD1-V2|3 ['', 'GD1-V1', 'GD1-V2']
+
+COD, coupon, thu và hủy
+-----------------------
+cart GD1-V1|1
+cart GD1-V1|2
+cart GD1-V1|2 GD1-V2|1
+cart GD1-V1|2 GD1-V2|2
+cart GD1-V1|2
+cart GD1-V1|2 GD1-V2|1
+GET checkout?from=cart&selectedVariantIds=GD1-V1&selectedVariantIds=GD1-V2&note=Ghi+chú+GD1 200
+GET checkout?from=cart&selectedVariantIds=GD1-V1&note=Ghi+chú+GD1 200
+POST checkout 302 /sport/addresses?from=checkout
+resume ['GD1-V1'] ['1d50dac2-b760-4255-8c53-0f224620634f'] <textarea name="note">Ghi chú GD1</textarea>
+addresses 1
+before 50|50|70|161 GD1-V1|10 GD1-V2|3
+preview PACE10 COD ['GD1-V1'] ['400000', '30000', '40000', '390000'] []
+preview NEWSPORTS COD ['GD1-V1', 'GD1-V2'] ['600000', '0', '50000', '550000'] []
+preview OLD20 COD ['GD1-V1'] ['', '', '', ''] ['Mã giảm giá đã hết hạn']
+preview NEXT15 COD ['GD1-V1'] ['', '', '', ''] ['Mã giảm giá chưa đến ngày áp dụng']
+preview BAD COD ['GD1-V1'] ['', '', '', ''] ['Mã giảm giá không tồn tại']
+preview  COD ['GD1-V1'] ['400000', '30000', '0', '430000'] []
+preview  VIETQR ['GD1-V1'] ['', '', '', ''] ['Phương thức thanh toán chưa khả dụng. Vui lòng chọn COD.']
+preview  COD ['GD1-V1'] ['400000', '30000', '0', '430000'] []
+preview  COD ['GD1-V1'] ['400000', '30000', '0', '430000'] []
+after previews 50|50|70|161 GD1-V1|10 GD1-V2|3
+POST checkout 302 /sport/order-complete?orderId=4539bbc2-197b-4438-af8d-b939ccd6907d
+first 4539bbc2-197b-4438-af8d-b939ccd6907d PENDING|430000.00|COD|UNPAID|-|Ghi chú GD1 GD1-V2|1 GD1-V1|8 GD1-V2|3
+POST checkout 403
+after F5/replay 51|51|71|162 True
+CONFIRMED CONFIRMED|430000.00|COD|UNPAID|-|Ghi chú GD1
+SHIPPING SHIPPING|430000.00|COD|UNPAID|-|Ghi chú GD1
+COMPLETED SHIPPING|430000.00|COD|UNPAID|-|Ghi chú GD1
+COMPLETED COMPLETED|430000.00|COD|PAID|2026-12-25 09:37:46.301855|Ghi chú GD1
+COMPLETED COMPLETED|430000.00|COD|PAID|2026-12-25 09:37:46.301855|Ghi chú GD1
+cannot cancel COMPLETED|430000.00|COD|PAID|2026-12-25 09:37:46.301855|Ghi chú GD1 GD1-V1|8 GD1-V2|3
+preview  COD ['GD1-V1'] ['400000', '30000', '0', '430000'] []
+POST checkout 302 /sport/order-complete?orderId=e29791eb-0498-48ec-bc2e-76f81590caef
+second e29791eb-0498-48ec-bc2e-76f81590caef PENDING|430000.00|COD|UNPAID|-|Ghi chú GD1 GD1-V2|1 GD1-V1|6 GD1-V2|3
+CANCELLED|430000.00|COD|UNPAID|-|Ghi chú GD1 GD1-V1|8 GD1-V2|3
+CANCELLED|430000.00|COD|UNPAID|-|Ghi chú GD1 GD1-V1|8 GD1-V2|3
+logs GD1 test|10
+ORDER:4539bbc2-197b-4438-af8d-b939ccd6907d|-2
+ORDER:e29791eb-0498-48ec-bc2e-76f81590caef|-2
+CANCEL_ORDER:e29791eb-0498-48ec-bc2e-76f81590caef|2
+paid/gross 1|430000.00|400000
+KPI ['430.000 đ', '1'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+end basket GD1-V2|1
+
+Địa chỉ, bộ lọc và đánh giá
+---------------------------
+POST addresses 302 /sport/addresses
+POST addresses 302 /sport/addresses
+POST addresses 302 /sport/addresses
+defaults New Second Street|f
+POST addresses 302 /sport/addresses
+defaults New Second Street|f
+POST addresses 302 /sport/addresses
+POST addresses 200
+POST addresses 403
+POST addresses 302 /sport/addresses
+GET orders?keyword=4539bbc2&status=COMPLETED&month=2026-12 200
+links ['/sport/order-detail?orderId=4539bbc2-197b-4438-af8d-b939ccd6907d']
+GET orders?keyword=4539bbc2&status=PENDING 200
+links []
+GET orders?keyword=4539bbc2&month=2026-11 200
+links []
+GET orders?month=zzz 400
+links []
+GET admin/orders?keyword=4539bbc2&status=COMPLETED&month=2026-12 200
+links ['/sport/admin/order-detail?orderId=4539bbc2-197b-4438-af8d-b939ccd6907d']
+GET admin/orders?keyword=4539bbc2&status=PENDING 200
+links []
+GET admin/orders?keyword=4539bbc2&month=2026-11 200
+links []
+GET admin/orders?month=zzz 400
+links []
+GET admin/revenue?from=2020-01-03&to=2020-01-03 200
+KPI ['0 đ', '0'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+GET admin/revenue?from=2026-12-26&to=2026-12-25 400
+KPI ['16.990.600 đ', '5'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+GET admin/revenue?from=abc 400
+KPI ['16.990.600 đ', '5'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+badge home/cart 0 1
+GET products?cat=nam 200
+IDs []
+GET products?cat=nu 200
+IDs []
+GET products?cat=phu-kien 200
+IDs []
+GET products?cat=uu-dai 200
+IDs []
+GET products?keyword=Áo+GD1 200
+IDs []
+GET products?keyword=ao+gd1 200
+IDs []
+GET products?keyword=adidas 200
+IDs ['P18', 'P18', 'P18', 'P21', 'P21', 'P21', 'P23', 'P23', 'P23', 'P24', 'P24', 'P24']
+GET /sport/products?page=2&keyword=adidas 200
+page2 ['P34', 'P34', 'P34', 'P52', 'P52', 'P52', 'P53', 'P53', 'P53', 'P54']
+GET products?keyword=adiddas 200
+IDs []
+GET products?keyword=xyzxyzxyz 200
+IDs []
+GET products?keyword=P59&available=true 200
+IDs []
+GET products?keyword=P59 200
+IDs ['P59', 'P59', 'P59']
+GET products?page=1000 404
+IDs []
+GET products?keyword=Nike&cat=K02&brand=B02&price=low&available=true&sort=asc 200
+IDs ['P19', 'P19', 'P19', 'P28', 'P28', 'P28', 'P20', 'P20', 'P20', 'P22', 'P22', 'P22']
+GET products?cat=K05&brand=B03&available=true&sort=desc 200
+IDs ['P78', 'P78', 'P78', 'P77', 'P77', 'P77', 'P76', 'P76', 'P76', 'P75', 'P75', 'P75']
+GET /sport/products?page=2&cat=K05&brand=B03&available=true&sort=desc 200
+page2 ['P69', 'P69', 'P69', 'P74', 'P74', 'P74', 'P73', 'P73', 'P73', 'P72']
+GET products?keyword=Nike&minPrice=100000&maxPrice=2000000&size=2&sort=asc 200
+IDs ['P19', 'P19', 'P19', 'P28', 'P28', 'P28']
+GET /sport/products?page=2&keyword=Nike&sort=asc 404
+page2 []
+POST addresses 403
+POST checkout 403
+POST admin/inventory 403
+POST admin/products 403
+POST admin/product-edit 403
+POST admin/product-add 403
+POST /sport/reviews 404
+form db 0
+POST review 302 /sport/product?id=GD1-P
+GET /sport/product?id=GD1-P 404
+POST review 400
+POST review 302 /sport/product?id=GD1-P
+POST review 403
+avg ★ 4
+                  (2 đánh giá) 2|4.0000000000000000
+POST review 403
+avg ★ 4
+                  (2 đánh giá) 2|4.0000000000000000
+POST review 302 /sport/product?id=GD1-P
+avg ★ 3,5
+                  (2 đánh giá) 2|3.5000000000000000
+POST review 302 /sport/product?id=GD1-P
+avg ★ 3
+                  (1 đánh giá) 1|3.0000000000000000
+
+Quản trị và thanh toán có coupon
+--------------------------------
+POST admin/product-add 200
+error ['SKU bị trùng trong danh sách: AA-M']
+POST admin/product-add 302 /sport/admin/products
+error []
+POST admin/product-add 200
+error ['SKU đã tồn tại: AA-M']
+POST admin/product-edit 302 /sport/admin/products
+error []
+changed AA-L|250000|/images/icon-search.svg
+AA-M|211000|/images/icon-search.svg
+POST admin/inventory 302 /sport/admin/inventory
+POST admin/inventory 409
+POST admin/inventory 302 /sport/admin/inventory
+inventory 2|2
+POST admin/products 302 /sport/admin/products
+GET product-detail?productId=P-566B6374 404
+preview  COD ['V-D34B6F7D'] ['', '', '', ''] ['Sản phẩm đã ngừng bán']
+POST admin/products 302 /sport/admin/products
+GET product-detail?productId=P-566B6374 200
+POST admin/product-edit 302 /sport/admin/products
+error []
+new price 222000
+POST admin/product-edit 302 /sport/admin/products
+error []
+preview  COD ['GD1-V1'] ['', '', '', ''] ['Địa chỉ không thuộc khách hàng']
+preview PACE10 COD ['GD1-V1'] ['400000', '30000', '40000', '390000'] []
+saved coupon 3162f3b5-3077-4920-ab7f-04b00fdfa0b3 PENDING|390000.00|COD|UNPAID|-|Ghi chú GD1
+POST orders/cancel 302 /sport/orders
+preview  COD ['GD1-V1'] ['200000', '30000', '0', '230000'] []
+POST orders/cancel 400
+after B tried cancel PENDING|230000.00|COD|UNPAID|-|Ghi chú GD1
+POST orders/cancel 302 /sport/orders
+
+Tìm, kiểm tra dữ liệu sau rollback và hai phiên đồng thời
+---------------------------------------------------------
+locale C|Áo gd1 chạy bộ
+GET products?keyword=Chạy bộ 200
+match GD1 True
+GET products?keyword=chay bo 200
+match GD1 False
+GET products?keyword=áo gd1 200
+match GD1 False
+GET products?keyword=GD1 200
+match GD1 True
+GET products?keyword=GD1-AO-M 200
+match GD1 False
+SKU table AA-M Sport Audit 25 M Blue 4 0 2 LOW
+SKU admin Quản lý sản phẩm + Thêm sản phẩm Danh sách sản phẩm (0) Tìm kiếm Xóa bộ lọc Sản phẩm Giá bán Tồn Trạng thái Thao tác Không tìm thấy sản phẩm phù hợp. Ẩn sản phẩm đã phát sinh đơn hàng để giữ lịch sử giao dịch.
+POST checkout 200
+before rollback 54|54|74|170|52 GD1-V1|8 GD1-V2|3 GD1-V2|1
+POST checkout 500 HTTP Status 500 – Internal Server Error HTTP Status 500 – Internal Server Error Type Exception Report Message Exception [EclipseLink-4002] (Eclipse Persistence
+after rollback 54|54|74|170|52 GD1-V1|8 GD1-V2|3 GD1-V2|1 0
+V60 before 1
+POST checkout 200
+POST checkout 200
+POST checkout 302 /sport/order-complete?orderId=647c68db-a18e-4d28-8eb9-13f809c2ab72
+POST checkout 200
+V60 after 0 baskets GD1-V2|1 V60|1  55|55|75|171|53
+race order B|647c68db-a18e-4d28-8eb9-13f809c2ab72|PENDING|UNPAID
+V60 read via app
+home sections ['Sản phẩm bán chạy', 'Sản phẩm được quan tâm', 'Sản phẩm khác']
+C01 sections ['Sản phẩm bán chạy', 'Gợi ý dành cho bạn', 'Sản phẩm khác']
+profile brand Cầu lông|Adidas
+
+Kiểm tra 85 trang chi tiết trên Servlet thật
+--------------------------------------------
+GET products?page=1 200
+GET products?page=2 200
+GET products?page=3 200
+GET products?page=4 200
+GET products?page=5 200
+GET products?page=6 200
+GET products?page=7 200
+GET products?page=8 200
+cards 87 unique 87
+detail missing [] test images 85
+asset count 91 bad []
+app missing CSRF forms
+POST login 302 /sport/home
+POST login 302 /sport/home
+home ['/sport/logout']
+cart ['/sport/cart', '/sport/logout']
+addresses ['/sport/logout']
+checkout ['/sport/logout']
+product-detail?productId=GD1-P ['/sport/cart', '/sport/logout', '/sport/reviews']
+orders ['/sport/logout']
+admin/orders ['/sport/logout']
+admin/products ['/sport/logout']
+admin/product-add ['/sport/logout']
+admin/inventory ['/sport/logout']
+repeat test clean query
+GET products?keyword=Nike&minPrice=100000&maxPrice=2000000&size=2&sort=asc 200
+['/sport/products?page=2&keyword=Nike&sort=asc']
+GET products?keyword=Nike&minPrice=100000&maxPrice=2000000&size=2&sort=asc&page=2 200
+page2 correct when keeping params 2
+all tests finished
+
+Service riêng trên PostgreSQL và hộp thư giả
+--------------------------------------------
+PASS profile read after cache clear
+PreferencesResponse[sports=[running, football], brands=[B02, B01]]
+B02 K04: [GD1-P, P-566B6374, P19, P20]
+Adidas vs B01: 0 vs 4
+PASS clear all
+PASS mock OTP send, wrong, verify, prevent reuse, reset once, old rejected, new accepted
+
+VietQR giả lập, không tải ảnh ngoài
+-----------------------------------
+after restart COMPLETED|430000.00|COD|PAID|2026-12-25 09:37:46.301855|Ghi chú GD1 GD1-V1|8 GD1-V2|3
+KPI ['430.000 đ', '1'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+QR 8f0aa739-0892-4226-918f-1be9062a366b PENDING|430000.00|VIETQR|UNPAID|-|Ghi chú GD1
+GET payment-qr?orderId=8f0aa739-0892-4226-918f-1be9062a366b 302 /sport/login
+GET payment-qr?orderId=8f0aa739-0892-4226-918f-1be9062a366b 404
+GET payment-qr?orderId=8f0aa739-0892-4226-918f-1be9062a366b 200
+cache no-store
+test url parsed only /image/TESTONLY-TESTONLY-qr_only.svg {'amount': ['430000'], 'addInfo': ['NS8F0AA73908924226918F1BE9062A366B']} 34
+refresh PENDING|430000.00|VIETQR|UNPAID|-|Ghi chú GD1
+control <input name="confirmTransfer" type="checkbox" value="true"/>
+CONFIRMED PENDING|430000.00|VIETQR|UNPAID|-|Ghi chú GD1
+CONFIRMED CONFIRMED|430000.00|VIETQR|PAID|2026-12-25 09:40:38.809351|Ghi chú GD1
+CONFIRMED CONFIRMED|430000.00|VIETQR|PAID|2026-12-25 09:40:38.809351|Ghi chú GD1
+GET payment-qr?orderId=8f0aa739-0892-4226-918f-1be9062a366b 302 /sport/order-detail?orderId=8f0aa739-0892-4226-918f-1be9062a366b
+KPI ['430.000 đ', '1'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.311.000 đ']
+record t
+SHIPPING SHIPPING|430000.00|VIETQR|PAID|2026-12-25 09:40:38.809351|Ghi chú GD1
+COMPLETED COMPLETED|430000.00|VIETQR|PAID|2026-12-25 09:40:38.809351|Ghi chú GD1
+KPI ['860.000 đ', '2'] sales ['Cầu lông25.643.000 đ', 'Đá banh21.989.000 đ', 'Pickleball16.353.000 đ', 'Chạy bộ14.711.000 đ']
+GET payment-qr?orderId=0c619bca-3dd1-4ff7-9de3-4a8531ee7d7e 302 /sport/order-detail?orderId=0c619bca-3dd1-4ff7-9de3-4a8531ee7d7e
+CONFIRMED CANCELLED|230000.00|VIETQR|UNPAID|-|Ghi chú GD1
+cancel before transfer GD1-V1|6 GD1-V2|3 CANCELLED|230000.00|VIETQR|UNPAID|-|Ghi chú GD1
+
+Bản sao sau khi ghép hai bản vá mẫu, không tính điểm
+----------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-25T09:48:33+07:00
+
+Thử riêng hai bản vá mẫu
+------------------------
+GET preferences 200
+PASS legacy
+GET preferences 200
+PASS get/brands
+GET preferences 403
+PASS admin
+GET preferences 302 /sport/login
+PASS guest
+POST preferences 403
+PASS CSRF
+POST preferences 400
+PASS bad input
+POST preferences 302 /sport/home
+PASS save
+POST logout 302 /sport/home
+GET preferences 200
+PASS relogin
+GET preferences 200
+PASS B isolated
+GET home 200
+recs ['Áo GD1 Chạy bộ', 'Sport Audit 25', "Essentials 2.0 Men's Sport-Wik Short Sleeve Tee", "Essentials 2.0 Women's Sport-Wik Tank Top"]
+PASS personalized
+POST preferences 302 /sport/home
+PASS clear
+GET preferences 200
+GET home 200
+PASS empty
+GET products?keyword=ao gd1 200
+['GD1-P']
+PASS ao gd1
+GET products?keyword=Chay bo 200
+['GD1-P', 'P-566B6374', 'P52', 'P53', 'P54', 'P55']
+PASS Chay bo
+GET products?keyword=GD1-AO-M 200
+['GD1-P']
+PASS GD1-AO-M
+GET products?keyword=ao nike chay bo 200
+['GD1-P']
+PASS ao nike chay bo
+GET products?keyword=GD1-P 200
+['GD1-P']
+PASS GD1-P
+GET products?keyword=Áo GD1 200
+['GD1-P']
+PASS Áo GD1
+GET products?keyword=adiddas 200
+['P18', 'P21', 'P23', 'P24', 'P25', 'P26']
+PASS adiddas
+GET products?keyword=adiads 200
+['P18', 'P21', 'P23', 'P24', 'P25', 'P26']
+PASS adiads
+GET products?keyword=xyzxyzxyz 200
+[]
+PASS empty
+GET products?keyword=P59&available=true 200
+[]
+PASS no stock
+GET products?keyword=GD1-AO-M&cat=K01 200
+[]
+PASS category blocked
+GET products?keyword=GD1&brand=B01 200
+[]
+PASS brand blocked
+GET products?keyword=adiddas&brand=B01&minPrice=10000&maxPrice=3000000&size=2&sort=asc&available=true 200
+PASS page link
+GET /sport/products?page=2&size=2&minPrice=10000&maxPrice=3000000&keyword=adiddas&brand=B01&available=true&sort=asc 200
+[259000, 259000, 259000, 309000]
+PASS page2 prices
+GET products?keyword= 200
+['GD1-P', 'P-566B6374', 'P01', 'P02', 'P03', 'P04']
+PASS blank
+Done

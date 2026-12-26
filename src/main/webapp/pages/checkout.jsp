@@ -43,7 +43,7 @@
               </c:forEach>
               <button type="submit" name="action" value="addAddress"
                       class="jsp-btn" formnovalidate>Thêm địa chỉ</button>
-              <label>Ghi chú <textarea name="note"><c:out value="${input.note()}"/></textarea></label>
+              <label>Ghi chú <textarea name="note" maxlength="255"><c:out value="${input.note()}"/></textarea></label>
             </div>
             <!-- 02. Shipping Method -->
             <div class="co-card co-card--shipping-method">

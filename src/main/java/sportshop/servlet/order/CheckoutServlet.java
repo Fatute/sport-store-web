@@ -1,5 +1,6 @@
 package sportshop.servlet.order;
 
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -131,6 +132,25 @@ public class CheckoutServlet extends HttpServlet {
             cart = cartService.getCart(customerId);
         } catch (SecurityException e) {
             response.sendError(403);
+            return;
+        } catch (PersistenceException e) {
+            log("Lỗi database khi thanh toán", e);
+
+            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+
+            boolean placingOrder = "placeOrder".equals(action);
+
+            String message = placingOrder
+                    ? "Chưa xác nhận được kết quả đặt hàng. "
+                    + "Vui lòng kiểm tra lịch sử đơn hàng trước khi đặt lại."
+                    : "Không thể tải thông tin thanh toán. "
+                    + "Vui lòng thử lại sau.";
+
+            request.setAttribute("dataMessage", message);
+            request.setAttribute("placingOrder", placingOrder);
+
+            request.getRequestDispatcher("/WEB-INF/checkout-error.jsp")
+                    .forward(request, response);
             return;
         }
         showCheckout(request, response, addressService.list(customerId), cart, input);
