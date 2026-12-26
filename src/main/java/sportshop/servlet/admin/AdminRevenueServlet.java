@@ -72,7 +72,7 @@ public class AdminRevenueServlet extends HttpServlet {
     private void showPage(HttpServletRequest req, HttpServletResponse resp, RevenueQuery query)
             throws ServletException, IOException {
 
-        // Tổng thực thu và số đơn đã thu tiền trong kỳ.
+        // Kỳ báo cáo theo ngày thu, kể cả đơn đã thanh toán đang giao.
         RevenueResponse revenue = statisticsService.summary(
                 query.from(),
                 query.to()
