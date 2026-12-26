@@ -51,6 +51,7 @@
                       </label>
 
                       <form action="${ctx}/cart" method="post">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                         <input type="hidden" name="variantId" value="<c:out value='${item.variantId()}'/>">
                         <input type="number" aria-label="Số lượng" name="quantity" min="1" value="${item.quantity()}"
                           required>

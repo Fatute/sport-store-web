@@ -15,7 +15,17 @@ public class CustomerDAO {
     public static Customer findById(String userId) {
         if (userId == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.find(Customer.class, userId);
+            Customer customer = em.find(Customer.class, userId);
+            if (customer != null) {
+                // Nạp sẵn 2 danh sách sở thích trước khi đóng EntityManager (tránh lỗi LAZY).
+                if (customer.getFavouriteSport() != null) {
+                    customer.getFavouriteSport().size();
+                }
+                if (customer.getFavouriteBrand() != null) {
+                    customer.getFavouriteBrand().size();
+                }
+            }
+            return customer;
         }
     }
 

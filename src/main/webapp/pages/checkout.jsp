@@ -28,21 +28,22 @@
           </div>
         </section>
         <form action="${ctx}/checkout" aria-label="Thông tin giao hàng và tóm tắt đơn hàng" class="co-main-section" method="post">
+          <input type="hidden" name="csrf" value="${sessionScope.checkoutCsrf}">
           <div class="co-left-col">
             <!-- 01. Shipping Info -->
             <div class="co-card co-card--shipping-info">
               <h2>01. Thông tin nhận hàng</h2>
+              <c:if test="${empty addresses}"><p>Thêm địa chỉ nhận hàng để tiếp tục.</p></c:if>
               <c:forEach var="a" items="${addresses}">
                 <label><input type="radio" name="addressId" required value="<c:out value='${a.addressId()}'/>"
-                ${(empty param.addressId ? a.isDefault() : param.addressId eq a.addressId()) ? 'checked' : ''}>
+                ${(empty input.addressId() ? a.isDefault() : input.addressId() eq a.addressId()) ? 'checked' : ''}>
                 <c:out value="${a.recipientName()}"/> · <c:out value="${a.phone()}"/>
                 <c:out value="${a.streetAddress()}"/>, <c:out value="${a.city()}"/>
                 </label>
               </c:forEach>
-              <a href="${ctx}/addresses">Quản lý địa chỉ giao hàng ↗</a>
-              <label>Ghi chú <textarea name="note"><c:out value="${param.note}"/>
-              </textarea>
-              </label>
+              <button type="submit" name="action" value="addAddress"
+                      class="jsp-btn" formnovalidate>Thêm địa chỉ</button>
+              <label>Ghi chú <textarea name="note" maxlength="255"><c:out value="${input.note()}"/></textarea></label>
             </div>
             <!-- 02. Shipping Method -->
             <div class="co-card co-card--shipping-method">
@@ -60,7 +61,7 @@
             <!-- 03. Payment Method -->
             <div class="co-card co-card--payment">
               <h2 class="co-card__title">03. Phương thức thanh toán</h2>
-              <c:set var="qrSelected" value="${qrEnabled and param.paymentMethod eq 'VIETQR'}"/>
+              <c:set var="qrSelected" value="${qrEnabled and input.paymentMethod() eq 'VIETQR'}"/>
               <label class="co-radio-card co-radio-card--pay1" data-payment="COD">
               <input type="radio" name="paymentMethod" value="COD" ${qrSelected ? '' : 'checked'}>
               <span class="co-radio-card__title">Thanh toán khi nhận hàng (COD)</span>
@@ -85,8 +86,9 @@
               <c:forEach var="item" items="${cart.items()}">
                 <label class="jsp-row">
                 <input type="checkbox" name="selectedVariantIds" value="<c:out value='${item.variantId()}'/>"
-                       ${selectedIds.contains(item.variantId()) ? 'checked' : ''}>
-                <c:out value="${item.name()}"/> × ${item.quantity()}
+                       ${input.selectedVariantIds().contains(item.variantId()) ? 'checked' : ''}>
+                <c:out value="${item.name()}"/> · <c:out value="${item.size()}"/>
+                <c:out value="${item.color()}"/> × ${item.quantity()}
                 <b><fmt:formatNumber value="${item.lineTotal()}"/> đ</b>
                 </label>
               </c:forEach>
@@ -97,8 +99,9 @@
             <div class="co-promo-block">
               <p class="co-promo-label">Mã ưu đãi</p>
               <div class="co-promo-row">
-                <input aria-label="Nhập mã ưu đãi" class="co-promo-input" id="co-promo-input" name="couponCode" placeholder="Nhập mã ưu đãi" type="text" value="<c:out value='${param.couponCode}'/>"/>
-                <button class="co-promo-btn" id="co-promo-btn" name="action" type="submit" value="preview">Tính lại</button>
+                <input aria-label="Nhập mã ưu đãi" class="co-promo-input" id="co-promo-input" name="couponCode" placeholder="Nhập mã ưu đãi" type="text" value="<c:out value='${input.couponCode()}'/>"/>
+                <button class="co-promo-btn" id="co-promo-btn" name="action" type="submit" value="preview"
+                        ${empty cart.items() or empty addresses ? 'disabled' : ''}>Tính lại</button>
               </div>
             </div>
             <div class="co-totals">
@@ -144,7 +147,14 @@
               </c:if></span>
             </div>
             <p class="co-vat-note">Đã bao gồm VAT</p>
-            <button class="btn-primary co-submit-btn" id="co-submit-btn" name="action" type="submit" value="placeOrder" ${empty cart.items() or empty addresses ? "disabled" : ""}>Đặt hàng  →</button>
+            <c:choose>
+              <c:when test="${not empty preview}">
+                <button class="btn-primary co-submit-btn" id="co-submit-btn" name="action" type="submit" value="placeOrder">Đặt hàng →</button>
+              </c:when>
+              <c:otherwise>
+                <p>Chọn sản phẩm và địa chỉ rồi bấm <b>Tính lại</b> để xem tổng tiền trước khi đặt.</p>
+              </c:otherwise>
+            </c:choose>
             <p class="co-terms-note">Bằng việc đặt hàng, bạn đồng ý với Điều khoản mua hàng và Chính sách bảo mật của NEWSPORTS.</p>
             <div class="co-security-box">Thông tin của bạn luôn được bảo mật</div>
           </aside>

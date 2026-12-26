@@ -1,0 +1,5 @@
+-- Chạy bằng psql trên database sportshop_gd1 trống.
+\set ON_ERROR_STOP on
+\ir schema.sql
+\ir ../../migrations/add_payment_review_fks.sql
+\ir seed_gd1.sql

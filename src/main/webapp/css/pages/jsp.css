@@ -27,6 +27,25 @@
 .pd-qty input { width: 100%; }
 .pd-size-list select { max-width: 100%; }
 .pd-review-cards, .inv-tx-list, .rev-chart-card, .rev-cat-card, .oc-items-list { overflow: auto; }
+.pd-review-item {
+  width: min(500px, 100%);
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  display: grid;
+  gap: 8px;
+}
+.pd-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pd-review-actions details[open] { width: 100%; }
+.pd-review-actions details form { margin-top: 8px; }
+.pd-review-actions summary { list-style: none; display: inline-block; }
 .jsp-data { width: 100%; margin-top: 24px; }
 .jsp-data td { padding: 8px; border-bottom: 1px solid var(--border-color); }
 .rev-chart-card, .rev-cat-card { padding: 24px; }
@@ -51,6 +70,11 @@
 }
 .pref-check-box { display: none; }
 .pref-sport-card input, .pref-cat-chip input { position: absolute; right: 14px; top: 14px; }
+.pref-sports-section { height: 430px; }
+.pref-cats-section { height: auto; min-height: 156px; padding-bottom: 24px; }
+.pref-cats-row { position: static; padding: 79px 64px 0; flex-wrap: wrap; }
+.pref-sport-card { cursor: pointer; }
+.pref-cat-chip { display: flex; align-items: center; padding: 0 38px 0 14px; cursor: pointer; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
 #address { margin: 28px auto; max-width: 640px; }
 .auth-section--register, .auth-card--register { height: auto; overflow: visible; }
@@ -91,11 +115,5 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
 .co-radio-card input { margin: 20px 16px; }
 .cart-rows { overflow: auto; }
 @media (max-width: 1439px) {
-  .nav-bar, .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-  .nav-bar { height: auto; width: 92%; justify-content: space-between; padding: 16px 0; }
-  .nav-bar :is(.brand-logo, .nav-link, .header-login, .header-cart, .header-search) {
-    position: static;
-    transform: none;
-  }
   .site-footer, .auth-main { width: 100%; }
 }

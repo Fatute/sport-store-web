@@ -6,6 +6,7 @@ import sportshop.dto.auth.ProfileRequest;
 import sportshop.dto.auth.ProfileResponse;
 import sportshop.model.customer.Customer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProfileService {
@@ -93,14 +94,20 @@ public class ProfileService {
 
     private List<String> cleanList(List<String> values) {
         if (values == null) {
-            return List.of();
+            return new ArrayList<>();
         }
 
-        return values.stream()
-                .filter(value -> value != null && !value.isBlank())
-                .map(String::trim)
-                .distinct()
-                .toList();
+        List<String> cleaned = new ArrayList<>();
+        for (String value : values) {
+            if (value == null || value.isBlank()) {
+                continue;
+            }
+            String trimmed = value.trim();
+            if (!cleaned.contains(trimmed)) {
+                cleaned.add(trimmed);
+            }
+        }
+        return cleaned;
     }
 
     private List<String> copyList(List<String> values) {

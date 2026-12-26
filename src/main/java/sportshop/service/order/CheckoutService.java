@@ -41,13 +41,17 @@ public class CheckoutService {
             throw new IllegalArgumentException("Vui lòng chọn sản phẩm cần mua");
         }
 
+        if (request.note() == null) {
+            throw new IllegalArgumentException("Thiếu trường ghi chú");
+        }
+
+        if (request.note().length() > 255) {
+            throw new IllegalArgumentException("Ghi chú không được vượt quá 255 ký tự.");
+        }
+
         if (!"COD".equalsIgnoreCase(request.paymentMethod())
                 && !(VietQr.METHOD.equals(request.paymentMethod()) && VietQr.enabled())) {
             throw new IllegalArgumentException("Phương thức thanh toán chưa khả dụng. Vui lòng chọn COD.");
-        }
-
-        if (request.note() == null) {
-            throw new IllegalArgumentException("Thiếu trường ghi chú");
         }
     }
 
@@ -65,27 +69,16 @@ public class CheckoutService {
         return address;
     }
 
-    private Cart getCart(String customerId) {
-        Cart cart = CartDAO.findByCustomerId(customerId);
-
+    private List<CartItem> getCartItems(Cart cart, List<String> variantIds) {
         if (cart == null) {
             throw new IllegalArgumentException("Không tìm thấy giỏ hàng");
         }
-
-        return cart;
-    }
-
-    private List<CartItem> getCartItems(Cart cart, List<String> variantIds) {
-        List<CartItem> cartItems = cart.getCartItems();
-
-        if (cartItems.isEmpty()) {
+        if (cart.getCartItems().isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng trống");
         }
 
         List<CartItem> selectedCartItems = new ArrayList<>();
-
-        for (CartItem item : cartItems) {
-
+        for (CartItem item : cart.getCartItems()) {
             if (variantIds.contains(item.getVariantId())) {
                 selectedCartItems.add(item);
             }
@@ -134,54 +127,24 @@ public class CheckoutService {
         }
     }
 
-    private BigDecimal calculateSubtotal(List<CartItem> items, Map<String, ProductVariant> variants) {
-        BigDecimal subtotal = BigDecimal.ZERO;
-
-        for (CartItem item : items) {
-            ProductVariant variant = variants.get(item.getVariantId());
-
-            BigDecimal price = BigDecimal.valueOf(variant.getPrice());
-
-            BigDecimal quantity = BigDecimal.valueOf(item.getQuantity());
-
-            BigDecimal lineTotal = price.multiply(quantity);
-
-            subtotal = subtotal.add(lineTotal);
-        }
-        return subtotal;
-    }
-
-    private BigDecimal calculateShipping(BigDecimal subtotal) {
-        if (subtotal.compareTo(BigDecimal.valueOf(500000)) >= 0) {
-            return BigDecimal.ZERO;
-        }
-
-        return BigDecimal.valueOf(30000);
-    }
-
-    private BigDecimal calculateTotal(BigDecimal subtotal, BigDecimal discount, BigDecimal shipping) {
-        return subtotal.add(shipping).subtract(discount);
-    }
-
-    private Order createOrder(Address address, List<CartItem> items, Map<String, ProductVariant> variants, Coupon coupon, BigDecimal total, String note) {
+    private Order createOrder(Address address, List<CartItem> items, CheckoutResponse summary,
+                              Coupon coupon, String note) {
         Order order = new Order();
 
         order.setOrderId(UUID.randomUUID().toString());
         order.setCustomer(address.getCustomer());
         order.setAddressId(address.getAddressId());
         order.setCoupon(coupon);
-        order.setTotalAmount(total);
+        order.setTotalAmount(summary.total());
         order.setStatus("PENDING");
         order.setNote(note);
 
         for (CartItem item : items) {
-            ProductVariant variant = variants.get(item.getVariantId());
-
             OrderItem orderItem = new OrderItem(
                     UUID.randomUUID().toString(),
                     item.getVariantId(),
                     item.getQuantity(),
-                    variant.getPrice()
+                    summary.unitPrices().get(item.getVariantId())
             );
 
             order.addOrderItem(orderItem);
@@ -191,43 +154,56 @@ public class CheckoutService {
     }
 
     public CheckoutResponse preview(String customerId, CheckoutRequest request) {
-        return checkout(customerId, request, false);
+        return checkout(customerId, request, null);
     }
 
     public CheckoutResponse placeOrder(String customerId, CheckoutRequest request) {
-        return checkout(customerId, request, true);
+        return placeOrder(customerId, request, preview(customerId, request));
     }
 
-    private CheckoutResponse checkout(String customerId, CheckoutRequest request, boolean placeOrder) {
+    public CheckoutResponse placeOrder(String customerId, CheckoutRequest request, CheckoutResponse preview) {
+        if (preview == null) {
+            throw new IllegalStateException("Vui lòng tính lại trước khi đặt hàng.");
+        }
+        return checkout(customerId, request, preview);
+    }
+
+    private CheckoutResponse checkout(String customerId, CheckoutRequest request, CheckoutResponse preview) {
         validateRequest(request);
         Address address = getAddress(customerId, request.addressId());
-        Cart cart = getCart(customerId);
+        Cart cart = CartDAO.findByCustomerId(customerId);
         List<CartItem> items = getCartItems(cart, request.selectedVariantIds());
 
-        Map<String, ProductVariant> variants = new HashMap<>();
+        // Luôn tính lại theo giá hiện tại, kể cả khi khách đã xem tổng tiền.
+        Map<String, Double> unitPrices = new HashMap<>();
+        BigDecimal subtotal = BigDecimal.ZERO;
         for (CartItem item : items) {
-            ProductVariant variant = getProductVariant(item.getVariantId(), item.getQuantity());
-            variants.put(item.getVariantId(), variant);
+            double price = getProductVariant(item.getVariantId(), item.getQuantity()).getPrice();
+            unitPrices.put(item.getVariantId(), price);
+            BigDecimal lineTotal = BigDecimal.valueOf(price).multiply(BigDecimal.valueOf(item.getQuantity()));
+            subtotal = subtotal.add(lineTotal);
         }
 
-        BigDecimal subtotal = calculateSubtotal(items, variants);
         Coupon coupon = couponService.findValidCoupon(request.couponCode(), null);
         BigDecimal discount = couponService.calculateDiscount(coupon, subtotal);
-        BigDecimal shipping = calculateShipping(subtotal);
-        BigDecimal total = calculateTotal(subtotal, discount, shipping);
+        BigDecimal shipping = subtotal.compareTo(BigDecimal.valueOf(500_000)) >= 0
+                ? BigDecimal.ZERO : BigDecimal.valueOf(30_000);
+        BigDecimal total = subtotal.add(shipping).subtract(discount);
         boolean qr = VietQr.METHOD.equals(request.paymentMethod());
         if (qr) VietQr.amount(total);
 
-        if (!placeOrder) {
-            return new CheckoutResponse(null, subtotal, shipping, discount, total);
+        CheckoutResponse current = new CheckoutResponse(null, Map.copyOf(unitPrices), subtotal, shipping, discount, total);
+        if (preview == null) return current;
+        if (!current.equals(preview)) {
+            throw new IllegalStateException("Giá hoặc ưu đãi đã thay đổi. Vui lòng tính lại.");
         }
 
-        Order order = createOrder(address, items, variants, coupon, total, request.note());
+        Order order = createOrder(address, items, current, coupon, request.note());
 
         Payment payment = paymentService.buildPayment(order, qr ? VietQr.METHOD : "COD");
         List<InventoryLog> logs = inventoryService.buildOrderLogs(order.getOrderId(), order.getOrderItems(), false);
         OrderDAO.placeOrder(order, payment, cart.getCartId(), logs);
 
-        return new CheckoutResponse(order.getOrderId(), subtotal, shipping, discount, total);
+        return new CheckoutResponse(order.getOrderId(), current.unitPrices(), subtotal, shipping, discount, total);
     }
 }

@@ -271,15 +271,7 @@
 
 @media (max-width: 1439px) {
   :root { --container-width: 100%; }
-  .nav-bar, .nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .nav-bar { height: auto; padding: 16px 4%; }
-  .nav-bar > *, .nav-link, .site-footer__support { position: static; }
+  .site-footer__support { position: static; }
   .site-footer { text-align: center; }
   .home-section { padding: 0 4%; }
   .hero-banner { margin: 0 auto; width: 94%; }
@@ -287,7 +279,6 @@
 
 @media (max-width: 1023px) {
   .product-grid { --columns: 3; gap: 12px; }
-  .nav-links { order: 1; width: 100%; }
   .hero-floating-tag, .hero-banner__motto { display: none; }
   .hero-banner > img { display: none; }
   .hero-visual__sneaker { right: 0; }
@@ -299,8 +290,7 @@
 
 @media (max-width: 767px) {
   .product-grid { --columns: 2; }
-  .header-search { width: 100%; order: 2; }
-  .hero-visual__sneaker, .header-cart__label { display: none; }
+  .hero-visual__sneaker { display: none; }
   .hero-banner > p, .hero-banner > h1, .hero-banner__cta { left: 14px; }
   .hero-banner__subtitle { font-size: 12px; }
   .home-section__title { font-size: 21px; }

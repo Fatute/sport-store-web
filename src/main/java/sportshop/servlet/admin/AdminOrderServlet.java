@@ -8,14 +8,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import sportshop.dto.order.OrderDetailResponse;
 import sportshop.dto.order.OrderStatusRequest;
-import sportshop.dto.order.OrderSummaryResponse;
 import sportshop.service.admin.InventoryService;
 import sportshop.service.order.AdminOrderService;
 import sportshop.service.order.OrderService;
 import sportshop.service.order.PaymentService;
 
 import java.io.IOException;
-import java.util.List;
+import java.time.format.DateTimeParseException;
 
 @WebServlet("/admin/orders")
 public class AdminOrderServlet extends HttpServlet {
@@ -39,9 +38,13 @@ public class AdminOrderServlet extends HttpServlet {
             return;
         }
 
-        String status = request.getParameter("status");
-        List<OrderSummaryResponse> orders = adminOrderService.list(status);
-        request.setAttribute("orders", orders);
+        try {
+            request.setAttribute("orders", adminOrderService.list(request.getParameter("keyword"),
+                    request.getParameter("status"), request.getParameter("month")));
+        } catch (DateTimeParseException e) {
+            response.setStatus(400);
+            request.setAttribute("error", "Tháng đặt hàng không hợp lệ.");
+        }
 
         request.getRequestDispatcher("/pages/admin/orders.jsp").forward(request, response);
     }
@@ -61,6 +64,11 @@ public class AdminOrderServlet extends HttpServlet {
             return;
         }
 
+        String token = (String) session.getAttribute("orderCsrf");
+        if (token == null || !token.equals(request.getParameter("csrf"))) {
+            response.sendError(403);
+            return;
+        }
         String adminId = (String) session.getAttribute("userId");
         String orderId = request.getParameter("orderId");
         String status = request.getParameter("status");

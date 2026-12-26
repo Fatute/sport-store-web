@@ -217,7 +217,11 @@ public class InventoryLogDAO {
     }
 
     public static long getTotalImported(Date start, Date end) {
-        return getImportedQuantityMap(start, end).values().stream().mapToLong(Long::longValue).sum();
+        long total = 0;
+        for (long quantity : getImportedQuantityMap(start, end).values()) {
+            total += quantity;
+        }
+        return total;
     }
 
     public static Map<String, Long> getImportedQuantityMap(Date start, Date end) {
@@ -243,7 +247,11 @@ public class InventoryLogDAO {
     }
 
     public static long getTotalSoldQuantity(Date start, Date end) {
-        return getSoldQuantityMap(start, end).values().stream().mapToLong(Long::longValue).sum();
+        long total = 0;
+        for (long quantity : getSoldQuantityMap(start, end).values()) {
+            total += quantity;
+        }
+        return total;
     }
 
     public static Map<String, Long> getSoldQuantityMap(Date start, Date end) {

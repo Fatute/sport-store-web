@@ -1,26 +1,34 @@
 <c:choose>
-  <c:when test="${previewPage and cards == null}">
-    <%@ include file="/pages/common/catalog-sample.jspf" %>
-  </c:when>
   <c:when test="${empty cards}">
     <p>Không tìm thấy sản phẩm.</p>
   </c:when>
   <c:otherwise>
     <c:forEach var="productCard" items="${cards}">
       <c:url var="productUrl" value="/product-detail">
-      <c:param name="productId" value="${productCard.productId()}"/>
+        <c:param name="productId" value="${productCard.productId()}"/>
       </c:url>
       <article class="product-card">
         <a class="product-card__media" href="${productUrl}">
-        <c:if test="${not empty productCard.imageUrl()}">
-          <img class="catalog-image" src="<c:out value='${productCard.imageUrl()}'/>" alt="">
-        </c:if>
+          <c:if test="${not empty productCard.imageUrl()}">
+            <c:set var="cardImg" value="${productCard.imageUrl()}"/>
+            <c:choose>
+              <c:when test="${cardImg.startsWith('http://') or cardImg.startsWith('https://') or (not empty ctx and (cardImg eq ctx or cardImg.startsWith(ctx.concat('/'))))}">
+                <c:set var="cardImgSrc" value="${cardImg}"/>
+              </c:when>
+              <c:when test="${cardImg.startsWith('/')}">
+                <c:set var="cardImgSrc" value="${ctx}${cardImg}"/>
+              </c:when>
+              <c:otherwise>
+                <c:set var="cardImgSrc" value="${ctx}/${cardImg}"/>
+              </c:otherwise>
+            </c:choose>
+            <img class="catalog-image" src="<c:out value='${cardImgSrc}'/>" alt="<c:out value='${productCard.productName()}'/>">
+          </c:if>
         </a>
         <a href="${productUrl}">
-        <h3 class="product-card__title"><c:out value="${productCard.productName()}"/>
-        </h3>
+          <h3 class="product-card__title"><c:out value="${productCard.productName()}"/></h3>
         </a>
-        <p class="product-card__price"><fmt:formatNumber value="${productCard.basePrice()}"/> đ</p>
+        <p class="product-card__price"><fmt:formatNumber value="${productCard.basePrice()}" maxFractionDigits="0"/> đ</p>
         <a class="product-card__add" href="${productUrl}" aria-label="Chi tiết">↗</a>
       </article>
     </c:forEach>

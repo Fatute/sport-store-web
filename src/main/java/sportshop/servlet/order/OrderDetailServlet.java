@@ -11,6 +11,7 @@ import sportshop.service.admin.InventoryService;
 import sportshop.service.order.OrderService;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @WebServlet("/order-detail")
 public class OrderDetailServlet extends HttpServlet {
@@ -28,11 +29,13 @@ public class OrderDetailServlet extends HttpServlet {
 
         String customerId = (String) session.getAttribute("customerId");
 
-        String orderId = (String) request.getParameter("orderId");
+        String orderId = request.getParameter("orderId");
 
         try {
             OrderDetailResponse order = orderService.getOrderDetail(customerId, orderId);
-
+            if (session.getAttribute("orderCsrf") == null) {
+                session.setAttribute("orderCsrf", UUID.randomUUID().toString());
+            }
             request.setAttribute("order", order);
             request.getRequestDispatcher("/pages/order-detail.jsp").forward(request, response);
         } catch (IllegalArgumentException e) {
