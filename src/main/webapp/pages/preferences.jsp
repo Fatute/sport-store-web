@@ -13,6 +13,7 @@
     <div class="page-shell">
       <%@ include file="/pages/common/header.jspf" %>
       <form action="${ctx}/preferences" method="post">
+        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"/>
         <main class="page-main">
           <section aria-labelledby="pref-title" class="pref-header-section">
             <p class="pref-eyebrow">TÀI KHOẢN ĐÃ SẴN SÀNG</p>
@@ -59,15 +60,25 @@
               <span class="pref-sport-card__desc">Trang phục và phụ kiện đạp xe</span>
               <span class="pref-check-box"></span>
               </label>
+              <label class="pref-sport-card"><input type="checkbox" name="sports" value="pickleball" ${preferences.sports().contains('pickleball') ? 'checked' : ''}>
+              <span class="pref-sport-card__name">Pickleball</span>
+              <span class="pref-sport-card__desc">Vợt, bóng và trang phục pickleball</span>
+              <span class="pref-check-box"></span>
+              </label>
             </div>
             <aside aria-label="Xem trước gợi ý" class="pref-preview-card">
               <h3 class="pref-preview-card__title">Gợi ý dành cho bạn</h3>
               <p class="pref-preview-card__sub" id="pref-preview-sub">Theo lựa chọn đã lưu</p>
               <div class="pref-preview-list" id="pref-preview-list">
                 <c:forEach var="p" items="${recommendations}">
-                  <p><c:out value="${p.productName()}"/>
-                  </p>
+                  <c:url var="recUrl" value="/product-detail">
+                    <c:param name="productId" value="${p.productId()}"/>
+                  </c:url>
+                  <p><a href="${recUrl}"><c:out value="${p.productName()}"/></a></p>
                 </c:forEach>
+                <c:if test="${empty recommendations}">
+                  <p class="muted">Chưa có gợi ý riêng — chọn bộ môn hoặc thương hiệu để cá nhân hóa.</p>
+                </c:if>
               </div>
               <p class="pref-preview-card__note">Gợi ý được ưu tiên theo sở thích đã chọn.</p>
             </aside>

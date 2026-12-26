@@ -60,7 +60,8 @@ public class RegisterServlet extends HttpServlet {
             session.setAttribute("customerId", user.userId());
             session.setAttribute("role", user.role());
 
-            resp.sendRedirect(req.getContextPath() + "/home");
+            // Sau khi đăng ký xong, dẫn sang trang chọn sở thích để cá nhân hóa trang chủ.
+            resp.sendRedirect(req.getContextPath() + "/preferences");
 
         } catch (IllegalStateException e) {
             // Ví dụ: email đã được sử dụng.
