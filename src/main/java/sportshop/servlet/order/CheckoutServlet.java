@@ -45,9 +45,12 @@ public class CheckoutServlet extends HttpServlet {
         CartResponse cart = cartService.getCart(customerId);
         CheckoutRequest input = getCheckoutRequest(request);
         List<AddressResponse> addresses = addressService.list(customerId);
-        Draft draft = (Draft) session.getAttribute("checkoutDraft");
-        session.removeAttribute("checkoutDraft");
-        session.removeAttribute("checkoutPreview");
+        Draft draft;
+        synchronized (session) {
+            draft = (Draft) session.getAttribute("checkoutDraft");
+            session.removeAttribute("checkoutDraft");
+            session.removeAttribute("checkoutPreview");
+        }
 
         try {
             if ("1".equals(request.getParameter("resume"))) {
@@ -84,23 +87,28 @@ public class CheckoutServlet extends HttpServlet {
             return;
         }
 
+        String action = request.getParameter("action");
+        Draft saved;
+        CheckoutResponse preview;
         synchronized (session) {
             String token = (String) session.getAttribute("checkoutCsrf");
             if (token == null || !token.equals(request.getParameter("csrf"))) {
                 response.sendError(403, "Form đã hết hiệu lực. Vui lòng mở lại trang thanh toán.");
                 return;
             }
-            session.removeAttribute("checkoutCsrf");
+            // Tính lại có thể gửi nhiều lần. Chỉ dùng mã một lần khi đặt hàng.
+            if ("placeOrder".equals(action)) {
+                session.removeAttribute("checkoutCsrf");
+            }
+            saved = (Draft) session.getAttribute("checkoutDraft");
+            preview = (CheckoutResponse) session.getAttribute("checkoutPreview");
+            session.removeAttribute("checkoutDraft");
+            session.removeAttribute("checkoutPreview");
         }
 
         String customerId = (String) session.getAttribute("customerId");
-        String action = request.getParameter("action");
         CheckoutRequest input = getCheckoutRequest(request);
         CartResponse cart = cartService.getCart(customerId);
-        Draft saved = (Draft) session.getAttribute("checkoutDraft");
-        CheckoutResponse preview = (CheckoutResponse) session.getAttribute("checkoutPreview");
-        session.removeAttribute("checkoutDraft");
-        session.removeAttribute("checkoutPreview");
 
         try {
             Draft current = snapshot(customerId, input, cart);
@@ -112,8 +120,10 @@ public class CheckoutServlet extends HttpServlet {
 
             if ("preview".equals(action)) {
                 preview = checkoutService.preview(customerId, input);
-                session.setAttribute("checkoutDraft", current);
-                session.setAttribute("checkoutPreview", preview);
+                synchronized (session) {
+                    session.setAttribute("checkoutDraft", current);
+                    session.setAttribute("checkoutPreview", preview);
+                }
                 request.setAttribute("preview", preview);
             } else if ("placeOrder".equals(action)) {
                 if (!current.equals(saved)) {
@@ -159,8 +169,12 @@ public class CheckoutServlet extends HttpServlet {
     private void showCheckout(HttpServletRequest req, HttpServletResponse resp,
                               List<AddressResponse> addresses, CartResponse cart, CheckoutRequest input)
             throws ServletException, IOException {
-        // Mỗi lần hiển thị form cấp một mã mới để tránh gửi lại đơn cũ.
-        req.getSession().setAttribute("checkoutCsrf", UUID.randomUUID().toString());
+        HttpSession session = req.getSession();
+        synchronized (session) {
+            if (session.getAttribute("checkoutCsrf") == null) {
+                session.setAttribute("checkoutCsrf", UUID.randomUUID().toString());
+            }
+        }
         resp.setHeader("Cache-Control", "no-store");
         req.setAttribute("cart", cart);
         req.setAttribute("addresses", addresses);

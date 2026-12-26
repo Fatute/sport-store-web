@@ -40,7 +40,7 @@ public class AdminOrderService {
         if (currentStatus == null || newStatus.equals(currentStatus)) {
             throw new IllegalStateException("Trạng thái đơn hàng không hợp lệ");
         }
-        if (request.confirmCod() && !"COMPLETED".equals(newStatus)) {
+        if (request.confirmCod() && (qr || !"COMPLETED".equals(newStatus))) {
             throw new IllegalArgumentException("Chỉ xác nhận thu tiền COD khi hoàn tất đơn hàng");
         }
 
@@ -84,11 +84,19 @@ public class AdminOrderService {
         }
         Order order = getOrder(request.orderId());
         var payment = PaymentDAO.findByOrderId(order.getOrderId());
-        boolean qr = payment != null && VietQr.METHOD.equals(payment.getPaymentMethod());
+        if (payment == null) {
+            throw new IllegalStateException("Không tìm thấy thông tin thanh toán của đơn hàng.");
+        }
+        String method = payment.getPaymentMethod();
+
+        if (!"COD".equals(method) && !VietQr.METHOD.equals(method)) {
+            throw new IllegalStateException("Phương thức thanh toán không hợp lệ.");
+        }
+        boolean qr = VietQr.METHOD.equals(method);
         validateStatusChange(order, request, qr);
 
         if ("CANCELLED".equals(request.status())) {
-            return orderService.cancelAndRestoreStock(order);
+            return orderService.cancelAndRestoreStock(order, payment);
         }
         if (qr && "CONFIRMED".equals(request.status())) {
             PaymentDAO.confirmTransferAndOrder(order.getOrderId());

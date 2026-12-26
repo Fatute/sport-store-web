@@ -36,7 +36,8 @@ public class OrderCancelServlet extends HttpServlet {
         String orderId = request.getParameter("orderId");
 
         try {
-            orderService.cancel(customerId, orderId);
+            boolean confirmUnpaid = Boolean.parseBoolean(request.getParameter("confirmUnpaid"));
+            orderService.cancel(customerId, orderId, confirmUnpaid);
 
             response.sendRedirect(request.getContextPath() + "/orders");
         } catch (IllegalArgumentException e) {

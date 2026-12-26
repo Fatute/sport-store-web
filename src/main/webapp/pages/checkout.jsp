@@ -8,6 +8,7 @@
     <link href="${ctx}/css/base.css" rel="stylesheet"/>
     <link href="${ctx}/css/pages/checkout.css" rel="stylesheet"/>
     <link rel="stylesheet" href="${ctx}/css/pages/jsp.css">
+    <link rel="stylesheet" href="${ctx}/css/pages/vietqr.css">
   </head>
   <body>
     <div class="page-shell">
@@ -71,7 +72,20 @@
                 <input type="radio" name="paymentMethod" value="VIETQR"
                        ${qrSelected ? 'checked' : ''} ${qrEnabled ? '' : 'disabled'}>
                 <span class="co-radio-card__title">Chuyển khoản qua VietQR</span>
-                <span class="co-radio-card__desc">${qrEnabled ? 'Quét mã bằng ứng dụng ngân hàng sau khi đặt hàng.' : 'Tạm thời chưa khả dụng. Vui lòng chọn COD.'}</span>
+                <span class="co-radio-card__desc">
+                    <c:choose>
+                        <c:when test="${qrEnabled}">
+                          Quét mã QR bằng ứng dụng ngân hàng sau khi đặt hàng.
+                          Đơn hàng sẽ được xác nhận sau khi cửa hàng
+                          kiểm tra giao dịch.
+                        </c:when>
+
+                        <c:otherwise>
+                          Thanh toán VietQR tạm thời chưa khả dụng.
+                          Vui lòng chọn thanh toán khi nhận hàng.
+                        </c:otherwise>
+                    </c:choose>
+                </span>
               </label>
             </div>
             <a class="co-back-link" href="${ctx}/cart">←  Quay lại giỏ hàng</a>

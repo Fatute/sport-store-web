@@ -66,9 +66,7 @@
                             </a>
 
                             <%-- Nút xóa --%>
-                            <form action="${ctx}/addresses"
-                                  method="post"
-                                  onsubmit="return confirm('Bạn muốn xóa địa chỉ này?');">
+                            <form action="${ctx}/addresses" method="post">
 
                                 <input type="hidden" name="csrf" value="${sessionScope.addressCsrf}">
                                 <input type="hidden" name="action" value="delete">
@@ -77,7 +75,11 @@
                                 <input type="hidden" name="from"
                                        value="${from}">
 
-                                <button type="submit">Xóa</button>
+                                <details>
+                                    <summary class="btn">Xóa</summary>
+                                    <p>Bạn muốn xóa địa chỉ này?</p>
+                                    <button type="submit">Xác nhận xóa</button>
+                                </details>
                             </form>
 
                             <%-- Nút mặc định --%>
