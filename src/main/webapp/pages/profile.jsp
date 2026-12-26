@@ -22,16 +22,17 @@
         <aside class="panel stack menu">
           <%@ include file="/pages/common/menu.jspf" %></aside>
         <form action="${ctx}/profile" class="panel stack" id="profile" method="post">
+          <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"/>
           <h2>Hồ sơ của tôi</h2>
           <p class="muted">Cập nhật thông tin liên hệ để nhận thông báo về đơn hàng.</p>
           <div class="grid">
-            <label>Họ và tên<input maxlength="60" name="fullName" required value="<c:out value='${profile.fullName()}'/>"/>
+            <label>Họ và tên<input maxlength="60" name="fullName" required value="<c:out value='${profileForm.fullName}'/>"/>
             </label>
-            <label>Số điện thoại<input name="phoneNumber" placeholder="090 ••• 3456" type="tel" value="<c:out value='${profile.phoneNumber()}'/>"/>
+            <label>Số điện thoại<input name="phoneNumber" placeholder="090 ••• 3456" type="tel" value="<c:out value='${profileForm.phoneNumber}'/>"/>
             </label>
             <label>Email<input name="email" readonly required type="email" value="<c:out value='${profile.email()}'/>"/>
             </label>
-            <label>Ngày sinh<input name="dateOfBirth" type="date" value="<c:out value='${profile.dateOfBirth()}'/>"/>
+            <label>Ngày sinh<input name="dateOfBirth" type="date" value="<c:out value='${profileForm.dateOfBirth}'/>"/>
             </label>
           </div>
           <hr/>

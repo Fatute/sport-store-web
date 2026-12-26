@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import sportshop.dto.cart.CartResponse;
 import sportshop.service.cart.CartService;
+import sportshop.util.CsrfToken;
 
 import java.io.IOException;
 
@@ -34,6 +35,7 @@ public class CartServlet extends HttpServlet {
         String customerId = (String)session.getAttribute("customerId");
         CartResponse cart = cartService.getCart(customerId);
         request.setAttribute("cart", cart);
+        request.setAttribute("csrfToken", CsrfToken.getOrCreate(session));
         request.getRequestDispatcher("/pages/cart.jsp").forward(request, response);
     }
 
@@ -46,19 +48,27 @@ public class CartServlet extends HttpServlet {
             return;
         }
 
+        if (!CsrfToken.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
         String customerId = (String)session.getAttribute("customerId");
         String action = request.getParameter("action");
         String variantId = request.getParameter("variantId");
 
         try {
-            if (action.equals("add")) {
+            if ("add".equals(action)) {
                 int quantity = Integer.parseInt((request.getParameter("quantity")));
                 cartService.addToCart(customerId, variantId, quantity);
-            } else if (action.equals("update")) {
+            } else if ("update".equals(action)) {
                 int quantity = Integer.parseInt((request.getParameter("quantity")));
                 cartService.updateQuantity(customerId, variantId, quantity);
-            } else if (action.equals("remove")) {
+            } else if ("remove".equals(action)) {
                 cartService.removeFromCart(customerId, variantId);
+            } else {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
             }
             response.sendRedirect(request.getContextPath() + "/cart");
 
