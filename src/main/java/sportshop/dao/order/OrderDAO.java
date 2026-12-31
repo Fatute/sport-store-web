@@ -54,7 +54,7 @@ public class OrderDAO {
                 if (item == null || item.getQuantity() != -(long) log.getQuantityChange()) {
                     throw new IllegalStateException("Giỏ hàng đã thay đổi");
                 }
-                InventoryLogDAO.deductForOrder(em, order.getOrderId(), log);
+                InventoryLogDAO.deductForOrder(em, order, log);
                 item.getCart().getCartItems().remove(item);
             }
             trans.commit();
@@ -276,7 +276,7 @@ public class OrderDAO {
             throw new IllegalStateException("Thiếu biến thể cần hoàn kho");
         }
         for (InventoryLog refund : refunds) {
-            InventoryLogDAO.restoreForOrder(em, orderId, refund);
+            InventoryLogDAO.restoreForOrder(em, order, refund);
         }
     }
 
