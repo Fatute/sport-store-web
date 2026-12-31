@@ -2,7 +2,6 @@ package sportshop.dao.customer;
 
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import sportshop.model.customer.Address;
 import sportshop.util.DBUtil;
 
@@ -43,8 +42,8 @@ public class AddressDAO {
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
-            Address address = em.find(Address.class, addressId, LockModeType.PESSIMISTIC_WRITE);
-            if (address == null || !em.createQuery("SELECT o.orderId FROM Order o WHERE o.address.addressId = :id")
+            Address address = em.find(Address.class, addressId);
+            if (address == null || !em.createQuery("SELECT o.orderId FROM Order o WHERE o.addressId = :id")
                         .setParameter("id", addressId).setMaxResults(1).getResultList().isEmpty()) {
                 trans.rollback();
                 return false;
@@ -63,8 +62,7 @@ public class AddressDAO {
     public static Address findById(String addressId) {
         if (addressId == null) return null;
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT a FROM Address a JOIN FETCH a.customer WHERE a.addressId = :id", Address.class)
-                    .setParameter("id", addressId).getResultStream().findFirst().orElse(null);
+            return em.find(Address.class, addressId);
         }
     }
 
@@ -117,7 +115,7 @@ public class AddressDAO {
     public static boolean isUsedInOrder(String addressId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return !em.createQuery(
-                            "SELECT o.orderId FROM Order o WHERE o.address.addressId = :id")
+                            "SELECT o.orderId FROM Order o WHERE o.addressId = :id")
                     .setParameter("id", addressId)
                     .setMaxResults(1)
                     .getResultList()
