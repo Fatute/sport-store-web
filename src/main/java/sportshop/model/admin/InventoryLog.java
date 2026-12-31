@@ -1,6 +1,7 @@
 package sportshop.model.admin;
 
 import jakarta.persistence.*;
+import sportshop.model.order.Order;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -16,6 +17,10 @@ public class InventoryLog implements Serializable{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id")
     private Admin admin;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
 
     @Column(name = "variant_id")
     private String variantId;
@@ -66,6 +71,14 @@ public class InventoryLog implements Serializable{
     }
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
     }
 
     public Admin getAdmin() {
