@@ -26,8 +26,9 @@ public class Order implements Serializable {
     @JoinColumn(name = "user_id", nullable = false)
     private Customer customer;
 
-    @Column(name = "address_id", length = 50)
-    private String addressId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "address_id")
+    private Address address;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -73,7 +74,7 @@ public class Order implements Serializable {
         this.orderId = orderId;
         this.coupon = coupon;
         this.customer = customer;
-        this.addressId = address == null ? null : address.getAddressId();
+        this.address = address;
         if (orderItems != null) {
             orderItems.forEach(this::addOrderItem);
         }
@@ -114,12 +115,12 @@ public class Order implements Serializable {
     }
 
 
-    public String getAddressId() {
-        return addressId;
+    public Address getAddress() {
+        return address;
     }
 
-    public void setAddressId(String addressId) {
-        this.addressId = addressId;
+    public void setAddress(Address address) {
+        this.address = address;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -8,6 +8,7 @@ import jakarta.persistence.NoResultException;
 import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.cart.CartItem;
+import sportshop.model.customer.Address;
 import sportshop.dao.cart.CartDAO;
 import sportshop.model.order.Order;
 import sportshop.model.order.OrderItem;
@@ -47,6 +48,7 @@ public class OrderDAO {
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
+            order.setAddress(findOwnedAddress(em, order, order.getAddress(), false));
             em.persist(order);
             em.persist(payment);
             for (InventoryLog log : logs) {
@@ -66,6 +68,19 @@ public class OrderDAO {
         }
     }
 
+    private static Address findOwnedAddress(EntityManager em, Order order, Address requested, boolean allowNull) {
+        if (requested == null) {
+            if (allowNull) return null;
+            throw new IllegalArgumentException("Thiếu địa chỉ giao hàng");
+        }
+        Address address = em.find(Address.class, requested.getAddressId(), LockModeType.PESSIMISTIC_WRITE);
+        if (address == null || address.getCustomer() == null || order.getCustomer() == null
+                || !Objects.equals(address.getCustomer().getUserId(), order.getCustomer().getUserId())) {
+            throw new IllegalArgumentException("Địa chỉ không tồn tại hoặc không thuộc khách hàng");
+        }
+        return address;
+    }
+
     public static void update(Order order) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -75,7 +90,7 @@ public class OrderDAO {
             if (current == null || !Objects.equals(current.getStatus(), order.getStatus()))
                 throw new IllegalStateException("Use updateStatus to change order status");
             if ("DRAFT".equals(current.getStatus())) {
-                current.setAddressId(order.getAddressId());
+                current.setAddress(findOwnedAddress(em, current, order.getAddress(), true));
                 current.setCoupon(order.getCoupon());
                 current.setNote(order.getNote());
                 current.setTotalAmount(order.getTotalAmount());
@@ -123,7 +138,9 @@ public class OrderDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
 
         try {
-            return em.find(Order.class, orderId);
+            return em.createQuery("SELECT o FROM Order o JOIN FETCH o.customer "
+                            + "LEFT JOIN FETCH o.address a LEFT JOIN FETCH a.customer WHERE o.orderId = :id", Order.class)
+                    .setParameter("id", orderId).getResultStream().findFirst().orElse(null);
         } catch (Exception e) {
             throw new RuntimeException(
                     "Lỗi khi tìm Order theo ID: " + e.getMessage(), e

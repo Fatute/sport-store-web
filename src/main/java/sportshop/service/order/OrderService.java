@@ -1,7 +1,6 @@
 package sportshop.service.order;
 
 import sportshop.service.admin.InventoryService;
-import sportshop.dao.customer.AddressDAO;
 import sportshop.dao.order.OrderDAO;
 import sportshop.dao.order.OrderItemDAO;
 import sportshop.dao.order.PaymentDAO;
@@ -60,8 +59,9 @@ public class OrderService {
     }
 
     OrderDetailResponse toDetailResponse(Order order) {
-        Address address = AddressDAO.findById(order.getAddressId());
-        if (address != null && !order.getCustomer().getUserId().equals(address.getCustomerId())) {
+        Address address = order.getAddress();
+        if (address != null && (order.getCustomer() == null
+                || !order.getCustomer().getUserId().equals(address.getCustomerId()))) {
             address = null;
         }
 

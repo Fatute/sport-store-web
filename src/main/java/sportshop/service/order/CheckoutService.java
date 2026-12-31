@@ -133,7 +133,7 @@ public class CheckoutService {
 
         order.setOrderId(UUID.randomUUID().toString());
         order.setCustomer(address.getCustomer());
-        order.setAddressId(address.getAddressId());
+        order.setAddress(address);
         order.setCoupon(coupon);
         order.setTotalAmount(summary.total());
         order.setStatus("PENDING");
