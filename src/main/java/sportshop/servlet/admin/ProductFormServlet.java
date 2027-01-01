@@ -105,7 +105,7 @@ abstract class ProductFormServlet extends HttpServlet {
         ProductDetailResponse saved;
         try {
             String gender = required(req.getParameter("gender"), "Giới tính");
-            if (!Set.of("NAM", "NU", "UNISEX").contains(gender)) {
+            if (!Set.of("MALE", "FEMALE", "UNISEX").contains(gender)) {
                 throw new IllegalArgumentException("Giới tính không hợp lệ.");
             }
             List<VariantRequest> variants = readVariants(req, current, skus);

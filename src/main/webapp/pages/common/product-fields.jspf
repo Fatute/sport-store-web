@@ -29,9 +29,9 @@
       <select name="gender" required>
         <c:set var="selectedGender" value="${submitted ? param.gender : product.gender()}"/>
         <option value="">Chọn giới tính</option>
-        <c:forEach var="g" items="${['NAM','NU','UNISEX']}">
-          <option value="${g}" ${selectedGender eq g ? 'selected' : ''}>${g eq 'NAM' ? 'Nam' : (g eq 'NU' ? 'Nữ' : 'Unisex')}</option>
-        </c:forEach>
+        <option value="MALE" ${selectedGender eq 'MALE' or selectedGender eq 'NAM' ? 'selected' : ''}>Nam</option>
+        <option value="FEMALE" ${selectedGender eq 'FEMALE' or selectedGender eq 'NU' ? 'selected' : ''}>Nữ</option>
+        <option value="UNISEX" ${selectedGender eq 'UNISEX' ? 'selected' : ''}>Unisex</option>
       </select>
     </label>
     <label>Danh mục *
