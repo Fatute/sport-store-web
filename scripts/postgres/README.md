@@ -46,6 +46,12 @@ WHERE (admin_id IS NULL) = (order_id IS NULL);
 
 Khi đặt đơn, hệ thống ghi EXPORT âm. Khi hủy, hệ thống ghi IMPORT dương cho cùng đơn và biến thể. Số xuất theo đơn và lượng còn phải hoàn được tính bằng quan hệ đơn hàng, độc lập với nội dung ghi chú.
 
+## Bỏ cột mã giao dịch cũ
+
+Với database đã có bảng `payments`, sao lưu và chuyển các ứng dụng dùng chung sang bản Java mới trước khi chạy [orm_04_drop_payment_transaction_code.sql](../../migrations/orm_04_drop_payment_transaction_code.sql). Bản cũ có thể lỗi khi đọc thanh toán sau khi cột bị xóa. Script dừng nếu còn giá trị khác `NULL`. Có thể chạy lại nếu cột đã được bỏ.
+
+Bộ cài mới đã bỏ cột này. Nội dung chuyển khoản VietQR vẫn được tạo từ mã đơn hàng.
+
 ## Kết nối ứng dụng và kiểm tra
 
 Quay lại [README chính, bước 3](../../README.md#3-cấu-hình-kết-nối) để chép [cấu hình mẫu](persistence.example.xml), nhập mật khẩu PostgreSQL, build và chạy Tomcat. Giữ chế độ tạo bảng là `none` cả ở lần chạy đầu tiên.

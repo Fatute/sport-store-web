@@ -100,7 +100,7 @@ class ServiceCheck {
         stale.setStatus("PENDING");
         stale.setCustomer(CustomerDAO.findById(uid));
         stale.setAddressId(address.addressId());
-        var payment = new Payment("p-stale", "stale", "COD", null, "UNPAID", null);
+        var payment = new Payment("p-stale", "stale", "COD", "UNPAID", null);
         payment.setOrder(stale);
         String cartId = cart.getCart(uid).cartId();
         var logs = List.of(inventory.buildOrderExportLog("stale", variant, 3));

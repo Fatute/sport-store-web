@@ -89,16 +89,6 @@ public class CartService {
         return getCart(customerId);
     }
 
-    public List<CartItem> loadSelected(String customerId, List<String> ids) {
-        requireCustomerId(customerId);
-        if (ids == null || ids.isEmpty()) return List.of();
-        Cart cart = CartDAO.findByCustomerId(customerId);
-        if (cart == null) return List.of();
-        List<String> selected = cleanIds(ids);
-        return cart.getCartItems().stream()
-                .filter(item -> selected.contains(item.getVariantId())).toList();
-    }
-
     public int removeSelected(String customerId, List<String> ids) {
         requireCustomerId(customerId);
         if (ids == null || ids.isEmpty()) return 0;

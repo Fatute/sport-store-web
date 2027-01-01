@@ -40,24 +40,6 @@ public class ProductVariant implements Serializable {
         this.productImages = new ArrayList<>();
     }
 
-    public ProductVariant(String variantId, String sku, String size, String color, double price) {
-        this.variantId = variantId;
-        this.sku = sku;
-        this.size = size;
-        this.color = color;
-        this.price = price;
-        this.productImages = new ArrayList<>();
-    }
-
-    public ProductVariant(String variantId, String sku, String size, String color, double price, List<ProductImage> productImages) {
-        this.variantId = variantId;
-        this.sku = sku;
-        this.size = size;
-        this.color = color;
-        this.price = price;
-        this.productImages = (productImages != null) ? productImages : new ArrayList<>();
-    }
-
     public void setProduct(Product p) {
         this.product = p;
     }
@@ -108,9 +90,5 @@ public class ProductVariant implements Serializable {
 
     public List<ProductImage> getProductImages() {
         return productImages;
-    }
-
-    public void setProductImages(List<ProductImage> productImages) {
-        this.productImages = (productImages != null) ? productImages : new ArrayList<>();
     }
 }

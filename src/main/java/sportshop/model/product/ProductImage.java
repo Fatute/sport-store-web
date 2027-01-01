@@ -39,13 +39,6 @@ public class ProductImage implements Serializable {
         thumbnail = false;
     }
 
-    public ProductImage(String imageId, String productId, String imageUrl, boolean thumbnail) {
-        this.imageId = imageId;
-        this.productId = productId;
-        this.imageUrl = imageUrl;
-        this.thumbnail = thumbnail;
-    }
-
     public String getImageId() {
         return imageId;
     }

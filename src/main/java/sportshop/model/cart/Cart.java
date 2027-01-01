@@ -41,25 +41,11 @@ public class Cart implements Serializable {
         return cartId;
     }
 
-    public void setCartId(String cartId) {
-        this.cartId = cartId;
-    }
-
     public List<CartItem> getCartItems() {
         return cartItems;
     }
 
-    public Customer getCustomer() {
-        return customer;
-    }
-
     public void setCustomer(Customer customer) {
         this.customer = customer;
-    }
-
-    public void setCartItems(List<CartItem> cartItems) {
-        if (this.cartItems == cartItems) return;
-        this.cartItems.clear();
-        if (cartItems != null) cartItems.forEach(this::addItem);
     }
 }

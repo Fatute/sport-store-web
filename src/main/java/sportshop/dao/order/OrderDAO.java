@@ -4,7 +4,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
-import jakarta.persistence.NoResultException;
 import sportshop.dao.admin.InventoryLogDAO;
 import sportshop.model.admin.InventoryLog;
 import sportshop.model.cart.CartItem;
@@ -16,11 +15,9 @@ import sportshop.util.DBUtil;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 
 public class OrderDAO {
-
     public static void insert(Order order) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
@@ -58,59 +55,6 @@ public class OrderDAO {
                 item.getCart().getCartItems().remove(item);
             }
             trans.commit();
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
-    }
-
-    public static void update(Order order) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Order current = em.find(Order.class, order.getOrderId(), LockModeType.PESSIMISTIC_WRITE);
-            if (current == null || !Objects.equals(current.getStatus(), order.getStatus()))
-                throw new IllegalStateException("Use updateStatus to change order status");
-            if ("DRAFT".equals(current.getStatus())) {
-                current.setAddressId(order.getAddressId());
-                current.setCoupon(order.getCoupon());
-                current.setNote(order.getNote());
-                current.setTotalAmount(order.getTotalAmount());
-            } else if ("PENDING".equals(current.getStatus())) {
-                current.setNote(order.getNote());
-            } else {
-                throw new IllegalStateException("Order is locked");
-            }
-            trans.commit();
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
-    }
-
-    public static boolean delete(String orderId) {
-        if (orderId == null) return false;
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
-            if (order == null || !"DRAFT".equals(order.getStatus())
-                    || !em.createQuery("SELECT p.paymentId FROM Payment p WHERE p.orderId = :id")
-                        .setParameter("id", orderId).setMaxResults(1).getResultList().isEmpty()) {
-                trans.rollback();
-                return false;
-            }
-            order.getOrderItems().forEach(em::remove);
-            order.getOrderItems().clear();
-            em.remove(order);
-            trans.commit();
-            return true;
         } catch (RuntimeException e) {
             if (trans.isActive()) trans.rollback();
             throw e;
@@ -166,48 +110,6 @@ public class OrderDAO {
         } catch (Exception e) {
             throw new RuntimeException(
                     "Lỗi khi tìm Order theo Customer ID: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
-    }
-
-    public static List<Order> findByStatus(String status) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            String query = "SELECT o FROM Order o " +
-                    "WHERE o.status = :status";
-
-            TypedQuery<Order> q = em.createQuery(query, Order.class);
-
-            q.setParameter("status", status);
-
-            return q.getResultList();
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi tìm Order theo trạng thái: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
-    }
-
-    public static List<Order> findByCouponId(String couponId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            String query = "SELECT o FROM Order o " +
-                    "WHERE o.coupon.couponId = :couponId";
-
-            TypedQuery<Order> q = em.createQuery(query, Order.class);
-
-            q.setParameter("couponId", couponId);
-
-            return q.getResultList();
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi tìm Order theo Coupon ID: " + e.getMessage(), e
             );
         } finally {
             em.close();
@@ -277,51 +179,6 @@ public class OrderDAO {
         }
         for (InventoryLog refund : refunds) {
             InventoryLogDAO.restoreForOrder(em, order, refund);
-        }
-    }
-
-    public static Order findWithItems(String orderId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            String query = "SELECT DISTINCT o FROM Order o " +
-                    "LEFT JOIN FETCH o.orderItems " +
-                    "WHERE o.orderId = :orderId";
-
-            TypedQuery<Order> q = em.createQuery(query, Order.class);
-
-            q.setParameter("orderId", orderId);
-
-            return q.getSingleResult();
-        } catch (NoResultException e) {
-            return null;
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi tìm Order cùng OrderItem: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
-    }
-
-    public static long countByStatus(String status) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            String query = "SELECT COUNT(o) FROM Order o " +
-                    "WHERE o.status = :status";
-
-            TypedQuery<Long> q = em.createQuery(query, Long.class);
-
-            q.setParameter("status", status);
-
-            return q.getSingleResult();
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi đếm Order theo trạng thái: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
         }
     }
 }

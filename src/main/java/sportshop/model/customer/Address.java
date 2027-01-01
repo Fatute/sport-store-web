@@ -13,7 +13,6 @@ import java.io.Serializable;
 @Entity
 @Table(name = "addresses")
 public class Address implements Serializable {
-
     @Id
     @Column(name = "address_id", length = 50, nullable = false)
     private String addressId;
@@ -44,15 +43,6 @@ public class Address implements Serializable {
         streetAddress = "";
         city = "";
         isDefault = false;
-    }
-
-    public Address(String addressId, String recipientName, String phone, String streetAddress, String city, boolean isDefault) {
-        this.addressId = addressId;
-        this.recipientName = recipientName;
-        this.phone = phone;
-        this.streetAddress = streetAddress;
-        this.city = city;
-        this.isDefault = isDefault;
     }
 
     public String getAddressId() { return addressId; }

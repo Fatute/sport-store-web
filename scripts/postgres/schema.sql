@@ -28,7 +28,6 @@ CREATE TABLE payments (
     paid_at TIMESTAMP,
     payment_method VARCHAR(255),
     payment_status VARCHAR(255),
-    transaction_code VARCHAR(255),
     PRIMARY KEY (payment_id)
 );
 

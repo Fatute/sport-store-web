@@ -11,10 +11,7 @@ import sportshop.model.order.Order;
 import sportshop.model.order.Payment;
 import sportshop.util.DBUtil;
 
-import java.util.List;
-
 public class PaymentDAO {
-
     private static void applyStatus(Payment payment, String status) {
         if (status == null || status.isBlank()) throw new IllegalArgumentException("Missing payment status");
         if ("PAID".equals(status) && payment.getPaidAt() == null) payment.setPaidAt(LocalDateTime.now());
@@ -86,51 +83,6 @@ public class PaymentDAO {
         }
     }
 
-    public static void update(Payment payment) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Payment current = em.find(Payment.class, payment.getPaymentId(), LockModeType.PESSIMISTIC_WRITE);
-            if (current == null || !current.getOrderId().equals(payment.getOrderId()))
-                throw new IllegalArgumentException("Unknown payment or order mismatch");
-            current.setPaymentMethod(payment.getPaymentMethod());
-            current.setTransactionCode(payment.getTransactionCode());
-            if (current.getPaidAt() == null && "PAID".equals(payment.getPaymentStatus()))
-                current.setPaidAt(payment.getPaidAt());
-            applyStatus(current, payment.getPaymentStatus());
-            trans.commit();
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
-    }
-
-    public static Payment findByTransactionCode(String transactionCode) {
-        if (transactionCode == null || transactionCode.isBlank()) return null;
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT p FROM Payment p WHERE p.transactionCode = :code", Payment.class)
-                    .setParameter("code", transactionCode.trim()).getSingleResultOrNull();
-        }
-    }
-
-    public static Payment findById(String paymentId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            return em.find(Payment.class, paymentId);
-
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi tìm Payment theo ID: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
-    }
-
     public static Payment findByOrderId(String orderId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
 
@@ -150,50 +102,6 @@ public class PaymentDAO {
             throw new RuntimeException(
                     "Lỗi khi tìm Payment theo Order ID: " + e.getMessage(), e
             );
-        } finally {
-            em.close();
-        }
-    }
-
-    public static List<Payment> findByStatus(String status) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-
-        try {
-            String query = "SELECT p FROM Payment p " +
-                    "WHERE p.paymentStatus = :status";
-
-            TypedQuery<Payment> q = em.createQuery(query, Payment.class);
-
-            q.setParameter("status", status);
-
-            return q.getResultList();
-
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Lỗi khi tìm Payment theo trạng thái: " + e.getMessage(), e
-            );
-        } finally {
-            em.close();
-        }
-    }
-
-    public static boolean updateStatus(String paymentId, String status) {
-        if (paymentId == null) return false;
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Payment current = em.find(Payment.class, paymentId, LockModeType.PESSIMISTIC_WRITE);
-            if (current == null) {
-                trans.rollback();
-                return false;
-            }
-            applyStatus(current, status);
-            trans.commit();
-            return true;
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
         } finally {
             em.close();
         }

@@ -38,23 +38,11 @@ public class Brand implements Serializable {
         return brandId;
     }
 
-    public void setBrandId(String brandId) {
-        this.brandId = brandId;
-    }
-
     public String getBrandName() {
         return brandName;
     }
 
-    public void setBrandName(String brandName) {
-        this.brandName = brandName;
-    }
-
     public String getLogoUrl() {
         return logoUrl;
-    }
-
-    public void setLogoUrl(String logoUrl) {
-        this.logoUrl = logoUrl;
     }
 }

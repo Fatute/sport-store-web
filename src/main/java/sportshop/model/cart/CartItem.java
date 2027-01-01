@@ -26,22 +26,9 @@ public class CartItem implements Serializable {
 
     public CartItem() {}
 
-    public CartItem(String variantId, int quantity) {
-        setVariantId(variantId);
-        this.quantity = quantity;
-    }
-
     public String getVariantId() {
         return id.getVariantId();
     }
-
-    public void setVariantId(String variantId) {
-        ProductVariant reference = new ProductVariant();
-        reference.setVariantId(variantId);
-        setVariant(reference);
-    }
-
-    public CartItemId getId() { return id; }
     public Cart getCart() { return cart; }
     public ProductVariant getVariant() { return variant; }
 
@@ -62,5 +49,4 @@ public class CartItem implements Serializable {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-
 }
