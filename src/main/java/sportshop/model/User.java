@@ -13,7 +13,6 @@ import java.io.Serializable;
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class User implements Serializable {
-
     @Id
     @Column(name = "user_id", length = 50, nullable = false)
     private String userId;
@@ -51,9 +50,6 @@ public class User implements Serializable {
     public String getPasswordHash() { return this.passwordHash; }
     public String getFullName() { return this.fullName; }
     public String getPhoneNumber() { return this.phoneNumber; }
-
-    public void setUserId(String userId) { this.userId = userId; }
-    public void setEmail(String email) { this.email = email; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }

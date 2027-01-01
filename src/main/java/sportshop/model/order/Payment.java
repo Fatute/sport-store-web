@@ -32,9 +32,6 @@ public class Payment implements Serializable {
     @Column(name = "payment_method")
     private String paymentMethod;
 
-    @Column(name = "transaction_code")
-    private String transactionCode;
-
     @Column(name = "payment_status")
     private String paymentStatus;
 
@@ -45,39 +42,24 @@ public class Payment implements Serializable {
         this.paymentId = "";
         this.orderId = "";
         this.paymentMethod = "";
-        this.transactionCode = "";
         this.paymentStatus = "";
         this.paidAt = null;
     }
 
     public Payment(String paymentId, String orderId, String paymentMethod,
-                   String transactionCode, String paymentStatus, LocalDateTime paidAt) {
+                   String paymentStatus, LocalDateTime paidAt) {
         this.paymentId = paymentId;
         this.orderId = orderId;
         this.paymentMethod = paymentMethod;
-        this.transactionCode = transactionCode;
         this.paymentStatus = paymentStatus;
         this.paidAt = paidAt;
     }
 
     public String getPaymentId() { return this.paymentId; }
-    public String getOrderId() { return this.orderId; }
     public Order getOrder() { return order; }
     public String getPaymentMethod() { return this.paymentMethod; }
-    public String getTransactionCode() { return this.transactionCode; }
     public String getPaymentStatus() { return this.paymentStatus; }
     public LocalDateTime getPaidAt() { return this.paidAt; }
-
-    public void setPaymentId(String paymentId) {
-        this.paymentId = paymentId;
-    }
-
-    public void setOrderId(String orderId) {
-        if (order != null && !java.util.Objects.equals(order.getOrderId(), orderId)) {
-            setOrder(null);
-        }
-        this.orderId = orderId;
-    }
 
     public void setOrder(Order order) {
         Order previous = this.order;
@@ -89,14 +71,6 @@ public class Payment implements Serializable {
         if (order != null && order.getPayment() != this) {
             order.setPayment(this);
         }
-    }
-
-    public void setPaymentMethod(String paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
-
-    public void setTransactionCode(String transactionCode) {
-        this.transactionCode = transactionCode;
     }
 
     public void setPaymentStatus(String paymentStatus) {

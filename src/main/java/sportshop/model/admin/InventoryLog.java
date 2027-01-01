@@ -9,7 +9,6 @@ import java.util.Date;
 @Entity
 @Table(name = "inventory_logs")
 public class InventoryLog implements Serializable{
-
     @Id
     @Column(name = "log_id")
     private String logId;
@@ -41,14 +40,6 @@ public class InventoryLog implements Serializable{
         this.actionType = "";
         this.quantityChange = 0;
         this.note = "";
-    }
-
-    public InventoryLog(String logId, String variantId, String actionType, int quantityChange, String note) {
-        this.logId = logId;
-        this.variantId = variantId;
-        this.actionType = actionType;
-        this.quantityChange = quantityChange;
-        this.note = note;
     }
 
     public String getLogId() { return this.logId;}

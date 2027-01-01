@@ -7,13 +7,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import sportshop.model.customer.Address;
 import sportshop.model.customer.Customer;
 
 @Entity
 @Table(name = "orders")
 public class Order implements Serializable {
-
     @Id
     @Column(name = "order_id")
     private String orderId;
@@ -64,24 +62,6 @@ public class Order implements Serializable {
         note = "";
     }
 
-    public Order(String orderId, Coupon coupon,
-                 Customer customer, Address address,
-                 List<OrderItem> orderItems,
-                 BigDecimal totalAmount,
-                 String status, String note) {
-
-        this.orderId = orderId;
-        this.coupon = coupon;
-        this.customer = customer;
-        this.addressId = address == null ? null : address.getAddressId();
-        if (orderItems != null) {
-            orderItems.forEach(this::addOrderItem);
-        }
-        this.totalAmount = totalAmount;
-        this.status = status;
-        this.note = note;
-    }
-
     @PrePersist
     private void initializeCreatedAt() {
         if (createdAt == null) {
@@ -97,10 +77,6 @@ public class Order implements Serializable {
         this.orderId = orderId;
     }
 
-    public Coupon getCoupon() {
-        return coupon;
-    }
-
     public void setCoupon(Coupon coupon) {
         this.coupon = coupon;
     }
@@ -112,7 +88,6 @@ public class Order implements Serializable {
     public void setCustomer(Customer customer) {
         this.customer = customer;
     }
-
 
     public String getAddressId() {
         return addressId;
@@ -165,10 +140,6 @@ public class Order implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public String getNote() {
-        return note;
     }
 
     public void setNote(String note) {

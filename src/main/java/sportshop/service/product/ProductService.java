@@ -219,34 +219,6 @@ public class ProductService {
         return loadProductDetail(id, true);
     }
 
-    public VariantResponse getVariant(String variantId) {
-        String id = normalizeRequired(variantId, "Mã biến thể không hợp lệ");
-        ProductVariant v = ProductVariantDAO.findDetailById(id);
-        if (v == null) {
-            throw new NoSuchElementException("Không tìm thấy biến thể: " + id);
-        }
-        Product p = v.getProduct();
-        String productId = p != null ? p.getProductId() : null;
-        boolean active = p != null && p.isActive();
-
-        String imageUrl = pickImageUrl(ProductImageDAO.findByVariantId(id));
-        if (imageUrl == null && productId != null) {
-            imageUrl = pickImageUrl(ProductImageDAO.findByProductId(productId));
-        }
-
-        return new VariantResponse(
-                v.getVariantId(),
-                productId,
-                v.getSku(),
-                v.getSize(),
-                v.getColor(),
-                toMoney(v.getPrice()),
-                active,
-                inventoryService.getStock(v.getVariantId()),
-                imageUrl
-        );
-    }
-
     ProductDetailResponse loadProductDetail(String productId, boolean activeOnly) {
         Product p = ProductDAO.findProductDetail(productId);
         if (p == null) {
