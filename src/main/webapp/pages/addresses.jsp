@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" href="${ctx}/css/base.css">
     <link rel="stylesheet" href="${ctx}/css/pages/store.css">
-    <link rel="stylesheet" href="${ctx}/css/pages/jsp.css">
+    <link rel="stylesheet" href="${ctx}/css/pages/jsp.css?v=address-2">
 </head>
 
 <body>
@@ -51,8 +51,7 @@
                             <p><b>Mặc định</b></p>
                         </c:if>
 
-                        <div class="actions"
-                             style="display:flex; gap:12px; margin-top:12px;">
+                        <div class="actions address-actions">
 
                             <%-- Nút sửa --%>
                             <c:url var="editUrl" value="/addresses">
@@ -66,7 +65,7 @@
                             </a>
 
                             <%-- Nút xóa --%>
-                            <form action="${ctx}/addresses" method="post">
+                            <form class="address-delete-form" action="${ctx}/addresses" method="post">
 
                                 <input type="hidden" name="csrf" value="${sessionScope.addressCsrf}">
                                 <input type="hidden" name="action" value="delete">
@@ -75,10 +74,12 @@
                                 <input type="hidden" name="from"
                                        value="${from}">
 
-                                <details>
+                                <details class="address-delete">
                                     <summary class="btn">Xóa</summary>
-                                    <p>Bạn muốn xóa địa chỉ này?</p>
-                                    <button type="submit">Xác nhận xóa</button>
+                                    <div class="address-delete__confirm">
+                                        <p>Bạn muốn xóa địa chỉ này?</p>
+                                        <button class="address-delete__submit" type="submit">Xác nhận xóa</button>
+                                    </div>
                                 </details>
                             </form>
 
@@ -161,7 +162,7 @@
                     <textarea name="streetAddress" maxlength="255" required><c:out value="${addressForm.streetAddress()}"/></textarea>
                 </label>
 
-                <label>
+                <label class="address-default-check">
                     <input type="checkbox" name="isDefault" value="true"
                            ${addressForm.isDefault() ? 'checked' : ''}>
                     Đặt làm địa chỉ mặc định

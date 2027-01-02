@@ -77,6 +77,57 @@
 .pref-cat-chip { display: flex; align-items: center; padding: 0 38px 0 14px; cursor: pointer; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
 #address { margin: 28px auto; max-width: 640px; }
+#address .address-default-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#address .address-default-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 16px;
+  cursor: pointer;
+}
+.address-actions {
+  margin-top: 12px;
+  gap: 12px;
+  align-items: flex-start;
+}
+.address-delete-form { max-width: 100%; }
+.address-delete > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+.address-delete > summary::-webkit-details-marker { display: none; }
+.address-delete > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+.address-delete[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.address-delete[open] > summary { color: #a33b32; border-color: #d9aaa5; }
+.address-delete__confirm {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+}
+.address-delete__submit { color: #a33b32; border-color: #d9aaa5; }
+.address-delete__submit:hover { background: #fff0ee; }
 .auth-section--register, .auth-card--register { height: auto; overflow: visible; }
 #register-form {
   position: static;
