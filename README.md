@@ -23,7 +23,8 @@ Trong pgAdmin, kết nối PostgreSQL **cục bộ**, tạo database trống tê
 
 1. [schema.sql](scripts/postgres/schema.sql) tạo 19 bảng.
 2. [add_payment_review_fks.sql](migrations/add_payment_review_fks.sql) kiểm tra và bổ sung ràng buộc thanh toán, đánh giá.
-3. [seed_gd1.sql](scripts/postgres/seed_gd1.sql) tạo dữ liệu mẫu. **Lưu email và mật khẩu admin từ Data Output** trước khi đóng Query Tool. Mật khẩu được tạo riêng cho mỗi lần cài.
+3. [orm_03_log_orders.sql](migrations/orm_03_log_orders.sql) liên kết phiếu kho với đơn hàng và giữ nguyên ghi chú.
+4. [seed_gd1.sql](scripts/postgres/seed_gd1.sql) tạo dữ liệu mẫu. **Lưu email và mật khẩu admin từ Data Output** trước khi đóng Query Tool. Mật khẩu được tạo riêng cho mỗi lần cài.
 
 Chỉ làm bước này một lần. Xem [hướng dẫn PostgreSQL](scripts/postgres/README.md) nếu dùng dòng lệnh, cần kiểm tra tồn kho hoặc gặp lỗi. Không chạy bộ cài trên database chung của nhóm.
 
@@ -63,6 +64,8 @@ Nếu chạy bằng IntelliJ, chọn Tomcat 10.1, thêm artifact WAR exploded v�
 Nếu đổi cổng hoặc context, sửa URL tương ứng. Khởi động lại Tomcat và kiểm tra sản phẩm vẫn còn. Để thử COD, đăng ký tài khoản khách riêng. Có thể bỏ qua VietQR và gửi email khi chạy thử GD1.
 
 ## Sau lần cài đầu
+
+**Trước khi chạy bản Java có `InventoryLog.order`**, cập nhật DB cũ theo [hướng dẫn nâng cấp phiếu kho](scripts/postgres/README.md#nâng-cấp-phiếu-kho). Ứng dụng cần cột `inventory_logs.order_id` trên cả DB cục bộ và DB chung.
 
 Khi cập nhật mã nguồn, đọc các migration mới của nhóm, build và triển khai lại nếu cần. Giữ nguyên database và cấu hình riêng. Không chạy lại schema hoặc seed mỗi lần khởi động.
 

@@ -11,72 +11,10 @@ import sportshop.util.DBUtil;
 import sportshop.model.cart.Cart;
 import sportshop.model.product.ProductVariant;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public class CartDAO {
-    public static boolean delete(String cartId) {
-        if (cartId == null) return false;
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Cart cart = em.find(Cart.class, cartId);
-            if (cart == null) {
-                trans.rollback();
-                return false;
-            }
-            em.remove(cart);
-            trans.commit();
-            return true;
-        } catch (RuntimeException e) {
-            if (trans.isActive()) trans.rollback();
-            throw e;
-        } finally {
-            em.close();
-        }
-    }
-
-    public static void insert(Cart cart) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            em.persist(cart);
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) { trans.rollback(); }
-            throw new RuntimeException("Lỗi khi thêm cart: " + e.getMessage(), e);
-        } finally {
-            em.close();
-        }
-    }
-
-    public static void update(Cart cart) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            em.merge(cart);
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) { trans.rollback(); }
-            throw new RuntimeException("Lỗi khi update cart: " + e.getMessage(), e);
-        } finally {
-            em.close();
-        }
-    }
-
-    public static Cart findById(String cartId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            return em.find(Cart.class, cartId);
-        } finally {
-            em.close();
-        }
-    }
-
     public static Cart findByCustomerId(String customerId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             Cart cart = findByCustomerId(em, customerId);
@@ -148,39 +86,6 @@ public class CartDAO {
         }
     }
 
-    public static void clearCart(String cartId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Cart cart = em.find(Cart.class, cartId);
-            if (cart == null) {
-                throw new IllegalArgumentException("Không thể tìm thấy giỏ hàng: " + cartId);
-            }
-
-            if (cart.getCartItems() != null) { cart.getCartItems().clear(); }
-
-            em.merge(cart);
-            trans.commit();
-        } catch (Exception e) {
-            if (trans.isActive()) { trans.rollback(); }
-            throw new RuntimeException("Lỗi khi xóa giỏ hàng" + e.getMessage(), e);
-        } finally {
-            em.close();
-        }
-    }
-
-    public static List<CartItem> findItems(String cartId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            Cart cart = em.find(Cart.class, cartId);
-            if (cart == null || cart.getCartItems() == null) { return new ArrayList<>(); }
-            return new ArrayList<>(cart.getCartItems());
-        } finally {
-            em.close();
-        }
-    }
-
     public static Cart findByCustomerId(EntityManager em, String customerId) {
         if (em == null || customerId == null || customerId.isBlank()) return null;
         List<Cart> result = em.createQuery(
@@ -189,30 +94,6 @@ public class CartDAO {
                 .getResultList();
         if (result.isEmpty()) return null;
         return result.get(0);
-    }
-
-    public static List<CartItem> findItemsLocked(EntityManager em, String cartId, List<String> variantIds) {
-        if (em == null || cartId == null || variantIds == null || variantIds.isEmpty()) {
-            return List.of();
-        }
-        return em.createQuery(
-                        "SELECT ci FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.id.variantId IN :ids",
-                        CartItem.class)
-                .setParameter("cartId", cartId)
-                .setParameter("ids", variantIds)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList();
-    }
-
-    public static int deleteItems(EntityManager em, String cartId, List<String> variantIds) {
-        if (em == null || cartId == null || variantIds == null || variantIds.isEmpty()) {
-            return 0;
-        }
-        return em.createQuery(
-                        "DELETE FROM CartItem ci WHERE ci.cart.cartId = :cartId AND ci.id.variantId IN :ids")
-                .setParameter("cartId", cartId)
-                .setParameter("ids", variantIds)
-                .executeUpdate();
     }
 
     public static CartItem findForUpdate(EntityManager em, String cartId, String variantId) {

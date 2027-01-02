@@ -16,7 +16,8 @@ Chọn **một** trong hai cách dưới đây. Kiểm tra đúng máy chủ, c�
 |---|---|---|
 | 1 | [schema.sql](schema.sql) | Tạo 19 bảng từ cấu trúc entity hiện tại. Dừng nếu public đã có bảng. |
 | 2 | [add_payment_review_fks.sql](../../migrations/add_payment_review_fks.sql) | Mỗi đơn có tối đa một thanh toán. Thanh toán tham chiếu đơn, đánh giá tham chiếu người dùng và sản phẩm. Kiểm tra 4 dòng có `convalidated = true`. |
-| 3 | [seed_gd1.sql](seed_gd1.sql) | Thêm sản phẩm, phiếu kho, mã giảm giá, admin và hiện thông tin đăng nhập ở Data Output. |
+| 3 | [orm_03_log_orders.sql](../../migrations/orm_03_log_orders.sql) | Thêm order_id tùy chọn trên phiếu kho. Kiểm tra FK tới orders có `convalidated = true`. |
+| 4 | [seed_gd1.sql](seed_gd1.sql) | Thêm sản phẩm, phiếu kho, mã giảm giá, admin và hiện thông tin đăng nhập ở Data Output. |
 
 Lưu riêng mật khẩu admin rồi đóng Query Tool. Không dùng `install.psql` trong pgAdmin vì các lệnh bắt đầu bằng dấu gạch chéo ngược chỉ dành cho psql.
 
@@ -29,7 +30,27 @@ createdb -h localhost -p 5432 -U postgres -E UTF8 -T template0 sportshop_gd1
 psql -X -h localhost -p 5432 -U postgres -d sportshop_gd1 -f scripts/postgres/install.psql
 ```
 
-[install.psql](install.psql) gọi lần lượt ba file ở cách A và dừng khi có lỗi. Lưu thông tin admin ở cuối kết quả, không chia sẻ ảnh chụp chứa mật khẩu. Nếu một bước lỗi, các bước trước đó có thể đã được lưu. Kiểm tra và chạy tiếp từ bước bị lỗi bằng cách A.
+[install.psql](install.psql) gọi lần lượt bốn file ở cách A và dừng khi có lỗi. Lưu thông tin admin ở cuối kết quả, không chia sẻ ảnh chụp chứa mật khẩu. Nếu một bước lỗi, các bước trước đó có thể đã được lưu. Kiểm tra và chạy tiếp từ bước bị lỗi bằng cách A.
+
+## Nâng cấp phiếu kho
+
+1. Sao lưu DB và thử phục hồi sang DB riêng. Với DB đã cài GD1, chạy [orm_03_log_orders.sql](../../migrations/orm_03_log_orders.sql) trên bản sao trước. Không chạy lại schema, seed hoặc bộ cài. Migration này dùng trực tiếp cấu trúc GD1, không cần đổi kiểu `variant_id`.
+2. Phiếu thủ công có admin và không gắn đơn. Phiếu hệ thống chưa liên kết chỉ được gắn khi mã đơn khớp duy nhất và đơn có dòng hàng cùng biến thể. Phiếu xuất cũ dùng `ORDER:<id>` hoặc mã đơn, phiếu hoàn dùng `CANCEL_ORDER:<id>`. Ghi chú được giữ nguyên.
+3. Migration đối chiếu từng biến thể. Đơn nháp chưa xuất, các đơn khác đã xuất đủ và chỉ đơn CANCELLED đã hoàn đủ. Nếu dữ liệu khác quy tắc này hoặc có phiếu mơ hồ, toàn bộ khối DO sẽ hoàn tác. Đối chiếu mã phiếu hoặc mã đơn được báo với chứng từ trước khi thử lại. Không xóa phiếu để vượt kiểm tra.
+4. Khi triển khai, dừng các tiến trình ghi của bản cũ, sao lưu mới và chạy migration một lần trên DB đích. Kiểm tra FK đã xác thực, tổng tồn và số phiếu trước và sau. Truy vấn dưới đây phải trả về 0 dòng. Chỉ sau đó mới mở lại ứng dụng bằng bản Java mới. Không để bản cũ tiếp tục tạo phiếu thiếu liên kết.
+
+```sql
+SELECT log_id FROM inventory_logs
+WHERE (admin_id IS NULL) = (order_id IS NULL);
+```
+
+Khi đặt đơn, hệ thống ghi EXPORT âm. Khi hủy, hệ thống ghi IMPORT dương cho cùng đơn và biến thể. Số xuất theo đơn và lượng còn phải hoàn được tính bằng quan hệ đơn hàng, độc lập với nội dung ghi chú.
+
+## Bỏ cột mã giao dịch cũ
+
+Với database đã có bảng `payments`, sao lưu và chuyển các ứng dụng dùng chung sang bản Java mới trước khi chạy [orm_04_drop_payment_transaction_code.sql](../../migrations/orm_04_drop_payment_transaction_code.sql). Bản cũ có thể lỗi khi đọc thanh toán sau khi cột bị xóa. Script dừng nếu còn giá trị khác `NULL`. Có thể chạy lại nếu cột đã được bỏ.
+
+Bộ cài mới đã bỏ cột này. Nội dung chuyển khoản VietQR vẫn được tạo từ mã đơn hàng.
 
 ## Kết nối ứng dụng và kiểm tra
 

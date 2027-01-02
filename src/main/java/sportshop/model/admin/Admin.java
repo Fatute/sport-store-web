@@ -14,7 +14,6 @@ import java.util.List;
 @Table(name = "admins")
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Admin extends User {
-
     @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
     private List<InventoryLog> inventoryLogs = new ArrayList<>();
 
@@ -24,13 +23,5 @@ public class Admin extends User {
 
     public Admin(String userId, String email, String passwordHash, String fullName, String phoneNumber) {
         super(userId, email, passwordHash, fullName, phoneNumber);
-    }
-
-    public List<InventoryLog> getInventoryLogs() {
-        return inventoryLogs;
-    }
-
-    public void setInventoryLogs(List<InventoryLog> inventoryLogs) {
-        this.inventoryLogs = (inventoryLogs != null) ? inventoryLogs : new ArrayList<>();
     }
 }

@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.UUID;
 
 public class AuthService {
-
     public UserResponse register(RegisterRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Thiếu thông tin đăng ký");
@@ -88,28 +87,6 @@ public class AuthService {
         return toResponse(user, role);
     }
 
-    public UserResponse getCurrentUser(String userId) {
-        if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("Thiếu userId");
-        }
-
-        User user = UserDAO.findById(userId);
-        if (user == null) {
-            throw new IllegalArgumentException("Không tìm thấy tài khoản");
-        }
-
-        String role;
-        if (CustomerDAO.findById(userId) != null) {
-            role = "CUSTOMER";
-        } else if (AdminDAO.findById(userId) != null) {
-            role = "ADMIN";
-        } else {
-            throw new IllegalArgumentException("Không tìm thấy tài khoản");
-        }
-
-        return toResponse(user, role);
-    }
-
     private UserResponse toResponse(User user, String role) {
         return new UserResponse(
                 user.getUserId(),
@@ -127,5 +104,4 @@ public class AuthService {
         String normalized = email.trim().toLowerCase(Locale.ROOT);
         return normalized.isBlank() ? null : normalized;
     }
-
 }

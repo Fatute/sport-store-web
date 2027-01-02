@@ -8,7 +8,6 @@ import sportshop.model.order.Payment;
 import java.util.UUID;
 
 public class PaymentService {
-
     private void validateOrderId(String orderId) {
         if (orderId == null || orderId.isBlank()) {
             throw new IllegalArgumentException("Thiếu mã đơn hàng");
@@ -51,7 +50,6 @@ public class PaymentService {
                 UUID.randomUUID().toString(),
                 savedOrder.getOrderId(),
                 method,
-                null,
                 "UNPAID",
                 null
         );

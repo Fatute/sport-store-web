@@ -69,23 +69,10 @@ public class ReviewDAO {
         }
     }
 
-    public static List<Review> findAll() {
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT r FROM Review r ORDER BY r.reviewId", Review.class).getResultList();
-        }
-    }
-
     public static List<Review> findByProductId(String productId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
             return em.createQuery("SELECT r FROM Review r JOIN FETCH r.user JOIN FETCH r.product WHERE r.product.productId = :id ORDER BY r.reviewId", Review.class)
                     .setParameter("id", productId).getResultList();
-        }
-    }
-
-    public static List<Review> findByUserId(String userId) {
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT r FROM Review r WHERE r.user.userId = :id ORDER BY r.reviewId", Review.class)
-                    .setParameter("id", userId).getResultList();
         }
     }
 

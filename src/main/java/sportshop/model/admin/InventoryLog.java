@@ -1,6 +1,7 @@
 package sportshop.model.admin;
 
 import jakarta.persistence.*;
+import sportshop.model.order.Order;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -8,7 +9,6 @@ import java.util.Date;
 @Entity
 @Table(name = "inventory_logs")
 public class InventoryLog implements Serializable{
-
     @Id
     @Column(name = "log_id")
     private String logId;
@@ -16,6 +16,10 @@ public class InventoryLog implements Serializable{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id")
     private Admin admin;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
 
     @Column(name = "variant_id")
     private String variantId;
@@ -38,14 +42,6 @@ public class InventoryLog implements Serializable{
         this.note = "";
     }
 
-    public InventoryLog(String logId, String variantId, String actionType, int quantityChange, String note) {
-        this.logId = logId;
-        this.variantId = variantId;
-        this.actionType = actionType;
-        this.quantityChange = quantityChange;
-        this.note = note;
-    }
-
     public String getLogId() { return this.logId;}
     public String getVariantId() { return this.variantId;}
     public String getActionType() { return this.actionType;}
@@ -66,6 +62,14 @@ public class InventoryLog implements Serializable{
     }
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
     }
 
     public Admin getAdmin() {

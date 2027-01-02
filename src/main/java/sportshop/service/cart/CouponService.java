@@ -88,30 +88,6 @@ public class CouponService {
         return discount.min(safeSubtotal);
     }
 
-    public void create(Coupon coupon) {
-        if (coupon == null) throw new IllegalArgumentException("Thiếu mã giảm giá");
-        if (coupon.getCreatedAt() == null) coupon.setCreatedAt(LocalDateTime.now(VN_ZONE));
-        validateCoupon(coupon);
-        CouponDAO.insert(coupon);
-    }
-
-    public void update(Coupon coupon) {
-        validateCoupon(coupon);
-        CouponDAO.update(coupon);
-    }
-
-    private void validateCoupon(Coupon coupon) {
-        if (coupon == null || coupon.getCode() == null || coupon.getCode().isBlank()) {
-            throw new IllegalArgumentException("Thiếu mã giảm giá");
-        }
-        coupon.setCode(coupon.getCode().trim().toUpperCase(Locale.ROOT));
-        validateDiscount(coupon);
-        if (coupon.getCreatedAt() != null && coupon.getExpiredAt() != null
-                && !coupon.getExpiredAt().isAfter(coupon.getCreatedAt())) {
-            throw new IllegalArgumentException("Ngày hết hạn phải sau ngày bắt đầu");
-        }
-    }
-
     private void validateDiscount(Coupon coupon) {
         Double value = coupon.getDiscountValue();
         if (value == null || !Double.isFinite(value) || value <= 0) {

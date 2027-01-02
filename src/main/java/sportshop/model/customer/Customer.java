@@ -23,7 +23,6 @@ import java.util.List;
 @Table(name = "customers")
 @PrimaryKeyJoinColumn(name = "user_id")
 public class Customer extends User {
-
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "customer_favourite_sport", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "sport", length = 100)
@@ -81,24 +80,4 @@ public class Customer extends User {
 
     public LocalDate getDateOfBirth() { return dateOfBirth; }
     public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
-
-    public List<Address> getAddresses() { return addresses; }
-    public void setAddresses(List<Address> addresses) {
-        this.addresses = addresses == null ? new ArrayList<>() : addresses;
-    }
-
-    public void addAddress(Address address) {
-        if (address != null) {
-            this.addresses.add(address);
-            address.setCustomer(this);
-        }
-    }
-
-    public Cart getCart() { return cart; }
-    public void setCart(Cart cart) { this.cart = cart; }
-
-    public List<Order> getOrders() { return orders; }
-    public void setOrders(List<Order> orders) {
-        this.orders = orders == null ? new ArrayList<>() : orders;
-    }
 }

@@ -47,14 +47,6 @@ public class Product implements Serializable {
         variants = new ArrayList<>();
     }
 
-    public Product(String productId, String productName, String gender, Double basePrice, boolean active) {
-        this.productId = productId;
-        this.productName = productName;
-        this.gender = gender;
-        this.basePrice = basePrice;
-        this.active = active;
-    }
-
     public String getProductId() {
         return productId;
     }
@@ -109,13 +101,5 @@ public class Product implements Serializable {
 
     public void setBrand(Brand brand) {
         this.brand = brand;
-    }
-
-    public List<ProductVariant> getVariants() {
-        return variants;
-    }
-
-    public void setVariants(List<ProductVariant> variants) {
-        this.variants = (variants != null) ? variants : new ArrayList<>();
     }
 }

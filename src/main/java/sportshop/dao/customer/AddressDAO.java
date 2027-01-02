@@ -8,7 +8,6 @@ import sportshop.util.DBUtil;
 import java.util.List;
 
 public class AddressDAO {
-
     public static void insert(Address address) { save(address, true); }
     public static void update(Address address) { save(address, false); }
 
@@ -73,18 +72,6 @@ public class AddressDAO {
                             Address.class)
                     .setParameter("customerId", customerId)
                     .getResultList();
-        }
-    }
-
-    public static Address findDefaultAddress(String customerId) {
-        try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery(
-                            "SELECT a FROM Address a WHERE a.customer.userId = :customerId AND a.isDefault = true",
-                            Address.class)
-                    .setParameter("customerId", customerId)
-                    .getResultStream()
-                    .findFirst()
-                    .orElse(null);
         }
     }
 

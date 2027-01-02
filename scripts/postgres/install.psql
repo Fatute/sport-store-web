@@ -2,4 +2,5 @@
 \set ON_ERROR_STOP on
 \ir schema.sql
 \ir ../../migrations/add_payment_review_fks.sql
+\ir ../../migrations/orm_03_log_orders.sql
 \ir seed_gd1.sql
